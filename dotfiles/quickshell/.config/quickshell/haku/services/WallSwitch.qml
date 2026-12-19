@@ -15,13 +15,47 @@ Singleton {
     property bool active: false
     // monitors whose wipe has finished
     property int done: 0
+    // how this one comes in: "wipe" (the slanted sweep) or "dissolve" (burning
+    // through noise, shaders/dissolve.frag), picked at random each time
+    property string style: "wipe"
 
     function change(path) {
         if (path === "" || root.active) return
         root.source = path
+        root.style = Math.random() < 0.5 ? "wipe" : "dissolve"
         root.done = 0
         root.active = true
         safety.restart()
+    }
+
+    // --- parallax (wallpapers/WallParallax) ---------------------------------
+    // The shell draws the wallpaper itself, a little larger than the screen, and
+    // slides it as the workspaces go up and down. hyprpaper stays under it.
+    // the picture now, as `wallpaper set` linked it
+    property string current: ""
+    // how much larger than the screen: the room it has to slide in
+    readonly property real zoom: 0.06
+    // where in that room a monitor's workspace puts it: 0 for the first, 1 for the ninth
+    function shift(monitor) {
+        return (Math.min(9, Wm.activeWorkspaceNumber(monitor)) - 1) / 8
+    }
+    // still while gaming: GameMode drops the drawing for hyprpaper's
+    readonly property bool parallax: !GameMode.active
+
+    Process {
+        id: readCurrent
+        running: true
+        command: ["readlink", "-f", Quickshell.env("HOME") + "/.cache/wallpapers/current.jpg"]
+        stdout: StdioCollector {
+            onStreamFinished: if (text.trim() !== "") root.current = text.trim()
+        }
+    }
+    // changed by `wallpaper` from a terminal too: look again now and then
+    Timer {
+        running: true
+        repeat: true
+        interval: 15000
+        onTriggered: readCurrent.running = true
     }
 
     // a random one of the folder, like `wallpaper random`, but through the wipe
@@ -44,7 +78,10 @@ Singleton {
         id: setter
         command: [Theme.bin.wallpaper, "set", root.source]
         // hyprpaper decodes it after the call returns: a moment more before letting go
-        onExited: release.restart()
+        onExited: {
+            root.current = root.source
+            release.restart()
+        }
     }
 
     Timer {

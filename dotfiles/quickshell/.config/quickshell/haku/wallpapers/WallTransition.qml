@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.services
 
@@ -30,6 +31,14 @@ Variants {
         WlrLayershell.layer: WlrLayer.Bottom
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
         mask: Region {}
+
+        // where the picture ends up: as WallParallax draws it (larger, slid to this
+        // monitor's workspace), or as hyprpaper does (the screen) in game mode
+        readonly property var monitor: Hyprland.monitorFor(modelData)
+        readonly property real zoom: WallSwitch.parallax ? WallSwitch.zoom : 0
+        readonly property real shift: WallSwitch.parallax ? WallSwitch.shift(monitor) : 0.5
+        readonly property rect place: Qt.rect(-zoom * width / 2, -zoom * height * shift,
+                                              width * (1 + zoom), height * (1 + zoom))
 
         readonly property real lean: 0.2
         readonly property real slant: lean * height
@@ -70,9 +79,25 @@ Variants {
             onFinished: WallSwitch.screenDone()
         }
 
+        // the other way in: the picture burns through noise, the edge glowing
+        ShaderEffect {
+            x: win.place.x
+            y: win.place.y
+            width: win.place.width
+            height: win.place.height
+            visible: WallSwitch.style === "dissolve"
+            property real progress: win.progress
+            property color edge: Theme.accent
+            property size size: Qt.size(width, height)
+            property var source: pic
+            scale: 1.04 - 0.04 * win.progress
+            fragmentShader: Qt.resolvedUrl("../shaders/dissolve.frag.qsb")
+        }
+
         // the new picture's share of the screen: a parallelogram running across
         Item {
             id: wipe
+            visible: WallSwitch.style === "wipe"
             width: win.width + win.slant
             height: win.height
             // from just off the left to just covering: the top corner leads, the bottom one trails
@@ -99,12 +124,15 @@ Variants {
 
                 Image {
                     id: pic
-                    anchors.fill: parent
+                    x: win.place.x
+                    y: win.place.y
+                    width: win.place.width
+                    height: win.place.height
                     source: WallSwitch.source === "" ? "" : "file://" + WallSwitch.source
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     cache: false
-                    sourceSize: Qt.size(win.width, win.height)
+                    sourceSize: Qt.size(width, height)
                     scale: 1.06 - 0.06 * win.progress
                     onStatusChanged: {
                         if (status === Image.Ready && !delay.running) win.start()

@@ -145,6 +145,6 @@ hl.layer_rule({
 -- would drag the whole screen in under them
 hl.layer_rule({
     name = "fullscreen-shell",
-    match = { namespace = "^(haku-overview|haku-wallpapers|haku-shot|haku-polkit|haku-close|haku-layouts|haku-wallswitch)$" },
+    match = { namespace = "^(haku-overview|haku-wallpapers|haku-shot|haku-polkit|haku-close|haku-layouts|haku-wallswitch|hakuwall)$" },
     no_anim = true,
 })

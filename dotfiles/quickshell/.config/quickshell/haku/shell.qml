@@ -57,6 +57,7 @@ ShellRoot {
     SharePickerMenu {}
     Overview {}
     WallpaperMenu {}
+    WallParallax {}
     WallTransition {}
     Screensaver {}
 }

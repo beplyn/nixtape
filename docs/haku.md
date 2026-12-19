@@ -28,6 +28,8 @@ layout switcher, hotkeys, power menu, close confirmation, polkit prompt and `ask
 | `Super + Shift + T`| OCR                                       |
 | `Super + Alt + N`  | Night light (4000 K)                      |
 | `Super + M`        | Mute / unmute every microphone (`mic-mute`; the mic key too), shown under the island |
+| `Super + Alt + F`  | Hints on the bar, the island and its popup (see Hints) |
+| `Super + Shift + P`| Command palette: the launcher's `>` mode    |
 | `Super + Alt + L`  | Lock session                              |
 | `Super + X`        | Power menu                                |
 | `Super + /`        | Hotkeys cheat sheet                       |
@@ -53,6 +55,37 @@ Clickable means a `MouseArea` with `cursorShape: Qt.PointingHandCursor`, a `TapH
 editable text field (`widgets/Hints.qml`). A hinted click has no mouse event, so its handler gets
 `null`: read the button with `m?.button`. Add `property bool hint: false` to a `MouseArea` to opt it
 out, and set `hintable: false` on a `Panel` to turn hints and scrolling off.
+
+`Super + Alt + F` puts the same labels on the focused screen's bar: the launcher button,
+workspaces, the island and its popup (a notification's buttons and reply field), and the right-hand
+pills. The bar takes the keyboard until a label is typed or `Esc` pressed (`Panels.hintBar()`, IPC
+`hints bar`).
+
+## Bar and island extras
+
+- **Privacy pill** (`services/Privacy.qml`): a red mic, camera or screen glyph while an app is
+  linked to a microphone, camera or the portal's screen stream; hover it for which apps. A muted mic
+  that an app still listens to shows struck through, in yellow. cava and the rnnoise filter don't
+  count.
+- **Inline replies**: a notification that offers one (chat apps) gets a reply field in the island
+  and in the notification center. Click it, type, `Enter` sends; the popup's timer waits while you
+  type. The bar takes keys on a click only while such a popup is up.
+- **Per-app output**: in the dashboard's mixer, each app's chip names the output it plays on; a click
+  sends it to the next one (`pw-metadata <id> target.object`); back on the default output it follows
+  the default again.
+- **Cover tint**: the island's and dashboard's player views take their colour from the album art
+  (`Media.tint`, from Quickshell's `ColorQuantizer`), and fall back to the accent.
+- **Motion**: buttons and tiles ripple from the press (`widgets/Ripple.qml`); the island's pill and
+  tongue spring, its content drops out of the notch, and hint labels pop in one after another.
+
+## Wallpaper parallax and transitions
+
+haku draws the wallpaper itself (`wallpapers/WallParallax.qml`, layer namespace `hakuwall`, over
+hyprpaper): 6% larger than the screen, it slides with the monitor's workspace number, so going down
+the workspaces drifts it up. Game mode drops it and hyprpaper shows. A change comes in either as the
+slanted wipe or as a dissolve through noise with a glowing accent edge, picked at random
+(`shaders/dissolve.frag`). After editing a shader, run `shaders/build.sh` to rebuild its `.qsb`, and
+commit both.
 
 ## Wallpaper picker
 

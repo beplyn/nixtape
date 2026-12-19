@@ -44,6 +44,11 @@ Singleton {
         return monitor?.lastIpcObject?.activeWorkspace?.id ?? monitor?.activeWorkspace?.id ?? -1
     }
 
+    // the active workspace's number on its monitor (hyprsplit's 1-9), 1 when unknown
+    function activeWorkspaceNumber(monitor) {
+        return parseInt(monitor?.lastIpcObject?.activeWorkspace?.name ?? monitor?.activeWorkspace?.name ?? "1") || 1
+    }
+
     // client and monitor lists only refresh on request
     Component.onCompleted: {
         Hyprland.refreshToplevels()
