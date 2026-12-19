@@ -28,7 +28,7 @@ in
       g = "git";
       tree = "eza --icons --tree --color=auto";
       trel = "eza --icons --tree -a -I \".git\" --color=auto --level=2";
-      gc = "garbage-collect && sudo /run/current-system/bin/switch-to-configuration boot";
+      gc = "garbage-collect";
       ll = "eza -la --icons";
       flu = "nix flake update && git add . && git commit -m \"flake update\"";
       ".." = "cd ..";

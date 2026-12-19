@@ -92,12 +92,13 @@ alert; later runs skip that commit in that theme and wait for the next push or t
 
 ## Cleaning up: `gc`
 
-The fish abbr `gc` runs `garbage-collect`, then makes the current system the boot default.
-Each step prints what it freed.
+The fish abbr `gc` runs `garbage-collect`. It also makes the current system the boot default
+(dropping deleted generations from the menu), and ends with what each step freed and the total.
 
 | Step       | Deletes                                                             |
 |------------|---------------------------------------------------------------------|
 | nix        | Generations and store paths older than 14 days                      |
+| boot       | Nothing: `switch-to-configuration boot`                             |
 | journal    | Journal entries older than 14 days                                  |
 | temp       | All of `/tmp` and `/var/tmp`, any owner or age                      |
 | coredumps  | `/var/lib/systemd/coredump`                                         |
