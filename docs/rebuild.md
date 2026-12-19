@@ -41,7 +41,8 @@ Run as your user. It:
 6. Runs `dotfiles/install.sh --no-nix --theme <theme>`: restows the dotfiles and renders them in
    that theme (see [dotfiles.md](dotfiles.md)).
 7. Desktops: makes Neovim's plugins match `rocks.toml`; `--update` bumps them to the newest
-   first, breaking ones included ([neovim.md](neovim.md)).
+   first, breaking ones included ([neovim.md](neovim.md)). Then starts it once with every
+   plugin loaded (`lua/check.lua`) and prints any config errors.
 8. Restarts units that were waiting on a new secret.
 9. With a new theme, a new desktop wallpaper in its colours (`wallpaper random`).
 

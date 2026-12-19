@@ -176,6 +176,16 @@ if @desktop@ && command -v nvim >/dev/null; then
   else
     warn "neovim plugins: the sync failed or timed out; run :Rocks sync in nvim"
   fi
+  # a start with every plugin loaded (lua/check.lua): config errors show here, not in the editor
+  if nvim_errors=$(timeout 120 nvim --headless --cmd 'let g:rocks_no_auto_sync = 1' \
+    -c "lua require('check')" 2>&1 >/dev/null); then
+    info "neovim starts without errors"
+  else
+    warn "neovim's config has errors:"
+    # plugins' deprecation notices end without a newline: split them off, then drop them
+    nvim_errors=${nvim_errors//for more information/for more information$'\n'}
+    grep -v 'is deprecated' <<< "$nvim_errors" >&2 || true
+  fi
 fi
 
 if $update; then
