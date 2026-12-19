@@ -59,7 +59,7 @@ nvim-dap-ui = { version = "4.0.0", cmd = ["DapToggleBreakpoint", "DapContinue", 
 "flatten.nvim" = "0.5.1"
 
 # discord rich presence; kept at the version of Nix's server (vimPlugins.cord-nvim)
-"cord.nvim" = { version = "2.2.7", event = "DeferredUIEnter" }
+"cord.nvim" = { version = "2.3.29", event = "DeferredUIEnter" }
 
 # not on luarocks.org
 [plugins."blink.cmp"]
@@ -71,32 +71,30 @@ rev = "v1.10.2"
 
 [plugins."lualine.nvim"]
 git = "nvim-lualine/lualine.nvim"
-event = "DeferredUIEnter"
 
 [plugins."smear-cursor.nvim"]
 git = "sphamba/smear-cursor.nvim"
-event = "DeferredUIEnter"
+rev = "v0.6.2"
 
 [plugins.harpoon]
 git = "ThePrimeagen/harpoon"
 branch = "harpoon2"
-event = "DeferredUIEnter"
 
 [plugins."inc-rename.nvim"]
 git = "smjonas/inc-rename.nvim"
-cmd = "IncRename"
 
 [plugins.neotest-gtest]
 git = "alfaix/neotest-gtest"
+rev = "9e8031a8751e0ecd7d673a7abc48671b66e3be85"
 
-# treesitter's indentexpr; the parsers themselves are rocks (rocks-treesitter)
 [plugins.nvim-treesitter]
 git = "nvim-treesitter/nvim-treesitter"
+rev = "v0.10.0"
 branch = "main"
 
-# af / if, ]f and the like (lua/plugins/treesitter-textobjects.lua); main, like nvim-treesitter
 [plugins.nvim-treesitter-textobjects]
 git = "nvim-treesitter/nvim-treesitter-textobjects"
+rev = "5c7b0263797dfd1bd6202f2b219f3b53a80b2187"
 branch = "main"
 
 [treesitter]
