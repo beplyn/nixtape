@@ -74,6 +74,8 @@ RowLayout {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
+            // a drag, not a click: no hint for it
+            property bool hint: false
             function update(x) {
                 root.moved(Math.max(0, Math.min(1, x / track.width)))
             }

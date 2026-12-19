@@ -37,6 +37,18 @@ workspace rule takes a column width, so `haku/binds.lua` resizes a new column th
 that workspace; columns already there, and windows opened silently, keep their width. A Hyprland
 reload, or anything that sets `general.layout`, puts every workspace back on the global settings.
 
+## Hints
+
+In the dashboard, or any drawer, while no text field has the keys, `F` labels everything
+clickable, as Vimium does. Type a label to click it or put the cursor in that field. `Backspace`
+undoes a letter and `Esc` cancels. Hints click with the left button only. Seek bars and sliders
+get no hint.
+
+Clickable means a `MouseArea` with `cursorShape: Qt.PointingHandCursor`, a `TapHandler`, or an
+editable text field (`widgets/Hints.qml`). A hinted click has no mouse event, so its handler gets
+`null`: read the button with `m?.button`. Add `property bool hint: false` to a `MouseArea` to opt it
+out, and set `hintable: false` on a `Panel` that wants `F` for itself.
+
 ## Wallpaper picker
 
 | Key       | Action                                                                      |

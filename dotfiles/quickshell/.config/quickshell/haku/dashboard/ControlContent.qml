@@ -341,7 +341,7 @@ ColumnLayout {
                     onClicked: m => {
                         const d = btEntry.modelData
                         root.btError = ""
-                        if (m.button === Qt.RightButton) {
+                        if (m?.button === Qt.RightButton) {
                             if (d.paired) d.forget()
                             return
                         }

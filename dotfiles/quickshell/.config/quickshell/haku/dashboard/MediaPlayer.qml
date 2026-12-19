@@ -176,6 +176,8 @@ Rectangle {
                     anchors.fill: parent
                     enabled: root.player?.canSeek ?? false
                     cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    // where it's clicked is the point: no hint for it
+                    property bool hint: false
                     onClicked: m => root.player.position = m.x / width * root.player.length
                 }
             }

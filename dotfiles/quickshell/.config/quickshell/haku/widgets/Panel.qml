@@ -7,7 +7,8 @@ import qs.services
 // A drawer. Opened, it drops out of the bar's bottom edge, under the module that
 // opened it (or where `align` says, from a bind), in the bar's own colour and with
 // concave corners where it meets the bar, so the two read as one surface; closed,
-// it draws back up into the bar. Outside clicks or Esc close it.
+// it draws back up into the bar. Outside clicks or Esc close it. F (with nothing
+// typing) puts Vimium-style hints on everything clickable in it (Hints).
 PanelWindow {
     id: root
 
@@ -21,6 +22,8 @@ PanelWindow {
     property bool exclusiveKeys: false
     // keys the card gets while open and nothing inside took them
     signal keyPressed(var event)
+    // F starts hints, unless the panel took F for itself in keyPressed
+    property bool hintable: true
     property alias spacing: body.spacing
     default property alias content: body.data
 
@@ -44,6 +47,7 @@ PanelWindow {
         easing.overshoot: 0.6
     }
     onOpenChanged: {
+        hints.stop()
         morph.to = root.open ? 1 : 0
         morph.easing.type = root.open ? Easing.OutBack : Easing.OutCubic
         morph.restart()
@@ -161,8 +165,19 @@ PanelWindow {
         opacity: root.open ? 1 : Math.min(1, root.progress / 0.25)
 
         focus: root.open
-        // a panel may take keys first (set event.accepted); Esc closes otherwise
-        Keys.onPressed: event => root.keyPressed(event)
+        // hints up: they take every key. Otherwise a panel may take keys first (set
+        // event.accepted); F starts hints and Esc closes if it didn't
+        Keys.onPressed: event => {
+            if (hints.active) {
+                hints.key(event)
+                return
+            }
+            root.keyPressed(event)
+            if (!event.accepted && root.hintable && event.key === Qt.Key_F && event.modifiers === Qt.NoModifier) {
+                hints.start()
+                event.accepted = true
+            }
+        }
         Keys.onEscapePressed: Panels.close()
 
         // Keeps clicks on the card from reaching the catcher; tells a peek the
@@ -184,6 +199,12 @@ PanelWindow {
             spacing: Theme.gapMd
             // the contents arrive once the card is mostly open, and leave first
             opacity: Math.max(0, Math.min(1, (root.progress - 0.6) / 0.4))
+        }
+
+        Hints {
+            id: hints
+            anchors.fill: parent
+            scope: body
         }
     }
 }

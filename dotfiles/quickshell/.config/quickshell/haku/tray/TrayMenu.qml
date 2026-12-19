@@ -35,7 +35,7 @@ Panel {
             cursorShape: Qt.PointingHandCursor
 
             onClicked: event => {
-                if (event.button === Qt.RightButton || modelData.onlyMenu) {
+                if (event?.button === Qt.RightButton || modelData.onlyMenu) {
                     const p = row.mapToItem(null, row.width, 0)
                     modelData.display(root, p.x, p.y)
                 } else {

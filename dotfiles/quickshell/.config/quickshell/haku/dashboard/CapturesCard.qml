@@ -93,7 +93,7 @@ Pane {
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                     cursorShape: Qt.PointingHandCursor
                     onClicked: event => {
-                        if (event.button === Qt.RightButton) {
+                        if (event?.button === Qt.RightButton) {
                             Quickshell.execDetached(["sh", "-c", Theme.bin.wlCopy + " < \"$1\"", "sh", shot.path])
                             Quickshell.execDetached([Theme.bin.notifySend, "-a", "Captures", "Screenshot copied", shots.get(shot.index, "fileName")])
                         } else root.open(shot.path)
