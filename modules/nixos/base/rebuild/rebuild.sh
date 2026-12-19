@@ -2,7 +2,7 @@
 # rebuild [--host HOST] [--local] [--update] [THEME]: switch this machine to the flake.
 # THEME is shared through the signed "theme" tag; --local neither reads nor sets it.
 # --host builds another machine's system without switching to it. --update bumps the flake
-# inputs and Neovim's plugins; rebuild never commits.
+# inputs and Neovim's plugins, and commits what changed ("updated: flake, nvim rocks").
 
 # the checkout /etc/nixos links to; DOTFILES overrides it
 flake="${DOTFILES:-$(readlink -f /etc/nixos)}"
@@ -150,9 +150,33 @@ git -C "$flake" add --intent-to-add -- "${nixDirs[@]}"
 # Another host's system is only built.
 nhArgs=("$flake" --hostname "$host-$theme" --override-input bootwall "path:$bootdir")
 $update && nhArgs+=(--update)
+
+# --update after a good build: commits just flake.lock and rocks.toml, whatever else is staged
+commit_updates() {
+  local paths=() parts=()
+  if ! git -C "$flake" diff --quiet HEAD -- flake.lock; then
+    paths+=(flake.lock); parts+=(flake)
+  fi
+  if ! git -C "$flake" diff --quiet HEAD -- dotfiles/nvim/.config/nvim/rocks.toml; then
+    paths+=(dotfiles/nvim/.config/nvim/rocks.toml); parts+=("nvim rocks")
+  fi
+  if [ ${#paths[@]} -eq 0 ]; then
+    info "already up to date, nothing to commit"
+    return
+  fi
+  local msg
+  msg="updated: ${parts[0]}${parts[1]:+, ${parts[1]}}"
+  if git -C "$flake" commit -q -m "$msg" -- "${paths[@]}"; then
+    info "committed \"$msg\"; push it when you're ready"
+  else
+    warn "couldn't commit ${paths[*]}; commit them yourself"
+  fi
+}
+
 if ! $this; then
   nh os build "${nhArgs[@]}"
   info "built $host-$theme; deploy it from that machine (rebuild there)"
+  if $update; then commit_updates; fi
   exit 0
 fi
 nh os switch "${nhArgs[@]}"
@@ -188,10 +212,7 @@ if @desktop@ && command -v nvim >/dev/null; then
   fi
 fi
 
-if $update; then
-  info "updated; review and commit these:"
-  git -C "$flake" status --short -- flake.lock dotfiles/nvim/.config/nvim
-fi
+if $update; then commit_updates; fi
 
 # a THEME for this machine becomes everyone's: the tag, signed like the commits
 if $chosen && ! $local_only; then

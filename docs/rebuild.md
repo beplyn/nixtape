@@ -13,7 +13,7 @@ Two ways to apply the config. Both build `<host>-<theme>` from the flake.
 rebuild                    # the shared theme
 rebuild rose-pine          # another theme, shared with every machine
 rebuild --local rose-pine  # another theme, on this machine only
-rebuild --update           # also bump the flake inputs and Neovim's plugins
+rebuild --update           # also bump the flake inputs and Neovim's plugins, then commit them
 ```
 
 Themes are listed in `theme/themes.toml`. Add or remove one there; the flake, completions, shell
@@ -35,7 +35,7 @@ Run as your user. It:
    last one, so the boot builds stay cached.
 4. Stages new files where Nix reads them (`flake.nix`, `hosts`, `lib`, `modules`, `packages`,
    `scripts`, `theme`, `vars`, `bootwall`) with `git add --intent-to-add`. A stray file elsewhere
-   never reaches the store. It never commits.
+   never reaches the store. It commits nothing here.
 5. Runs `nh os switch` for `<host>-<theme>`: the build as a tree, a diff of what changed
    (packages and versions), then the switch. `--update` updates `flake.lock` first.
 6. Runs `dotfiles/install.sh --no-nix --theme <theme>`: restows the dotfiles and renders them in
@@ -46,8 +46,10 @@ Run as your user. It:
 8. Restarts units that were waiting on a new secret.
 9. With a new theme, a new desktop wallpaper in its colours (`wallpaper random`).
 
-`--update` never commits: it lists the changed `flake.lock` and `rocks.toml` for you to review
-and commit.
+After a good switch, `--update` commits what it changed as `updated: flake, nvim rocks` (or just
+`updated: flake`). The commit takes only `flake.lock` and `rocks.toml`; anything else you have
+staged stays staged. It doesn't push, so `git show` and `git reset HEAD~` still work first. A
+failed build or switch stops before the commit.
 
 `rebuild --host <name> [theme]` builds another host's system here (`nh os build`), to check it
 or warm the store, and stops there: it never switches this machine to it. Deploy by running

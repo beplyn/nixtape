@@ -20,7 +20,7 @@ only; hoststop has `vim`.
 |-----------------------|------------------------------------------------------------------------|
 | add a plugin          | `:Rocks install <name>` (or `owner/repo`), or add it to `rocks.toml` and restart |
 | configure it          | `lua/plugins/<name>.lua`                                               |
-| update plugins        | `rebuild --update`, then commit `rocks.toml` (or `:Rocks update`)      |
+| update plugins        | `rebuild --update`, which commits `rocks.toml` (or `:Rocks update`)    |
 | load one late         | `event = "..."` or `cmd = "..."` on its `rocks.toml` entry (rocks-lazy) |
 | a new theme           | `theme <name>`, then restart Neovim                                    |
 | check health          | `nvim +checkhealth`. Headless, it never quits on its own and needs a UI for some checks: snacks starts its picker and dashboard on `UIEnter` |
