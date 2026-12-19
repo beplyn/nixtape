@@ -49,7 +49,7 @@ in
     # refuse to install a system whose disks aren't named yet, rather than one that won't boot;
     # every switch and boot install runs it: rebuild, auto-rebuild, nixos-rebuild, install.sh
     system.preSwitchChecks.disk-names = ''
-      case "${2-}" in switch | boot | test) ;; *) exit 0 ;; esac
+      case "''${2-}" in switch | boot | test) ;; *) exit 0 ;; esac
       missing=0
       for dev in ${lib.escapeShellArgs bootDevices}; do
         if [ ! -e "$dev" ]; then
