@@ -3,6 +3,10 @@ local none = { fg = "NONE", bg = "NONE" }
 
 require("bufferline").setup({
   options = {
+    -- terminals have <C-/>, not a tab
+    custom_filter = function(buf)
+      return vim.bo[buf].buftype ~= "terminal"
+    end,
     mode = "buffers",
     -- own the highlights; mini.base16 otherwise overrides them
     themable = false,

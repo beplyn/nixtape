@@ -14,6 +14,8 @@ require("snacks").setup({
   input = { enabled = true },
   -- <leader>gg, in the theme's colours
   lazygit = {},
+  -- <C-/> (lua/config/terminal.lua); Esc twice is that file's, for every terminal
+  terminal = { win = { keys = { term_normal = false } } },
   dashboard = {
     enabled = true,
     preset = {

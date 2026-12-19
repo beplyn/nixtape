@@ -7,6 +7,7 @@ vim.g.start_time = vim.uv.hrtime()
 
 require("config.options")
 require("config.keymaps")
+require("config.terminal")
 require("config.highlights")
 
 local rocks_path = vim.fs.joinpath(vim.fn.stdpath("data"), "rocks")

@@ -11,7 +11,7 @@ only; hoststop has `vim`.
 | `rocks.toml`            | the plugins, their versions, and when each loads (`event`, `cmd`)       |
 | `parsers.toml`          | treesitter parsers, added as their filetypes are first opened           |
 | `lua/plugins/<name>.lua`| one plugin's setup, run by rocks-config (name minus `.nvim` / `nvim-`)  |
-| `lua/config/`           | options, keymaps, highlights                                            |
+| `lua/config/`           | options, keymaps, terminal, highlights                                  |
 | `lua/host.lua.tmpl`     | host name, theme, palette and font, rendered by `theme` into `host.lua` |
 
 ## Day to day
@@ -53,6 +53,13 @@ Press `<Space>` and wait for the full menu (which-key). The main keys:
 | `ys{motion}{char}`, `ds{char}`, `cs{old}{new}`, visual `S` | surround: add, delete, change (nvim-surround) |
 | `<leader>cr` / `dr` / `ce` / `cx` | Rust: run, debug (cargo targets), expand macro, explain error |
 | `gc` / `gcc`   | comment (Neovim's own)                |
+| `<C-/>`        | terminal at the bottom, hidden and back (one per folder) |
+| `<Esc><Esc>`   | terminal to normal mode (one `Esc` goes to the shell) |
+| `<C-h/j/k/l>`  | next window, from a terminal too       |
+
+Terminals: no line numbers, typing goes to the shell when you enter one, and floating ones
+(lazygit) keep every key. `nvim file` in a terminal opens the file here rather than a Neovim
+inside this one, and `git commit` waits for the message buffer to close (flatten.nvim).
 
 Diagnostics: short text at the end of each line; the cursor's line shows every message in full
 below it.
