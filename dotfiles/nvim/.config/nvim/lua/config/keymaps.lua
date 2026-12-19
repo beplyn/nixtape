@@ -8,7 +8,7 @@ map("n", "<leader>e", function() Snacks.explorer() end, { desc = "File explorer"
 map("n", "<leader>xx", "<cmd>Trouble diagnostics toggle<cr>", { desc = "Diagnostics" })
 map("n", "<leader>fr", function() Snacks.picker.recent() end, { desc = "Recent files" })
 map("n", "<leader>fh", function() Snacks.picker.help() end, { desc = "Help" })
-map("n", "<leader>cs", "<cmd>AerialToggle<cr>", { desc = "Code symbols" })
+map("n", "<leader>fp", function() Snacks.picker.projects() end, { desc = "Projects" })
 
 -- LSP: pickers on top of Neovim's own grn, gra, grr, gri and K
 map("n", "gd", function() Snacks.picker.lsp_definitions() end, { desc = "Go to definition" })

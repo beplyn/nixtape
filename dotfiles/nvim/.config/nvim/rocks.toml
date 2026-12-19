@@ -31,16 +31,19 @@ nvim-lspconfig = "2.12.0"
 # editing (commenting is Neovim's own gc; indent guides and word highlights are snacks')
 nvim-autopairs = { version = "0.10.0", event = "InsertEnter" }
 nvim-treesitter-context = { version = "1.0.0", cmd = "TSContext" }
+"nvim-surround" = { version = "4.0.5", event = "DeferredUIEnter" }
 
 # git
 "gitsigns.nvim" = { version = "2.1.0", event = ["BufReadPre", "BufNewFile"] }
 
 # IDE
-"aerial.nvim" = { version = "4.0.0", cmd = "AerialToggle" }
 auto-session = "2.5.1"
 "flash.nvim" = { version = "2.1.0", event = "DeferredUIEnter" }
-"project.nvim" = { version = "6.7.0", event = "DeferredUIEnter" }
 "todo-comments.nvim" = { version = "1.5.0", event = ["BufReadPost", "BufNewFile"] }
+
+# Rust: rust-analyzer, runnables, debugging, neotest's adapter, single files. Lazy by itself
+# (it starts on a Rust buffer)
+rustaceanvim = "9.2.4"
 
 # tests and debugging
 neotest = { version = "5.20.0", cmd = "Neotest" }
@@ -79,12 +82,14 @@ cmd = "IncRename"
 [plugins.neotest-gtest]
 git = "alfaix/neotest-gtest"
 
-[plugins.neotest-rust]
-git = "rouge8/neotest-rust"
-
 # treesitter's indentexpr; the parsers themselves are rocks (rocks-treesitter)
 [plugins.nvim-treesitter]
 git = "nvim-treesitter/nvim-treesitter"
+branch = "main"
+
+# af / if, ]f and the like (lua/plugins/treesitter-textobjects.lua); main, like nvim-treesitter
+[plugins.nvim-treesitter-textobjects]
+git = "nvim-treesitter/nvim-treesitter-textobjects"
 branch = "main"
 
 [treesitter]

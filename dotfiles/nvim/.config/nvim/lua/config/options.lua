@@ -38,7 +38,12 @@ opt.pumblend = 0
 -- auto-session keeps each buffer's local options too
 vim.opt.sessionoptions:append("localoptions")
 
-vim.diagnostic.config({ virtual_text = true, severity_sort = true })
+-- short text at line ends; the cursor's line gets every message in full, below it
+vim.diagnostic.config({
+  virtual_text = { current_line = false },
+  virtual_lines = { current_line = true },
+  severity_sort = true,
+})
 
 -- no plugins in these languages
 vim.g.loaded_node_provider = 0

@@ -10,6 +10,8 @@ require("snacks").setup({
   -- vim.notify as pop-ups; huge files open without treesitter and LSP
   notifier = { enabled = true },
   bigfile = { enabled = true },
+  -- vim.ui.input (LSP rename, the debugger's "Program:") in a small float
+  input = { enabled = true },
   -- <leader>gg, in the theme's colours
   lazygit = {},
   dashboard = {

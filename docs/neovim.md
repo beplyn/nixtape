@@ -35,7 +35,7 @@ Press `<Space>` and wait for the full menu (which-key). The main keys:
 
 | Key            | Does                                  |
 |----------------|---------------------------------------|
-| `<leader>ff` / `fg` / `fb` / `fr` / `fh` | files, grep, buffers, recent, help (snacks picker) |
+| `<leader>ff` / `fg` / `fb` / `fr` / `fh` / `fp` | files, grep, buffers, recent, help, projects (snacks picker) |
 | `<leader>e`    | file tree (snacks explorer)           |
 | `<Tab>` `<CR>` | pick a completion, confirm it (blink.cmp; also after `:`) |
 | `gd`, `grr`, `grn`, `gra`, `K` | definition, references, rename, code actions, hover (LSP) |
@@ -47,7 +47,14 @@ Press `<Space>` and wait for the full menu (which-key). The main keys:
 | `]h` / `[h`, `<leader>gs` / `gr` / `gp` / `gb` | git: next/previous change, stage, reset, preview, blame |
 | `<leader>gg`   | lazygit                               |
 | `<leader>db` / `dc` / `do` / `di` / `dO` / `dt` / `du` | debug: breakpoint, continue, over, into, out, stop, panels |
+| `af` / `if`, `ac`, `aa`, `ai` | select a function, class, argument, conditional (`daf`, `cia`, …) |
+| `]f` / `[f`, `]F` / `[F` | next / previous function start, end |
+| `ys{motion}{char}`, `ds{char}`, `cs{old}{new}`, visual `S` | surround: add, delete, change (nvim-surround) |
+| `<leader>cr` / `dr` / `ce` / `cx` | Rust: run, debug (cargo targets), expand macro, explain error |
 | `gc` / `gcc`   | comment (Neovim's own)                |
+
+Diagnostics: short text at the end of each line; the cursor's line shows every message in full
+below it.
 
 ## Formatting
 
@@ -64,7 +71,8 @@ Saving formats the file with braces on their own line (Allman) where the formatt
 
 ## Debugging
 
-`lldb-dap` for C, C++, Rust and Zig (it asks for the built program), `dlv` for Go (this file,
+`lldb-dap` for C, C++ and Zig (it asks for the built program), Rust through rustaceanvim
+(`<leader>dr` picks a cargo target and builds it), `dlv` for Go (this file,
 or this package's tests). `<leader>db` sets a breakpoint, `<leader>dc` starts; the panels open
 and close with the session.
 
@@ -92,6 +100,10 @@ The wrapper puts the tools after your PATH, so a dev shell's own toolchain wins,
   the LSP capabilities come from it.
 - **nvim-treesitter** (`main`) is there for its indentexpr and its queries; the parsers are
   rocks. `tree-sitter-cpp` is pinned because neotest-gtest needs it when it loads.
+- **Rust** is rustaceanvim's, not lspconfig's `rust_analyzer`: it starts rust-analyzer itself,
+  also on a lone `.rs` file, and is neotest's Rust adapter.
+- **`lua/check.lua`** is the start-up check `rebuild` runs: `nvim --headless -c "lua require('check')"`
+  loads every plugin, prints the errors, and exits with their count.
 - **lua_ls** is pointed at Neovim's runtime, libuv and the rocks tree in `lspconfig.lua`.
   lazydev.nvim did nothing here: `vim` and `Snacks` stayed undefined.
 - **Indent guides and word highlights** are snacks' (`indent`, `words`); indent-blankline and

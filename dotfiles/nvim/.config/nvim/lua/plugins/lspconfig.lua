@@ -1,4 +1,4 @@
--- The language servers, all from Nix (on PATH). nvim-lspconfig supplies each one's
+-- The language servers, all from Nix (on PATH). rust-analyzer is rustaceanvim's. nvim-lspconfig supplies each one's
 -- defaults; vim.lsp.config adds ours on top.
 local host = require("host")
 
@@ -39,14 +39,9 @@ vim.lsp.config("lua_ls", {
   },
 })
 
-vim.lsp.config("rust_analyzer", {
-  before_init = require("rust-detached"),
-})
-
 vim.lsp.enable({
   "clangd",
   "hls",
-  "rust_analyzer",
   "zls",
   "fish_lsp",
   "bashls",
