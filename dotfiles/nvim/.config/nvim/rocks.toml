@@ -18,7 +18,8 @@ import = ["parsers.toml"]
 "mini.base16" = "0.18.0"
 "nvim-web-devicons" = "0.100"
 "snacks.nvim" = "2.31.0"
-"bufferline.nvim" = "4.9.1"
+# the bars and the cursor trail come just after the first screen
+"bufferline.nvim" = { version = "4.9.1", event = "DeferredUIEnter" }
 
 # completion and LSP (the servers come from Nix)
 nvim-lspconfig = "2.12.0"
@@ -66,9 +67,11 @@ rev = "v1.10.2"
 
 [plugins."lualine.nvim"]
 git = "nvim-lualine/lualine.nvim"
+event = "DeferredUIEnter"
 
 [plugins."smear-cursor.nvim"]
 git = "sphamba/smear-cursor.nvim"
+event = "DeferredUIEnter"
 
 [plugins.harpoon]
 git = "ThePrimeagen/harpoon"

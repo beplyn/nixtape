@@ -15,6 +15,9 @@ vim.g.rocks_nvim =
   rocks_path = rocks_path,
   -- Nix's, not one rocks.nvim builds for itself
   luarocks_binary = "luarocks",
+  -- the loader asks Nix's luarocks where it lives, a 65ms process at every start; one
+  -- version of each rock, and package.path below, do without it
+  enable_luarocks_loader = false,
   -- a plugin added to rocks.toml gets installed at the next start; rebuild syncs on its own
   auto_sync = not vim.g.rocks_no_auto_sync,
 }
