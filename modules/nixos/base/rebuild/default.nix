@@ -53,6 +53,7 @@ let
     name = "rebuild";
     runtimeInputs = with pkgs;
     [
+      nh
       git
       gnupg
       openssh

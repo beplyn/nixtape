@@ -21,16 +21,19 @@ set -E
 trap 'err "stopped at line $LINENO: $BASH_COMMAND (fix it and run rebuild again)"' ERR
 trap 'err "stopped by you"; exit 130' INT
 
-# rebuild [--host HOST] [--local] [THEME]; keys, secrets and vars stay with this machine.
-# THEME is shared through the signed "theme" tag; --local neither reads nor sets it.
+# rebuild [--host HOST] [--local] [--update] [THEME]; keys, secrets and vars stay with this
+# machine. THEME is shared through the signed "theme" tag; --local neither reads nor sets it.
+# --update bumps the flake inputs and Neovim's plugins; it never commits.
 chosen=false
 local_only=false
+update=false
 while (( $# )); do
   case "$1" in
     -H | --host) host="${2:?--host needs a name}"; shift 2 ;;
     --host=*) host="${1#--host=}"; shift ;;
     -l | --local) local_only=true; shift ;;
-    -h | --help) echo "usage: rebuild [--host HOST] [--local] [THEME]"; exit 0 ;;
+    -u | --update) update=true; shift ;;
+    -h | --help) echo "usage: rebuild [--host HOST] [--local] [--update] [THEME]"; exit 0 ;;
     -*) err "unknown option: $1"; exit 2 ;;
     *) theme="$1"; chosen=true; shift ;;
   esac
@@ -237,13 +240,37 @@ fi
 
 # new files reach the flake; nothing else gets staged
 git -C "$flake" add --intent-to-add .
-sudo nixos-rebuild switch --flake "$flake#$host-$theme" --override-input bootwall "path:$bootdir"
+# nh: the build as a tree, then what changed (packages and versions), then the switch
+switch=(nh os switch "$flake" --hostname "$host-$theme" --override-input bootwall "path:$bootdir")
+$update && switch+=(--update)
+"${switch[@]}"
 # when the last manual switch was, for the greeting on auto-rebuild hosts
 sudo install -Dm644 /dev/null /var/lib/rebuild/manual
 
 # the dotfiles: stowed again and rendered in this theme (the programs came with the switch)
 if [ "$host" = "@hostName@" ]; then
   "$flake/dotfiles/install.sh" --no-nix --theme "$theme" || warn "dotfiles/install.sh failed; the dotfiles may be out of date"
+fi
+
+# Neovim's plugins (rocks.toml): installed and removed to match, or with --update bumped
+if @desktop@ && [ "$host" = "@hostName@" ] && command -v nvim >/dev/null; then
+  if $update; then
+    rocks="require('rocks.operations').update(done, { skip_prompts = true })"
+  else
+    rocks="require('rocks.operations').sync(nil, done)"
+  fi
+  # g:rocks_no_auto_sync: init.lua's own sync at start would race this one
+  if timeout 900 nvim --headless --cmd 'let g:rocks_no_auto_sync = 1' \
+    -c "lua local function done() vim.schedule(function() vim.cmd('qa!') end) end; $rocks" >/dev/null 2>&1; then
+    info "neovim plugins match rocks.toml"
+  else
+    warn "neovim plugins: the sync failed or timed out; run :Rocks sync in nvim"
+  fi
+fi
+
+if $update; then
+  info "updated; review and commit these:"
+  git -C "$flake" status --short -- flake.lock dotfiles/nvim/.config/nvim
 fi
 
 # a THEME for this machine becomes everyone's: the tag, signed like the commits

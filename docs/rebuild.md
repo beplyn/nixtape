@@ -13,6 +13,7 @@ Two ways to apply the config. Both build `<host>-<theme>` from the flake.
 rebuild                    # the shared theme
 rebuild rose-pine          # another theme, shared with every machine
 rebuild --local rose-pine  # another theme, on this machine only
+rebuild --update           # also bump the flake inputs and Neovim's plugins
 ```
 
 Themes are listed in `theme/themes.toml`. Add or remove one there; the flake, completions, shell
@@ -33,10 +34,16 @@ Run as your user. It:
    public keys so old signatures still verify.
 2. Asks for any host secret in `rebuild.secrets` that is missing.
 3. Stages new files (`git add --intent-to-add`); it never commits.
-4. Runs `sudo nixos-rebuild switch --flake /etc/nixos#<host>-<theme>`.
+4. Runs `nh os switch` for `<host>-<theme>`: the build as a tree, a diff of what changed
+   (packages and versions), then the switch. `--update` updates `flake.lock` first.
 5. Runs `dotfiles/install.sh --no-nix --theme <theme>`: restows the dotfiles and renders them in
    that theme (see [dotfiles.md](dotfiles.md)).
-6. Restarts units that were waiting on a new secret.
+6. Desktops: makes Neovim's plugins match `rocks.toml`; `--update` bumps them to the newest
+   first, breaking ones included ([neovim.md](neovim.md)).
+7. Restarts units that were waiting on a new secret.
+
+`--update` never commits: it lists the changed `flake.lock` and `rocks.toml` for you to review
+and commit.
 
 Build another host from this machine with `rebuild --host <name> [theme]`. The keys, secrets and vars
 prompts still belong to this machine; only the flake target changes.
