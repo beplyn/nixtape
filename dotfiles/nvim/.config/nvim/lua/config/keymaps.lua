@@ -42,6 +42,7 @@ map("n", "<leader>du", function()
   require("dapui").toggle()
 end, { desc = "Debug panels" })
 map("n", "<leader>oo", "<cmd>OverseerToggle<cr>", { desc = "Task list" })
+map("n", "<leader>or", "<cmd>OverseerRun<cr>", { desc = "Run a task (CMake presets, make, cargo, …)" })
 
 -- tests
 map("n", "<leader>tt", "<cmd>Neotest summary toggle<cr>", { desc = "Test summary" })

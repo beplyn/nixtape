@@ -46,6 +46,7 @@ Press `<Space>` and wait for the full menu (which-key). The main keys:
 | `<leader>ha` / `hh` / `1`–`4` | harpoon: add the file, the list, jump to file 1–4 |
 | `]h` / `[h`, `<leader>gs` / `gr` / `gp` / `gb` | git: next/previous change, stage, reset, preview, blame |
 | `<leader>gg`   | lazygit                               |
+| `<leader>or` / `oo` | run a task (CMake presets, make, cargo, …) / the task list |
 | `<leader>db` / `dc` / `do` / `di` / `dO` / `dt` / `du` | debug: breakpoint, continue, over, into, out, stop, panels |
 | `af` / `if`, `ac`, `aa`, `ai` | select a function, class, argument, conditional (`daf`, `cia`, …) |
 | `]f` / `[f`, `]F` / `[F` | next / previous function start, end |
@@ -67,7 +68,8 @@ Saving formats the file with braces on their own line (Allman) where the formatt
 | shell                         | `shfmt -i 2 -fn`                                         |
 | fish                          | `fish_indent`                                            |
 | Go, Zig, Haskell, Markdown    | the language server, in the language's own style         |
-| Nix, Lua                      | not formatted: no formatter does Allman braces for them  |
+| CMake                         | neocmakelsp                                              |
+| Nix, Lua, QML                 | not formatted: no formatter does Allman braces for them  |
 
 ## Debugging
 

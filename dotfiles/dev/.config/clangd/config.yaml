@@ -1,0 +1,4 @@
+# clangd in every project (a project's own .clangd adds to this)
+CompileFlags:
+  # GCC's C++-modules flags, which CMake adds from C++20 on; clangd doesn't know them
+  Remove: [-fmodules-ts, -fmodule-mapper=*, -fdeps-format=*]

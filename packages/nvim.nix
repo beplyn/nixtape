@@ -20,7 +20,7 @@ let
     curl
     unzip
 
-    # telescope
+    # the snacks picker
     fd
     ripgrep
     # the snacks explorer deletes to the trash with it
@@ -45,6 +45,8 @@ let
     gopls
     marksman
     nixd
+    neocmakelsp
+    qmlls
   ]
   ++ lib.optional llm.enable lsp-ai;
 
@@ -56,6 +58,9 @@ let
     nativeBuildInputs = [ pkgs.makeWrapper ];
     postBuild = "wrapProgram $out/bin/csharp-ls --prefix PATH : ${pkgs.dotnet-sdk_11}/bin";
   };
+
+  # only qmlls of Qt's QML tools; a dev shell's own Qt comes first on PATH
+  qmlls = pkgs.linkFarm "qmlls" [ { name = "bin/qmlls"; path = "${pkgs.qt6.qtdeclarative}/bin/qmlls"; } ];
 
   # braces on their own line (brace_style) is a nightly-only rustfmt option
   rustfmt = pkgs.rustfmt.override { asNightly = true; };

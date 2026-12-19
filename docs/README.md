@@ -9,6 +9,7 @@ around. The [front page](../README.md) has the overview and the colour schemes.
 | [install.md](install.md)                     | Fresh install with `install.sh`                          |
 | [dotfiles.md](dotfiles.md)                   | The stowed config, `theme`, and moving to another OS     |
 | [neovim.md](neovim.md)                       | The Lua config, rocks.nvim plugins, what Nix provides    |
+| [cpp.md](cpp.md)                             | C++: what the editor and shell provide, a tooling cheat sheet |
 | [haku.md](haku.md)                           | Quickshell desktop shell, keybinds, gaming and replays   |
 | [rebuild.md](rebuild.md)                     | `rebuild` by hand, and auto-rebuild on hoststop            |
 | [vars.md](vars.md)                           | Your values (domain, email, LAN), kept out of the repo   |

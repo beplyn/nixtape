@@ -20,6 +20,19 @@ vim.lsp.config("nixd", {
   },
 })
 
+-- clangd: asks Nix's compilers (any in the store) for their include paths, runs the project's
+-- .clang-tidy, indexes the whole project, and leaves #include lines to you
+vim.lsp.config("clangd", {
+  cmd = {
+    "clangd",
+    "--query-driver=/nix/store/*/bin/*",
+    "--clang-tidy",
+    "--background-index",
+    "--header-insertion=never",
+    "--completion-style=detailed",
+  },
+})
+
 -- lua_ls: Neovim's API, libuv's and the plugins' (Snacks, …), for this config; formatting is
 -- off (lua/plugins/conform.lua)
 vim.lsp.config("lua_ls", {
@@ -50,6 +63,8 @@ vim.lsp.enable({
   "marksman",
   "nixd",
   "lua_ls",
+  "neocmake",
+  "qmlls",
 })
 
 -- FIM completions from local Ollama via lsp-ai, shown by blink.cmp. NixOS sets

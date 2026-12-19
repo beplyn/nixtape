@@ -21,6 +21,14 @@ let
   };
 in
 {
+  # a folder's .envrc (`use flake`) loads its dev shell on cd; nix-direnv caches it
+  programs.direnv =
+  {
+    enable = true;
+    nix-direnv.enable = true;
+    silent = true;
+  };
+
   programs.fish =
   {
     enable = true;
