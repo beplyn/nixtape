@@ -19,7 +19,9 @@ PanelWindow {
     // this screen's Hyprland monitor; hyprsplit gives monitor i the ids
     // (i-1)*9+1 .. i*9
     readonly property var monitor: screen ? Hyprland.monitorFor(screen) : null
-    readonly property int active: Math.max(1, monitor?.activeWorkspace?.id ?? 1)
+    // by id, not monitor.activeWorkspace: Quickshell keys workspaces by name, and
+    // hyprsplit names every monitor's 1-9 alike (Wm.workspacesOn)
+    readonly property int active: Math.max(1, Wm.activeWorkspaceId(monitor))
     readonly property int base: Math.floor((active - 1) / count) * count
 
     // the tile the keys move; starts on the active workspace
@@ -74,13 +76,11 @@ PanelWindow {
         return a.startsWith("0x") ? a : "0x" + a
     }
 
-    // activate() speaks the Lua config's dispatch; an empty workspace has
-    // no object to activate, so that one goes by id
+    // always by id: Hyprland.workspaces' objects are keyed by name, so the one
+    // with this id may be another monitor's workspace of the same name
     function go(index) {
         const id = base + index + 1
-        const ws = Hyprland.workspaces.values.find(ws => ws.id === id)
-        if (ws) ws.activate()
-        else Hyprland.dispatch(`hl.dsp.focus({ workspace = "${id}", on_current_monitor = true })`)
+        Hyprland.dispatch(`hl.dsp.focus({ workspace = "${id}", on_current_monitor = true })`)
         Panels.close()
     }
 

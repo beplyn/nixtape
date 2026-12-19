@@ -9,7 +9,7 @@ import qs.widgets
 // The centre island. Its pill sits in the bar: the clock, and beside it what's going
 // on (a recording, the playing track with a small spectrum). Below it a tongue drops
 // out of the bar for what needs more room, most urgent first:
-//   osd    volume / brightness, for a moment after a change
+//   osd    volume / brightness / mic muted or on, for a moment after a change
 //   notif  the newest notification, until its timeout (paused while hovered)
 //   media  the player's controls, while the pointer rests on the island
 //   shelf  files dropped on the island, to drag out again (Shelf): while a drag is
@@ -76,6 +76,8 @@ Item {
         target: Audio
         function onVolumeChanged() { root.showOsd("volume") }
         function onMutedChanged() { root.showOsd("volume") }
+        // the default mic: mic-mute (Super + M) sets every mic the same way
+        function onMicMutedChanged() { root.showOsd("mic") }
     }
     Connections {
         target: Brightness
@@ -419,20 +421,32 @@ Item {
                     property real wantWidth: 300
                     spacing: Theme.padMd
 
+                    readonly property bool mic: root.osdKind === "mic"
                     readonly property real value: root.osdKind === "volume"
                         ? (Audio.muted ? 0 : Audio.volume) : Brightness.percent / 100
 
                     Text {
                         Layout.preferredWidth: 22
                         horizontalAlignment: Text.AlignHCenter
-                        text: root.osdKind === "volume"
+                        text: osdView.mic ? (Audio.micMuted ? Icons.micOff : Icons.mic)
+                            : root.osdKind === "volume"
                             ? (Audio.muted ? Icons.muted : Icons.level(Icons.volume, Audio.percent))
                             : Icons.level(Icons.backlight, Brightness.percent)
-                        color: Theme.accent
+                        color: osdView.mic && Audio.micMuted ? Theme.red : Theme.accent
                         font.family: Theme.font
                         font.pointSize: Theme.iconMd
                     }
+                    // the mic: what it is now, in words, in place of the level
+                    Text {
+                        visible: osdView.mic
+                        Layout.fillWidth: true
+                        text: Audio.micMuted ? "Microphone muted" : "Microphone on"
+                        color: Audio.micMuted ? Theme.red : Theme.foreground
+                        font.family: Theme.font
+                        font.pointSize: Theme.popupFontSize
+                    }
                     Rectangle {
+                        visible: !osdView.mic
                         Layout.fillWidth: true
                         implicitHeight: 6
                         radius: 3
@@ -448,6 +462,7 @@ Item {
                         }
                     }
                     Text {
+                        visible: !osdView.mic
                         Layout.preferredWidth: 34
                         horizontalAlignment: Text.AlignRight
                         text: Math.round(osdView.value * 100)

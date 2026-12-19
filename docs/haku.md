@@ -27,7 +27,7 @@ layout switcher, hotkeys, power menu, close confirmation, polkit prompt and `ask
 | `Super + T`        | Next layout for this workspace, with a picker |
 | `Super + Shift + T`| OCR                                       |
 | `Super + Alt + N`  | Night light (4000 K)                      |
-| `Super + M`        | Mute / unmute every microphone (`mic-mute`; the mic key too) |
+| `Super + M`        | Mute / unmute every microphone (`mic-mute`; the mic key too), shown under the island |
 | `Super + Alt + L`  | Lock session                              |
 | `Super + X`        | Power menu                                |
 | `Super + /`        | Hotkeys cheat sheet                       |
