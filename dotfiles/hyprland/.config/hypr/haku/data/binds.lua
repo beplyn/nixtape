@@ -701,12 +701,19 @@ return {
     }
   },
   {
-    ["arg"] = "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+    ["arg"] = "mic-mute",
     ["dsp"] = "exec_cmd",
     ["key"] = "XF86AudioMicMute",
     ["opts"] = {
-      ["locked"] = true,
-      ["repeating"] = true
+      ["locked"] = true
+    }
+  },
+  {
+    ["arg"] = "mic-mute",
+    ["dsp"] = "exec_cmd",
+    ["key"] = "SUPER + m",
+    ["opts"] = {
+      ["locked"] = true
     }
   },
   {

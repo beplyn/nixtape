@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -o errexit
+set -o nounset
+set -o pipefail
+
+# mic-mute: mutes every microphone, or unmutes them all, so no app hears you
+# whichever input it took (the raw mic or the rnnoise filter on it). The default
+# mic decides the direction: muted, all come on; otherwise all go off.
+# Bound to Super + M and the mic-mute key (hypr/haku/data/binds.lua).
+if wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | grep -q MUTED; then
+    want=0
+else
+    want=1
+fi
+pw-dump | jq -r '.[] | select((.info.props."media.class" // "") | startswith("Audio/Source")) | .id' |
+    while read -r id; do
+        wpctl set-mute "$id" "$want"
+    done
