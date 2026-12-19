@@ -27,14 +27,8 @@ Variants {
         readonly property var monitor: Hyprland.monitorFor(modelData)
         readonly property bool focused: Hyprland.focusedMonitor === monitor
 
-        // A fullscreen window (Mod+Shift+F, a game) has the whole screen: the bar
-        // slides up out of its way and takes no input at all until it's gone, and
-        // drawers on this screen close. Only real fullscreen counts (bit 2):
-        // Hyprland's hasFullscreen is true for a maximized window too (Mod+F),
-        // which keeps the bar's space, so the bar stays for that. Workspaces go by
-        // id from Hyprland's own lists (Wm.activeWorkspaceId): by name, a
-        // fullscreen window on the other screen's same-numbered workspace would
-        // hide this bar.
+        // hide for real fullscreen (bit 2) only, not maximize; match by
+        // workspace id so the other screen's same-named workspace doesn't count
         readonly property int activeWorkspaceId: Wm.activeWorkspaceId(monitor)
         readonly property var fullscreenWindow: Hyprland.toplevels.values.find(t => {
             const ipc = t.lastIpcObject
@@ -212,8 +206,7 @@ Variants {
                     Rectangle {
                         id: ws
                         required property var modelData
-                        // by name: the list's ids are Quickshell's name-merged ones, and
-                        // names are unique within one monitor
+                        // by name: names are unique per monitor
                         readonly property bool active: modelData.name === (bar.monitor?.lastIpcObject?.activeWorkspace?.name ?? bar.monitor?.activeWorkspace?.name)
                         // its apps, once each, at most three
                         readonly property var apps: {

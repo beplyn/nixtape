@@ -20,17 +20,12 @@ Singleton {
         return Hyprland.toplevels.values.filter(t => t.lastIpcObject?.workspace?.id === ws.id)
     }
 
-    // The id of the workspace a monitor shows. Not monitor.activeWorkspace: that
-    // is looked up by name too, so DP-2 showing its "3" (id 12) can get HDMI's
-    // "3" (id 3), and with it HDMI's fullscreen window. Hyprland's monitor list
-    // has the real id (refreshed below on workspace and focus events).
+    // real workspace id; monitor.activeWorkspace is matched by name
     function activeWorkspaceId(monitor) {
         return monitor?.lastIpcObject?.activeWorkspace?.id ?? monitor?.activeWorkspace?.id ?? -1
     }
 
-    // the client and monitor lists (workspace ids, fullscreen) are only read on
-    // request: at start and whenever windows come, go, move or change state, or
-    // a monitor switches workspace
+    // client and monitor lists only refresh on request
     Component.onCompleted: {
         Hyprland.refreshToplevels()
         Hyprland.refreshMonitors()
