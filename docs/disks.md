@@ -26,6 +26,9 @@ only changes its GPT name; the data, filesystem and UUIDs stay the same.
 | Swapping hardware (GPU, NVMe, board)   | `scripts/hardware-report`, then `rebuild`              |
 | Checking the names                     | `sudo disk-labels --check`                             |
 
+`disk-labels` is on the PATH once a system with this module is running. Before that (the first
+migration, or a fresh install), run the repo's copy: `sudo scripts/disk-labels`.
+
 Every switch and boot install checks that these names exist first (`system.preSwitchChecks`), so a
 missing name stops `rebuild` and auto-rebuild with a message. The machine keeps booting the current
 system. A root filesystem other than ext4 is `disks.rootFsType`. A different layout (LVM,
