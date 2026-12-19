@@ -205,13 +205,14 @@ in
       users.users.${username}.packages = config.userPackages;
       # the user profile links only these from share/; dotfiles/install.sh reads the assets there
       environment.pathsToLink = [ "/share/dotfiles-assets" ];
+      # the stowed scripts, headless too: git's no-binaries hook is one; on desktops also
+      # for Hyprland's binds and the bar (no login shell sets PATH there)
+      environment.localBinInPath = true;
     }
     (lib.mkIf (!headless)
     {
       # a fixed path, so a session started before the switch finds them too
       environment.etc."hypr-plugins".source = "${hyprPlugins}/lib";
-      # the stowed scripts, for Hyprland's binds and the bar (no login shell sets PATH there)
-      environment.localBinInPath = true;
       # Stylix turns on qt5ct but looks its style up under "qt5ct", not "qtct", and gets none;
       # Kvantum is what dotfiles/qt configures
       qt.style = lib.mkForce "kvantum";
