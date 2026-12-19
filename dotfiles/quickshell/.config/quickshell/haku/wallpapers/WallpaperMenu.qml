@@ -9,7 +9,8 @@ import qs.services
 // click sets, R random, Esc closes. / searches Wallhaven (SFW, 16:9, at least
 // 1920×1080): its results take over the carousel, and Enter downloads one into
 // the repo's wallpapers/, recolours it like the rest (theme) and sets it; Esc
-// goes back to your own.
+// goes back to your own. S keeps the picked one's original, uncoloured, in
+// ~/Pictures/wallpapers.
 PanelWindow {
     id: root
 
@@ -73,6 +74,7 @@ PanelWindow {
     function step(by) {
         if (root.count === 0) return
         view.currentIndex = (view.currentIndex + by + root.count) % root.count
+        if (!fetcher.running && !download.running && !keeper.running) root.status = ""
         // near the end of the results: the next page
         if (web && view.currentIndex >= root.count - 4 && root.page < root.lastPage && !fetcher.running) {
             root.page++
@@ -102,6 +104,32 @@ PanelWindow {
         WallSwitch.change(Theme.wallpapers + "/" + file)
         current = file
         Panels.close()
+    }
+
+    // the original, as Wallhaven or the repo has it, into ~/Pictures/wallpapers
+    function keep() {
+        if (keeper.running) return
+        if (web) {
+            const r = results[view.currentIndex]
+            if (!r) return
+            keeper.command = ["sh", "-c", `
+                set -e
+                d="$HOME/Pictures/wallpapers"; mkdir -p "$d"
+                f="$d/wallhaven-$1.\${2##*.}"
+                if [ ! -e "$f" ]; then
+                    curl -fsSL --max-time 120 "$2" -o "$f.part"
+                    mv "$f.part" "$f"
+                fi`, "sh", r.id, r.full]
+        } else {
+            const file = fileAt(view.currentIndex)
+            if (file === "") return
+            keeper.command = ["sh", "-c", `
+                set -e
+                d="$HOME/Pictures/wallpapers"; mkdir -p "$d"
+                [ -e "$d/$1" ] || cp "/etc/nixos/wallpapers/$1" "$d/"`, "sh", file]
+        }
+        root.status = "saving…"
+        keeper.running = true
     }
 
     function land() {
@@ -173,6 +201,11 @@ PanelWindow {
     }
 
     Process {
+        id: keeper
+        onExited: code => root.status = code === 0 ? "saved to ~/Pictures/wallpapers" : "couldn't save it"
+    }
+
+    Process {
         id: which
         command: [Theme.bin.wallpaper, "current"]
         stdout: StdioCollector {
@@ -225,6 +258,7 @@ PanelWindow {
             else if (k === Qt.Key_Return || k === Qt.Key_Enter || k === Qt.Key_Space) root.apply()
             else if (k === Qt.Key_H || k === Qt.Key_Left || k === Qt.Key_K || k === Qt.Key_Up || k === Qt.Key_Backtab) root.step(-1)
             else if (k === Qt.Key_L || k === Qt.Key_Right || k === Qt.Key_J || k === Qt.Key_Down || k === Qt.Key_Tab) root.step(1)
+            else if (k === Qt.Key_S) root.keep()
             else if (k === Qt.Key_R && !root.web && folder.count > 1)
                 root.step(1 + Math.floor(Math.random() * (folder.count - 1)))
             else return
@@ -582,8 +616,8 @@ PanelWindow {
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: root.count > 0
                     text: root.web
-                        ? (view.currentIndex + 1) + " / " + root.count + "    ←→ pick · enter download and set (recoloured) · / search · esc back"
-                        : (view.currentIndex + 1) + " / " + folder.count + "    ←→ pick · enter set · r random · / wallhaven · esc"
+                        ? (view.currentIndex + 1) + " / " + root.count + "    ←→ pick · enter download and set (recoloured) · s save original · / search · esc back"
+                        : (view.currentIndex + 1) + " / " + folder.count + "    ←→ pick · enter set · s save original · r random · / wallhaven · esc"
                     color: Theme.subtext
                     font.family: Theme.font
                     font.pointSize: Theme.fontSize

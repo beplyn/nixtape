@@ -37,6 +37,18 @@ workspace rule takes a column width, so `haku/binds.lua` resizes a new column th
 that workspace; columns already there, and windows opened silently, keep their width. A Hyprland
 reload, or anything that sets `general.layout`, puts every workspace back on the global settings.
 
+## Wallpaper picker
+
+| Key       | Action                                                                      |
+|-----------|-----------------------------------------------------------------------------|
+| `Enter`   | Set it. On a Wallhaven result: download into `wallpapers/`, recolour, set    |
+| `/`       | Search Wallhaven (empty for the month's top list); `Esc` back to your own   |
+| `S`       | Save the original, uncoloured, in `~/Pictures/wallpapers`                   |
+| `R`       | Random                                                                      |
+
+`S` on a Wallhaven result keeps its file as Wallhaven serves it (a `.png` stays `.png`). On your own,
+it copies the repo's file from `/etc/nixos/wallpapers/`. A file already there is left alone.
+
 ## Idle and lock
 
 | Timeout | Action                                                 |
