@@ -84,8 +84,9 @@ haku draws the wallpaper itself (`wallpapers/WallParallax.qml`, layer namespace 
 hyprpaper): 6% larger than the screen, it slides with the monitor's workspace number, so going down
 the workspaces drifts it up. Game mode drops it and hyprpaper shows. A change comes in either as the
 slanted wipe or as a dissolve through noise with a glowing accent edge, picked at random
-(`shaders/dissolve.frag`). After editing a shader, run `shaders/build.sh` to rebuild its `.qsb`, and
-commit both.
+(`shaders/dissolve.frag`). The repo keeps no binaries, so `shaders/build.sh` compiles the shaders
+into haku's Quickshell cache (`Quickshell.cachePath("shaders")`, with `nixpkgs#qt6.qtshadertools`) each time the
+shell starts, rebuilding only what changed; until that finishes, only the wipe is used.
 
 ## Wallpaper picker
 

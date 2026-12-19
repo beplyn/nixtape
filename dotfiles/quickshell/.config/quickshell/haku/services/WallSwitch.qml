@@ -22,10 +22,19 @@ Singleton {
     function change(path) {
         if (path === "" || root.active) return
         root.source = path
-        root.style = Math.random() < 0.5 ? "wipe" : "dissolve"
+        root.style = root.shadersReady && Math.random() < 0.5 ? "dissolve" : "wipe"
         root.done = 0
         root.active = true
         safety.restart()
+    }
+
+    // the compiled shaders (shaders/build.sh, at startup: the repo keeps no binaries)
+    readonly property string shaderDir: Quickshell.cachePath("shaders")
+    property bool shadersReady: false
+    Process {
+        running: true
+        command: [Quickshell.shellPath("shaders/build.sh"), root.shaderDir]
+        onExited: code => root.shadersReady = code === 0
     }
 
     // --- parallax (wallpapers/WallParallax) ---------------------------------

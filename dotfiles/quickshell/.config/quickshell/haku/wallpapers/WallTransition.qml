@@ -91,7 +91,7 @@ Variants {
             property size size: Qt.size(width, height)
             property var source: pic
             scale: 1.04 - 0.04 * win.progress
-            fragmentShader: Qt.resolvedUrl("../shaders/dissolve.frag.qsb")
+            fragmentShader: WallSwitch.shadersReady ? "file://" + WallSwitch.shaderDir + "/dissolve.frag.qsb" : ""
         }
 
         // the new picture's share of the screen: a parallelogram running across
