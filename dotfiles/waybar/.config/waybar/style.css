@@ -1,0 +1,509 @@
+@define-color accent #fe8019;
+@define-color background #1d2021;
+@define-color blue #fe8019;
+@define-color bright #ebdbb2;
+@define-color brightest #fbf1c7;
+@define-color brown #d65d0e;
+@define-color cyan #8ec07c;
+@define-color error #fb4934;
+@define-color foreground #d5c4a1;
+@define-color green #b8bb26;
+@define-color mantle #3c3836;
+@define-color muted #665c54;
+@define-color orange #fe8019;
+@define-color primary #fe8019;
+@define-color purple #fe8019;
+@define-color red #fb4934;
+@define-color secondary #fe8019;
+@define-color subtext #bdae93;
+@define-color success #b8bb26;
+@define-color surface #504945;
+@define-color tertiary #8ec07c;
+@define-color warning #fabd2f;
+@define-color yellow #fabd2f;
+
+
+*
+{
+  font-family: "JetBrainsMono Nerd Font", monospace;
+  font-size: 10pt;
+}
+
+tooltip,
+menu
+{
+  border-radius: 12px;
+}
+
+#workspaces button:nth-child(1)
+{
+  color: alpha(#fb4934, 0.45);
+  border-bottom-color: transparent;
+}
+
+#workspaces button:nth-child(1):hover,
+#workspaces button:nth-child(1).active
+{
+  color: #fb4934;
+}
+
+#workspaces button:nth-child(1).active
+{
+  border-bottom-color: #fb4934;
+}
+
+#workspaces button:nth-child(1).empty
+{
+  color: alpha(#fb4934, 0.2);
+}
+#workspaces button:nth-child(2)
+{
+  color: alpha(#fe8019, 0.45);
+  border-bottom-color: transparent;
+}
+
+#workspaces button:nth-child(2):hover,
+#workspaces button:nth-child(2).active
+{
+  color: #fe8019;
+}
+
+#workspaces button:nth-child(2).active
+{
+  border-bottom-color: #fe8019;
+}
+
+#workspaces button:nth-child(2).empty
+{
+  color: alpha(#fe8019, 0.2);
+}
+#workspaces button:nth-child(3)
+{
+  color: alpha(#fabd2f, 0.45);
+  border-bottom-color: transparent;
+}
+
+#workspaces button:nth-child(3):hover,
+#workspaces button:nth-child(3).active
+{
+  color: #fabd2f;
+}
+
+#workspaces button:nth-child(3).active
+{
+  border-bottom-color: #fabd2f;
+}
+
+#workspaces button:nth-child(3).empty
+{
+  color: alpha(#fabd2f, 0.2);
+}
+#workspaces button:nth-child(4)
+{
+  color: alpha(#b8bb26, 0.45);
+  border-bottom-color: transparent;
+}
+
+#workspaces button:nth-child(4):hover,
+#workspaces button:nth-child(4).active
+{
+  color: #b8bb26;
+}
+
+#workspaces button:nth-child(4).active
+{
+  border-bottom-color: #b8bb26;
+}
+
+#workspaces button:nth-child(4).empty
+{
+  color: alpha(#b8bb26, 0.2);
+}
+#workspaces button:nth-child(5)
+{
+  color: alpha(#8ec07c, 0.45);
+  border-bottom-color: transparent;
+}
+
+#workspaces button:nth-child(5):hover,
+#workspaces button:nth-child(5).active
+{
+  color: #8ec07c;
+}
+
+#workspaces button:nth-child(5).active
+{
+  border-bottom-color: #8ec07c;
+}
+
+#workspaces button:nth-child(5).empty
+{
+  color: alpha(#8ec07c, 0.2);
+}
+#workspaces button:nth-child(6)
+{
+  color: alpha(#fe8019, 0.45);
+  border-bottom-color: transparent;
+}
+
+#workspaces button:nth-child(6):hover,
+#workspaces button:nth-child(6).active
+{
+  color: #fe8019;
+}
+
+#workspaces button:nth-child(6).active
+{
+  border-bottom-color: #fe8019;
+}
+
+#workspaces button:nth-child(6).empty
+{
+  color: alpha(#fe8019, 0.2);
+}
+#workspaces button:nth-child(7)
+{
+  color: alpha(#fe8019, 0.45);
+  border-bottom-color: transparent;
+}
+
+#workspaces button:nth-child(7):hover,
+#workspaces button:nth-child(7).active
+{
+  color: #fe8019;
+}
+
+#workspaces button:nth-child(7).active
+{
+  border-bottom-color: #fe8019;
+}
+
+#workspaces button:nth-child(7).empty
+{
+  color: alpha(#fe8019, 0.2);
+}
+#workspaces button:nth-child(8)
+{
+  color: alpha(#d65d0e, 0.45);
+  border-bottom-color: transparent;
+}
+
+#workspaces button:nth-child(8):hover,
+#workspaces button:nth-child(8).active
+{
+  color: #d65d0e;
+}
+
+#workspaces button:nth-child(8).active
+{
+  border-bottom-color: #d65d0e;
+}
+
+#workspaces button:nth-child(8).empty
+{
+  color: alpha(#d65d0e, 0.2);
+}
+#workspaces button:nth-child(9)
+{
+  color: alpha(#fb4934, 0.45);
+  border-bottom-color: transparent;
+}
+
+#workspaces button:nth-child(9):hover,
+#workspaces button:nth-child(9).active
+{
+  color: #fb4934;
+}
+
+#workspaces button:nth-child(9).active
+{
+  border-bottom-color: #fb4934;
+}
+
+#workspaces button:nth-child(9).empty
+{
+  color: alpha(#fb4934, 0.2);
+}
+#workspaces button:nth-child(10)
+{
+  color: alpha(#fe8019, 0.45);
+  border-bottom-color: transparent;
+}
+
+#workspaces button:nth-child(10):hover,
+#workspaces button:nth-child(10).active
+{
+  color: #fe8019;
+}
+
+#workspaces button:nth-child(10).active
+{
+  border-bottom-color: #fe8019;
+}
+
+#workspaces button:nth-child(10).empty
+{
+  color: alpha(#fe8019, 0.2);
+}
+/* three glass islands: left, centre and right, each a rounded block.
+   colors, fonts and radii come from default.nix (12, 8) */
+
+*
+{
+  min-height: 0;
+  border: none;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+window#waybar
+{
+  background: transparent;
+  color: @foreground;
+}
+
+/* the islands sit on the screen, nothing behind them */
+window#waybar > box
+{
+  background: transparent;
+  padding: 0;
+}
+
+.modules-left,
+.modules-center,
+.modules-right
+{
+  min-height: 34px;
+  margin: 0 4px;
+  padding: 0 6px;
+  background: alpha(@background, 0.80);
+  border: 1px solid alpha(@accent, 0.30);
+  border-radius: 12px;
+}
+
+/* --- modules: plain glyphs and text inside the islands -------------------- */
+
+#custom-launcher,
+#workspaces,
+#window,
+#clock,
+#custom-recorder,
+#privacy,
+#tray,
+#custom-notifications,
+#custom-control,
+#cpu,
+#memory,
+#temperature,
+#disk,
+#network,
+#bluetooth,
+#battery
+{
+  margin: 0;
+  padding: 0 8px;
+  background: transparent;
+  transition: color 150ms cubic-bezier(0, 0.5, 0.35, 1);
+}
+
+/* --- left island ----------------------------------------------------------- */
+
+#custom-launcher
+{
+  color: @subtext;
+  font-size: 1.25em;
+  padding: 0 10px;
+}
+
+#workspaces
+{
+  padding: 0 2px;
+}
+
+#workspaces button
+{
+  min-width: 18px;
+  margin: 4px 1px;
+  padding: 0 6px;
+  border-radius: 8px;
+  color: alpha(@foreground, 0.4);
+  background: transparent;
+  transition: color 150ms cubic-bezier(0, 0.5, 0.35, 1), background 150ms cubic-bezier(0, 0.5, 0.35, 1);
+}
+
+/* each workspace's colour, active/empty/hover: generated in default.nix */
+
+#workspaces button.active
+{
+  background: alpha(@foreground, 0.08);
+}
+
+#workspaces button.urgent
+{
+  color: @red;
+  background: alpha(@red, 0.15);
+}
+
+#window
+{
+  color: @subtext;
+}
+
+/* --- centre island --------------------------------------------------------- */
+
+#clock
+{
+  color: @foreground;
+  font-weight: 600;
+  padding: 0 14px;
+}
+
+/* --- right island ----------------------------------------------------------- */
+
+#custom-recorder
+{
+  color: @red;
+  animation: blink 1s ease-in-out infinite alternate;
+}
+
+@keyframes blink
+{
+  to
+  {
+    opacity: 0.4;
+  }
+}
+
+#cpu
+{
+  color: @blue;
+}
+
+#memory
+{
+  color: @cyan;
+}
+
+#temperature
+{
+  color: @orange;
+}
+
+#disk
+{
+  color: @green;
+}
+
+#cpu.warning,
+#memory.warning,
+#disk.warning
+{
+  color: @yellow;
+}
+
+#cpu.critical,
+#memory.critical,
+#temperature.critical,
+#disk.critical
+{
+  color: @red;
+}
+
+#network,
+#bluetooth
+{
+  color: @blue;
+}
+
+#network.disconnected,
+#network.disabled,
+#bluetooth.disabled,
+#bluetooth.off
+{
+  color: @muted;
+}
+
+#battery
+{
+  color: @green;
+}
+
+#battery.charging
+{
+  color: @cyan;
+}
+
+#battery.warning:not(.charging)
+{
+  color: @yellow;
+}
+
+#battery.critical:not(.charging)
+{
+  color: @red;
+}
+
+#tray
+{
+  padding: 0 6px;
+}
+
+#tray > .needs-attention
+{
+  background: alpha(@red, 0.3);
+  border-radius: 8px;
+}
+
+#custom-notifications
+{
+  color: @foreground;
+}
+
+#custom-notifications.notification
+{
+  color: @accent;
+}
+
+#custom-notifications.dnd
+{
+  color: @muted;
+}
+
+/* The panel trigger: a glyph like the rest, brighter on hover. */
+#custom-control
+{
+  color: @foreground;
+}
+
+#custom-control:hover
+{
+  color: @blue;
+}
+
+/* --- popups ----------------------------------------------------------- */
+
+tooltip
+{
+  background: alpha(@background, 0.95);
+  border: 1px solid alpha(@accent, 0.6);
+}
+
+tooltip label
+{
+  color: @foreground;
+  padding: 2px 4px;
+}
+
+menu
+{
+  background: alpha(@background, 0.95);
+  border: 1px solid alpha(@accent, 0.6);
+  padding: 4px;
+}
+
+menuitem
+{
+  padding: 4px 8px;
+  border-radius: 8px;
+  color: @foreground;
+}
