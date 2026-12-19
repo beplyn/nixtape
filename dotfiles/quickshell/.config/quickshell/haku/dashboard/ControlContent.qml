@@ -474,13 +474,45 @@ ColumnLayout {
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 0
-                    Text {
+                    RowLayout {
                         Layout.fillWidth: true
-                        text: Audio.appName(app.modelData) + (Audio.appDetail(app.modelData) ? "  ·  " + Audio.appDetail(app.modelData) : "")
-                        elide: Text.ElideRight
-                        color: Theme.subtext
-                        font.family: Theme.font
-                        font.pointSize: Theme.popupFontSize - 2
+                        spacing: Theme.gapXs
+                        Text {
+                            Layout.fillWidth: true
+                            text: Audio.appName(app.modelData) + (Audio.appDetail(app.modelData) ? "  ·  " + Audio.appDetail(app.modelData) : "")
+                            elide: Text.ElideRight
+                            color: Theme.subtext
+                            font.family: Theme.font
+                            font.pointSize: Theme.popupFontSize - 2
+                        }
+                        // where this app plays; a click sends it to the next output
+                        Rectangle {
+                            id: route
+                            visible: Audio.outputs.length > 1
+                            readonly property var out: Audio.streamOutput(app.modelData)
+                            readonly property bool own: out !== null && out !== Audio.sink
+                            implicitWidth: Math.min(routeText.implicitWidth + Theme.padSm * 2, 150)
+                            implicitHeight: 18
+                            radius: height / 2
+                            color: routeArea.containsMouse ? Theme.hover : own ? Theme.alpha(Theme.accent, 0.18) : Theme.track
+                            Text {
+                                id: routeText
+                                anchors.centerIn: parent
+                                width: Math.min(implicitWidth, 150 - Theme.padSm * 2)
+                                elide: Text.ElideRight
+                                text: Icons.speaker + " " + Audio.outputName(route.out ?? Audio.sink)
+                                color: route.own ? Theme.foreground : Theme.subtext
+                                font.family: Theme.font
+                                font.pointSize: Theme.popupFontSize - 3
+                            }
+                            MouseArea {
+                                id: routeArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: Audio.cycleStream(app.modelData)
+                            }
+                        }
                     }
                     Slider {
                         Layout.fillWidth: true

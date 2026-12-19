@@ -42,7 +42,7 @@ Rectangle {
                 anchors.bottom: parent.bottom
                 width: root.width / root.spectrum.length
                 height: root.height * (root.spectrum[index] ?? 0) / 7
-                color: Theme.accent
+                color: Media.tint
                 radius: Theme.radiusSm
 
                 Behavior on height {
@@ -138,7 +138,7 @@ Rectangle {
                 visible: Lyrics.has
                 text: Lyrics.current || "…"
                 elide: Text.ElideRight
-                color: Theme.accent
+                color: Media.tint
                 font.family: Theme.font
                 font.pointSize: Theme.popupFontSize
                 font.italic: true
@@ -164,7 +164,7 @@ Rectangle {
                         width: parent.width * Math.min(1, (root.player?.position ?? 0) / Math.max(1, root.player?.length ?? 1))
                         height: parent.height
                         radius: parent.radius
-                        color: Theme.accent
+                        color: Media.tint
 
                         Behavior on width {
                             NumberAnimation { duration: Theme.progress }

@@ -109,6 +109,8 @@ Panel {
         { name: "New todo", detail: "todo <text>: onto the Focus tab's list", icon: Icons.check, act: () => { Todos.add(root.todoText); Panels.dashboardMode = 2; Panels.open("dashboard") } },
         { name: "Notes and timers", detail: "The dashboard's Focus tab", icon: Icons.note, act: () => { Panels.dashboardMode = 2; Panels.open("dashboard") } },
         { name: "Weather", detail: Weather.ready ? Weather.describe(Weather.now.code) + ", " + Weather.temp : "Fetching", icon: Weather.icon, act: () => Panels.openDetail("weather") },
+        { name: Audio.micMuted ? "Unmute the microphones" : "Mute the microphones", detail: "Every mic at once, as Super + M", icon: Audio.micMuted ? Icons.mic : Icons.micOff, act: () => Quickshell.execDetached(["mic-mute"]) },
+        { name: "Hints on the bar", detail: "Super + Alt + F: a key for every button up there", icon: Icons.keyboard, act: () => Panels.hintBar() },
         { name: "Do not disturb", detail: Notifs.dnd ? "On: turn it off" : "Off: turn it on", icon: Icons.dnd, act: () => { Notifs.dnd = !Notifs.dnd } },
         { name: "Game mode", detail: GameMode.active ? "On: turn it off" : "No animations, blur or shadows; do not disturb", icon: Icons.performance, act: () => GameMode.toggle() },
         { name: "Night light", detail: NightLight.enabled ? "On: turn it off" : "Off: turn it on", icon: Icons.nightLight, act: () => NightLight.toggle() },

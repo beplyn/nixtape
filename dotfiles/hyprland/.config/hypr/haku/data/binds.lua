@@ -32,6 +32,16 @@ return {
     }
   },
   {
+    ["arg"] = "qs -c haku ipc call launcher open '>'",
+    ["dsp"] = "exec_cmd",
+    ["key"] = "SUPER + SHIFT + p"
+  },
+  {
+    ["arg"] = "qs -c haku ipc call hints bar",
+    ["dsp"] = "exec_cmd",
+    ["key"] = "SUPER + ALT + f"
+  },
+  {
     ["arg"] = "qs -c haku ipc call notifications toggle",
     ["dsp"] = "exec_cmd",
     ["key"] = "SUPER + n",

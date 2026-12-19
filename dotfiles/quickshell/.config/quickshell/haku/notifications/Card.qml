@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Widgets
 import Quickshell.Services.Notifications
 import qs.services
+import qs.widgets
 
 // One notification in hakuspace's swaync style: dark card, accent text
 // and a 3px accent underline (red for critical).
@@ -172,6 +173,11 @@ Rectangle {
                         }
                     }
                 }
+            }
+
+            ReplyField {
+                width: parent.width
+                notif: root.notif
             }
         }
     }

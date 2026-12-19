@@ -76,7 +76,7 @@ Singleton {
         actionsSupported: true
         actionIconsSupported: false
         imageSupported: true
-        inlineReplySupported: false
+        inlineReplySupported: true
 
         onNotification: n => {
             const id = n.id

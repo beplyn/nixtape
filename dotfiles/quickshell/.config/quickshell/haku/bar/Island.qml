@@ -27,6 +27,8 @@ Item {
 
     anchors.fill: parent
 
+    // the bar takes the keys on a click while a popup can be answered inline
+    readonly property bool wantsKeys: mode === "notif" && (notif?.hasInlineReply ?? false)
     readonly property bool here: Panels.focusedScreen === bar.screen
     readonly property bool drawerHere: Panels.current !== "" && Panels.screen === bar.screen
 
@@ -55,8 +57,10 @@ Item {
     property string shownMode: ""
     onModeChanged: if (mode !== "") shownMode = mode
 
+    signal osdPinged()
     function showOsd(kind) {
         if (!osdArmed) return
+        osdPinged()
         osdKind = kind
         osdShown = true
         osdHide.restart()
@@ -88,7 +92,7 @@ Item {
     Timer {
         id: notifTimer
         interval: root.notif ? Notifs.timeoutFor(root.notif) : 0
-        running: root.mode === "notif" && interval > 0 && !tongueHover.hovered
+        running: root.mode === "notif" && interval > 0 && !tongueHover.hovered && !notifReply.typing && !notifReply.hasText
         onTriggered: if (root.notif) Notifs.hidePopup(root.notif.id)
     }
     onNotifChanged: notifTimer.restart()
@@ -147,7 +151,7 @@ Item {
             ColorAnimation { duration: Theme.quick }
         }
         Behavior on width {
-            NumberAnimation { duration: Theme.slow; easing.type: Easing.OutCubic }
+            NumberAnimation { duration: Theme.slow; easing.type: Easing.OutBack; easing.overshoot: 1.2 }
         }
 
         HoverHandler {
@@ -306,7 +310,7 @@ Item {
                             width: 2
                             radius: 1
                             height: 2 + 12 * (Media.spectrum[index * 2] ?? 0) / 7
-                            color: Theme.accent
+                            color: Media.tint
                             Behavior on height {
                                 NumberAnimation { duration: 60 }
                             }
@@ -369,7 +373,7 @@ Item {
         x: (root.width - width) / 2
         clip: false
         Behavior on width {
-            NumberAnimation { duration: Theme.slow; easing.type: Easing.OutCubic }
+            NumberAnimation { duration: Theme.slow; easing.type: Easing.OutBack; easing.overshoot: 0.9 }
         }
         Behavior on height {
             NumberAnimation {
@@ -411,6 +415,24 @@ Item {
                 Behavior on opacity {
                     NumberAnimation { duration: Theme.fast }
                 }
+                // out of the notch: it slides down as the tongue opens, and drops in
+                // again each time it changes to another kind (a popup over the controls)
+                transform: Translate {
+                    id: drop
+                    y: root.open ? 0 : -14
+                    Behavior on y {
+                        NumberAnimation { duration: Theme.slow; easing.type: Easing.OutBack; easing.overshoot: 1.4 }
+                    }
+                }
+                Connections {
+                    target: root
+                    function onShownModeChanged() { if (root.open) settle.restart() }
+                }
+                SequentialAnimation {
+                    id: settle
+                    PropertyAction { target: drop; property: "y"; value: -10 }
+                    NumberAnimation { target: drop; property: "y"; to: 0; duration: Theme.slow; easing.type: Easing.OutBack; easing.overshoot: 1.4 }
+                }
 
                 // --- osd --------------------------------------------------
                 RowLayout {
@@ -435,6 +457,17 @@ Item {
                         color: osdView.mic && Audio.micMuted ? Theme.red : Theme.accent
                         font.family: Theme.font
                         font.pointSize: Theme.iconMd
+                        // a bump on each change
+                        Connections {
+                            target: root
+                            function onOsdPinged() { bump.restart() }
+                        }
+                        SequentialAnimation on scale {
+                            id: bump
+                            running: false
+                            NumberAnimation { to: 1.25; duration: 70; easing.type: Easing.OutQuad }
+                            NumberAnimation { to: 1; duration: Theme.slow; easing.type: Easing.OutBack; easing.overshoot: 3 }
+                        }
                     }
                     // the mic: what it is now, in words, in place of the level
                     Text {
@@ -620,6 +653,14 @@ Item {
                                     }
                                 }
                             }
+                        }
+                        // a chat app's inline reply: click, type, Enter
+                        ReplyField {
+                            id: notifReply
+                            Layout.fillWidth: true
+                            Layout.topMargin: Theme.gapXs
+                            notif: notifView.n
+                            onSent: Notifs.hidePopup(notifView.n?.id)
                         }
                     }
                 }
@@ -822,7 +863,7 @@ Item {
                             Layout.fillWidth: true
                             visible: Lyrics.has
                             text: Lyrics.current || "…"
-                            color: Theme.accent
+                            color: Media.tint
                             font.family: Theme.font
                             font.pointSize: Theme.popupFontSize - 1
                             font.italic: true
@@ -839,7 +880,7 @@ Item {
                             Rectangle {
                                 height: parent.height
                                 radius: 2
-                                color: Theme.accent
+                                color: Media.tint
                                 width: parent.width * Math.min(1, (mediaView.p?.position ?? 0) / Math.max(1, mediaView.p?.length ?? 1))
                             }
                             MouseArea {
@@ -914,7 +955,7 @@ Item {
                                             width: parent.width
                                             height: Math.max(2, parent.height * level)
                                             radius: width / 2
-                                            color: Qt.tint(Theme.accent, Qt.rgba(1, 1, 1, 0.35 * (1 - level)))
+                                            color: Qt.tint(Media.tint, Qt.rgba(1, 1, 1, 0.35 * (1 - level)))
                                             opacity: 0.45 + 0.55 * level
                                             Behavior on height {
                                                 NumberAnimation { duration: 70 }

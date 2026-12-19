@@ -39,7 +39,7 @@ Item {
                 width: (root.width - (Media.spectrum.length - 1) * 3) / Math.max(1, Media.spectrum.length)
                 height: parent.height * (Media.spectrum[index] ?? 0) / 7
                 radius: 3
-                color: Theme.accent
+                color: Media.tint
                 Behavior on height {
                     NumberAnimation { duration: Theme.quick }
                 }
@@ -122,7 +122,7 @@ Item {
                         width: parent.width * Math.min(1, (root.player?.position ?? 0) / Math.max(1, root.player?.length ?? 1))
                         height: parent.height
                         radius: 3
-                        color: Theme.accent
+                        color: Media.tint
                     }
                 }
                 MouseArea {

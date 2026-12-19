@@ -71,13 +71,23 @@ Rectangle {
         }
     }
 
+    Ripple {
+        id: ripple
+        radius: root.radius
+        tint: root.active ? Theme.activeColor : Theme.foreground
+    }
+
     MouseArea {
         id: mouse
         anchors.fill: parent
+        onPressed: m => ripple.burst(m.x, m.y)
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         cursorShape: Qt.PointingHandCursor
-        onClicked: m => root.clicked(m)
+        onClicked: m => {
+            if (!m) ripple.burst()
+            root.clicked(m)
+        }
         onWheel: w => root.scrolled(w.angleDelta.y > 0 ? 1 : -1)
     }
 }

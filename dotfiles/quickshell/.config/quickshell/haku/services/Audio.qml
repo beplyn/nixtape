@@ -42,6 +42,27 @@ Singleton {
         return node?.properties?.["media.name"] ?? ""
     }
 
+    // the output an app's sound goes to (the one Pipewire linked it to), or null
+    function streamOutput(node) {
+        const g = Pipewire.linkGroups.values.find(g => g.source === node && g.target?.isSink && !g.target.isStream)
+        return g?.target ?? null
+    }
+    // send one app to another output; to the default one, it follows the default again
+    function moveStream(node, out) {
+        if (!node || !out) return
+        const id = String(node.id)
+        Quickshell.execDetached(out === sink
+            ? ["pw-metadata", "-d", id, "target.object"]
+            : ["pw-metadata", id, "target.object", out.name])
+    }
+    // the next output after the one it plays on (the mixer's chip, on a click)
+    function cycleStream(node) {
+        const list = outputs
+        if (list.length < 2) return
+        const i = list.indexOf(streamOutput(node) ?? sink)
+        moveStream(node, list[(i + 1) % list.length])
+    }
+
     // Pipewire only fills in audio state for bound nodes.
     PwObjectTracker {
         objects: [root.sink, root.source].filter(n => n).concat(root.streams)

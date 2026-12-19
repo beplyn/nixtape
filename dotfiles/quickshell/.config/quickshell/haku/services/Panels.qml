@@ -39,6 +39,15 @@ Singleton {
         else openDetail(name)
     }
 
+    // the bar whose hints are up (Super + Alt + F): it takes the keys till one is
+    // typed or Esc; null when none
+    property ShellScreen hintScreen: null
+    onFocusedScreenChanged: hintScreen = null
+    function hintBar() {
+        if (peeking) close()
+        hintScreen = hintScreen ? null : focusedScreen
+    }
+
     // A peek: a drawer a bar module opened on hover. It takes no keys and no outside
     // clicks, and goes once the pointer has left both the module and the drawer; a
     // click on the module pins it, as if it had been clicked open.
@@ -115,5 +124,11 @@ Singleton {
         }
         // the dashboard on an inner page: weather, battery, cpu, memory, gpu, temperature
         function detail(name: string): void { root.openDetail(name) }
+    }
+
+    IpcHandler {
+        target: "hints"
+        // Vimium-style labels on the focused screen's bar, island and its popups
+        function bar(): void { root.hintBar() }
     }
 }

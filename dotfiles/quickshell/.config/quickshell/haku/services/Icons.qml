@@ -50,6 +50,7 @@ Singleton {
     readonly property string screenShare: g(0xF1483)
     readonly property string monitor: g(0xF0379)
     readonly property string window: g(0xF05B6)
+    readonly property string camera: g(0xF05A0)
 
     // audio
     readonly property var volume: [0xF026, 0xF027, 0xF028].map(c => g(c))

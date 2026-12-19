@@ -199,9 +199,25 @@ Item {
             required property var modelData
             readonly property bool matches: modelData.label.startsWith(root.typed)
 
-            visible: matches
+            required property int index
             x: Math.min(modelData.x, root.width - width)
             y: Math.min(modelData.y, root.height - height)
+            // they pop in one after another, and fade out once typing rules them out
+            property bool popped: false
+            opacity: popped && matches ? 1 : 0
+            scale: !popped ? 0.5 : matches ? 1 : 0.8
+            visible: opacity > 0.01
+            Behavior on opacity {
+                NumberAnimation { duration: Theme.quick }
+            }
+            Behavior on scale {
+                NumberAnimation { duration: Theme.fast; easing.type: Easing.OutBack; easing.overshoot: 2 }
+            }
+            Timer {
+                running: true
+                interval: Math.min(tag.index * 8, 160)
+                onTriggered: tag.popped = true
+            }
             implicitWidth: label.implicitWidth + 8
             implicitHeight: label.implicitHeight + 2
             radius: 4

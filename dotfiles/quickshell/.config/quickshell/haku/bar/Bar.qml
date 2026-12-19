@@ -55,6 +55,24 @@ Variants {
         // under a fullscreen window, island popups included: those wait in the
         // notification centre
         WlrLayershell.layer: WlrLayer.Top
+        // the keys while its hints are up (Super + Alt + F)
+        readonly property bool hinting: Panels.hintScreen === screen
+        WlrLayershell.keyboardFocus: hinting ? WlrKeyboardFocus.Exclusive
+            : island.wantsKeys ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+        onHintingChanged: {
+            if (!hinting) {
+                hints.stop()
+                return
+            }
+            hints.start()
+            if (!hints.active) Panels.hintScreen = null
+            else hintKeys.forceActiveFocus()
+        }
+        // a hint typed, or the last one ruled out: the keys go back
+        Connections {
+            target: hints
+            function onActiveChanged() { if (!hints.active && bar.hinting) Panels.hintScreen = null }
+        }
 
         // only the strip and the island's tongue take clicks (the flares below are
         // paint); none of the strip while a window is fullscreen
@@ -283,6 +301,19 @@ Variants {
             stripY: strip.y
         }
 
+        // --- hints over all of it (Super + Alt + F) ------------------------
+        Item {
+            id: hintKeys
+            focus: bar.hinting
+            Keys.onPressed: event => hints.key(event)
+        }
+        Hints {
+            id: hints
+            anchors.fill: parent
+            scope: bar.contentItem
+            z: 10
+        }
+
         // --- right: sharing, battery, tray, health, bell -----------------------
         RowLayout {
             anchors.right: parent.right
@@ -290,12 +321,62 @@ Variants {
             anchors.verticalCenter: strip.verticalCenter
             spacing: Theme.gapXs
 
-            // a screen is being shared (xdg-desktop-portal-hyprland streams it)
+            // privacy: an app hears the mic, watches the camera or sees a shared
+            // screen (Privacy); hover for which. A muted mic still being listened
+            // to shows struck through, in yellow.
             Pill {
-                visible: Pipewire.nodes.values.some(n => (n.name ?? "").startsWith("xdph-streaming"))
+                id: privacyPill
+                visible: Privacy.active
+                spacing: Theme.gapXs
                 Glyph {
+                    visible: Privacy.mic.length > 0
+                    text: Audio.micMuted ? Icons.micOff : Icons.mic
+                    color: Audio.micMuted ? Theme.yellow : Theme.red
+                }
+                Glyph {
+                    visible: Privacy.camera.length > 0
+                    text: Icons.camera
+                    color: Theme.red
+                }
+                Glyph {
+                    visible: Privacy.screen.length > 0
                     text: Icons.screenShare
                     color: Theme.red
+                }
+
+                // who, under the pill while hovered (paint only: the bar's mask
+                // keeps clicks to the strip)
+                Rectangle {
+                    parent: bar.contentItem
+                    visible: privacyPill.hovered
+                    readonly property point at: privacyPill.mapToItem(bar.contentItem, privacyPill.width / 2, privacyPill.height)
+                    x: Math.min(bar.width - width - Theme.gapSm, at.x - width / 2)
+                    y: at.y + Theme.gapSm
+                    width: whoCol.implicitWidth + Theme.padMd * 2
+                    height: whoCol.implicitHeight + Theme.padSm * 2
+                    radius: Theme.innerRadius
+                    color: Theme.cardColor
+                    border.width: Theme.borderWidth
+                    border.color: Theme.cardBorder
+                    Column {
+                        id: whoCol
+                        anchors.centerIn: parent
+                        spacing: 2
+                        Repeater {
+                            model: [
+                                { what: Audio.micMuted ? "Listening (muted)" : "Microphone", glyph: Icons.mic, apps: Privacy.mic },
+                                { what: "Camera", glyph: Icons.camera, apps: Privacy.camera },
+                                { what: "Screen", glyph: Icons.screenShare, apps: Privacy.screen }
+                            ].filter(r => r.apps.length > 0)
+                            Text {
+                                required property var modelData
+                                text: modelData.glyph + "  " + modelData.what + ": " + modelData.apps.map(a => a.name).join(", ")
+                                color: Theme.foreground
+                                font.family: Theme.font
+                                font.pointSize: Theme.popupFontSize - 1
+                            }
+                        }
+                    }
                 }
             }
 
