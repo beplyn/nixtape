@@ -7,6 +7,7 @@ around. The [front page](../README.md) has the overview and the colour schemes.
 |----------------------------------------------|----------------------------------------------------------|
 | [layout.md](layout.md)                       | Repo layout, adaptive options, adding hosts and apps     |
 | [install.md](install.md)                     | Fresh install with `install.sh`                          |
+| [iso.md](iso.md)                             | The live desktop ISO, its install, the twice-weekly release |
 | [dotfiles.md](dotfiles.md)                   | The stowed config, `theme`, and moving to another OS     |
 | [neovim.md](neovim.md)                       | The Lua config, rocks.nvim plugins, what Nix provides    |
 | [cpp.md](cpp.md)                             | C++: what the editor and shell provide, a tooling cheat sheet |

@@ -5,6 +5,7 @@ flake.nix            inputs, one nixosConfiguration per <host>-<theme>, packages
 install.sh           first install (see install.md)
 lib/                 mkHost.nix (builds a host), subst.nix (@name@ templating)
 hosts/<host>/        one directory per machine: default.nix, hardware.nix, facter.json, network, storage
+iso/                 the live ISO's config, built like a host (docs/iso.md)
 modules/
   nixos/             system modules: base, desktop, security, services (k3s, pelican, ...), user
   theme/             palette, stylix, wallpaper

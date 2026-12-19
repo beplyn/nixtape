@@ -50,7 +50,8 @@ rebuild rose-pine          # switch theme on every machine
 rebuild --update           # bump flake inputs and Neovim plugins, then commit them
 ```
 
-The full walkthrough is in [install.md](docs/install.md).
+The full walkthrough is in [install.md](docs/install.md). For a blank machine, boot the live ISO
+from the releases (built every Monday and Thursday) and run `install.sh` from it ([iso.md](docs/iso.md)).
 
 ## Themes
 

@@ -9,6 +9,7 @@ Nothing secret goes in git; the plain values (domain, email, LAN, public keys) a
 | App passwords and tokens                | k3s `Secret` objects in each app's namespace           | `secrets.sh` (automatic)       |
 | OIDC client ID and secret               | `manifests/oidc/<app>.sealed.yaml` (in git, encrypted) | `sudo seal-oidc <app>`         |
 | Pelican Panel API token                 | `/var/lib/pelican/api-token`                           | You, by hand                   |
+| ISO release tokens (GitHub, Forgejo)    | Forgejo repo secrets ([iso.md](iso.md))                | You, in the repo's settings    |
 | Wings node config                       | `/etc/pelican/config.yml`                              | You, from the Panel            |
 
 ## Host secrets: `rebuild.secrets`

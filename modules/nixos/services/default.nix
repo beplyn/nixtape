@@ -2,6 +2,7 @@
   imports =
   [
     ./docker.nix
+    ./forgejo-runner.nix
     ./qbittorrent.nix
     ./llm.nix
     ./proxy.nix

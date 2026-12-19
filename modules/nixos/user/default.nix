@@ -122,15 +122,30 @@ let
     bastet nsnake moon-buggy ninvaders _2048-in-terminal nudoku tty-solitaire ttyper
   ];
 
-  desktop = with pkgs;
+  # the toolchains, Neovim's language servers and the big apps: about 20 GB the live ISO leaves out
+  heavy = with pkgs;
   [
     nvim
 
-    # more tools
-    ouch pigz hyperfine tokei license-generator tree-sitter onefetch serie glow tldr bottom cava
-
     # toolchains
     gcc gnumake cmake ninja gdb clang-tools ghc cabal-install cargo rustc zig go dotnet-sdk_10
+
+    telegram-desktop
+    protonmail-desktop
+    libreoffice
+    hunspell
+    hunspellDicts.en_GB-ise
+    hunspellDicts.hu_HU
+    quickemu
+    quickgui
+    spice-gtk
+    virt-viewer
+  ];
+
+  desktop = with pkgs;
+  [
+    # more tools
+    ouch pigz hyperfine tokei license-generator tree-sitter onefetch serie glow tldr bottom cava
 
     # the session: Hyprland's daemons, the bar and the shell
     quickshell hyprlock hypridle hyprpaper hyprsunset hyprpolkitagent hyprshade
@@ -156,25 +171,17 @@ let
     kitty
     wezterm
     equibop
-    telegram-desktop
     dino
-    protonmail-desktop
     cliamp
     mpv
     zathura
     loupe
     file-roller
-    libreoffice
-    hunspell
-    hunspellDicts.en_GB-ise
-    hunspellDicts.hu_HU
     syncthing
     syncthingtray
-    quickemu
-    quickgui
-    spice-gtk
-    virt-viewer
   ]
+  # plain Neovim on the live ISO; the full one comes with the install
+  ++ (if config.userPackagesLean then [ pkgs.neovim ] else heavy)
   ++ toys
   ++ lib.optionals gaming [ prismlauncher ];
 
@@ -191,6 +198,8 @@ let
   };
 in
 {
+  options.userPackagesLean = lib.mkEnableOption "leaving the toolchains, Neovim's language servers and the big apps out (the live ISO)";
+
   options.userPackages = lib.mkOption
   {
     type = lib.types.listOf lib.types.package;

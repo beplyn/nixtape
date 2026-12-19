@@ -19,16 +19,21 @@
   themeTable,
 }:
 
-hostname: themeName:
+# dir: the host's modules, hosts/<name> unless given (the live ISO's are in iso/)
+{
+  hostname,
+  themeName,
+  dir ? ../hosts + "/${hostname}",
+}:
 
 let
   inherit (inputs) nixpkgs;
-  # optional hosts/<name>/meta.nix: headless (docs/layout.md)
-  metaFile = ../hosts + "/${hostname}/meta.nix";
+  # optional <dir>/meta.nix: headless (docs/layout.md)
+  metaFile = dir + "/meta.nix";
   meta = if builtins.pathExists metaFile then import metaFile else { };
   headless = meta.headless or false;
-  # hosts/<name>/facter.json: what install.sh's nixos-facter found on the machine (docs/disks.md)
-  facterFile = ../hosts + "/${hostname}/facter.json";
+  # <dir>/facter.json: what install.sh's nixos-facter found on the machine (docs/disks.md)
+  facterFile = dir + "/facter.json";
   hardware =
     if builtins.pathExists facterFile then
       { hardware.facter.reportPath = facterFile; }
@@ -69,7 +74,7 @@ nixpkgs.lib.nixosSystem
     { nixpkgs.hostPlatform = "x86_64-linux"; }
     hardware
     ../modules/nixos
-    ../hosts/${hostname}
+    dir
     # built on our nixpkgs, whose cargo hook links -sys crates to system libs
     {
       nixpkgs.overlays =

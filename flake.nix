@@ -79,7 +79,7 @@
           (h:
           {
             name = "${h.host}-${h.theme}";
-            value = mkHost h.host h.theme;
+            value = mkHost { hostname = h.host; themeName = h.theme; };
           })
           (lib.cartesianProduct { host = hosts; theme = themes; })
       );
@@ -96,16 +96,27 @@
           ignoreCollisions = true;
           pathsToLink = [ "/" ];
         };
+
+      # the live desktop ISO that installs any host (iso/, docs/iso.md)
+      liveOf = theme: (mkHost
+      {
+        hostname = "nixtape";
+        themeName = theme;
+        dir = ./iso;
+      }).config.system.build.isoImage;
     in
     {
       inherit nixosConfigurations;
 
-      # desktop: chonktop's programs, headless: hoststop's; desktop-<theme> for another theme
+      # desktop: chonktop's programs, headless: hoststop's; desktop-<theme> for another theme;
+      # iso: the live ISO, iso-<theme> in another theme
       packages.x86_64-linux =
         {
           desktop = profileOf "chonktop-gruvbox";
           headless = profileOf "hoststop-gruvbox";
+          iso = liveOf "gruvbox";
         }
-        // lib.listToAttrs (map (t: lib.nameValuePair "desktop-${t}" (profileOf "chonktop-${t}")) themes);
+        // lib.listToAttrs (map (t: lib.nameValuePair "desktop-${t}" (profileOf "chonktop-${t}")) themes)
+        // lib.listToAttrs (map (t: lib.nameValuePair "iso-${t}" (liveOf t)) themes);
     };
 }

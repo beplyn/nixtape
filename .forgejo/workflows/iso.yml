@@ -1,0 +1,120 @@
+name: Auto - ISO release
+
+# the live ISO (iso/, docs/iso.md), built on hoststop and released here and on the GitHub mirror
+on:
+  schedule:
+    # Monday and Thursday, after the 03:00 k3s image updates (UTC)
+    - cron: "30 4 * * 1,4"
+  workflow_dispatch:
+
+env:
+  # releases kept on each side; older ones and their tags go
+  KEEP: "4"
+
+jobs:
+  iso:
+    name: build and release the ISO
+    # hoststop's own runner: its Nix store keeps what earlier builds made
+    runs-on: hoststop
+    steps:
+      # straight from forgejo's NodePort, past the proxy and its scraper wall
+      - name: Check out repository
+        shell: bash
+        env:
+          TOKEN: ${{ secrets.FORGEJO_TOKEN || github.token }}
+        run: |
+          set -euo pipefail
+          rm -rf src
+          git clone --quiet "http://oauth2:$TOKEN@127.0.0.1:30030/${{ github.repository }}.git" src
+          git -C src checkout --quiet "${{ github.sha }}"
+
+      - name: Build the ISO
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd src
+          nix --extra-experimental-features 'nix-command flakes' build .#iso --out-link ../result -L
+          ls -l ../result/iso
+
+      - name: Release on Forgejo
+        shell: bash
+        env:
+          TOKEN: ${{ secrets.FORGEJO_TOKEN || github.token }}
+          API: http://127.0.0.1:30030/api/v1/repos/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          iso="$(find -L result/iso -name '*.iso' | head -n1)"
+          [ -n "$iso" ] || { echo "no ISO in result/iso" >&2; exit 1; }
+          name="$(basename "$iso")"
+          tag="iso-$(date -u +%Y-%m-%d)"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+
+          # the files to attach: the ISO, cut in 1.9 GiB parts when it's over GitHub's 2 GiB
+          rm -rf out && mkdir out
+          size="$(stat -Lc %s "$iso")"
+          if [ "$size" -gt $((2000 * 1024 * 1024)) ]; then
+            split -b 1900M -d -a 2 "$iso" "out/$name.part"
+            note="The ISO is in parts: \`cat $name.part* > $name\`, then check it with SHA256SUMS."
+          else
+            ln -s "$(readlink -f "$iso")" "out/$name"
+            note="Check it with SHA256SUMS."
+          fi
+          (cd result/iso && sha256sum "$name") > out/SHA256SUMS
+          echo "NOTE=$note" >> "$GITHUB_ENV"
+
+          auth=(-H "Authorization: token $TOKEN")
+          # a second run on the same day replaces that day's release
+          old="$(curl -fsS "${auth[@]}" "$API/releases/tags/$tag" | jq -r '.id // empty' || true)"
+          if [ -n "$old" ]; then
+            curl -fsS -X DELETE "${auth[@]}" "$API/releases/$old"
+            curl -fsS -X DELETE "${auth[@]}" "$API/tags/$tag" || true
+          fi
+
+          body="$(printf 'The live desktop ISO, built from %s. Write it to a USB stick, boot it, and run install.sh from the terminal to install any host (docs/iso.md).\n\n%s' "${{ github.sha }}" "$note")"
+          id="$(jq -n --arg tag "$tag" --arg sha "${{ github.sha }}" --arg body "$body" \
+              '{tag_name: $tag, target_commitish: $sha, name: ("Live ISO " + ($tag | ltrimstr("iso-"))), body: $body}' \
+            | curl -fsS -X POST "${auth[@]}" -H 'Content-Type: application/json' -d @- "$API/releases" \
+            | jq -r .id)"
+          for f in out/*; do
+            echo "uploading $(basename "$f")"
+            curl -fsS -X POST "${auth[@]}" -F "attachment=@$f" \
+              "$API/releases/$id/assets?name=$(basename "$f")" > /dev/null
+          done
+
+          # the newest $KEEP ISO releases stay
+          curl -fsS "${auth[@]}" "$API/releases?limit=50" \
+            | jq -r '[.[] | select(.tag_name | startswith("iso-"))] | sort_by(.tag_name) | reverse | .[(env.KEEP | tonumber):][] | "\(.id) \(.tag_name)"' \
+            | while read -r rid rtag; do
+                echo "removing $rtag"
+                curl -fsS -X DELETE "${auth[@]}" "$API/releases/$rid"
+                curl -fsS -X DELETE "${auth[@]}" "$API/tags/$rtag" || true
+              done
+
+      # set the MIRROR_REPO variable (owner/name) and the GH_RELEASE_TOKEN secret to turn it on
+      - name: Release on GitHub
+        if: ${{ vars.MIRROR_REPO != '' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GH_RELEASE_TOKEN }}
+          GH_REPO: ${{ vars.MIRROR_REPO }}
+        run: |
+          set -euo pipefail
+          [ -n "$GH_TOKEN" ] || { echo "GH_RELEASE_TOKEN is not set" >&2; exit 1; }
+          gh release delete "$TAG" --yes --cleanup-tag 2> /dev/null || true
+          # the same tag on the same commit as Forgejo's, so the push mirror leaves it alone
+          gh release create "$TAG" --target "${{ github.sha }}" \
+            --title "Live ISO ${TAG#iso-}" \
+            --notes "$(printf 'The live desktop ISO, built from %s. Write it to a USB stick, boot it, and run install.sh from the terminal to install any host (docs/iso.md).\n\n%s' "${{ github.sha }}" "$NOTE")" \
+            out/*
+
+          gh release list --limit 50 --json tagName --jq '.[].tagName' \
+            | grep '^iso-' | sort -r | tail -n +"$((KEEP + 1))" \
+            | while read -r rtag; do
+                echo "removing $rtag"
+                gh release delete "$rtag" --yes --cleanup-tag
+              done
+
+      - name: Clean up
+        if: always()
+        shell: bash
+        run: rm -rf src out result

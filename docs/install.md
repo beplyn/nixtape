@@ -1,7 +1,8 @@
 # Fresh install
 
-Run `install.sh` from a NixOS installer or an existing NixOS system, as your normal user (not
-root). It uses `sudo` where needed and asks on the terminal, so run it from a terminal.
+Run `install.sh` from an existing NixOS system, as your normal user (not root). It uses `sudo`
+where needed and asks on the terminal, so run it from a terminal. From the live ISO it also
+partitions a disk and runs `nixos-install`; see [iso.md](iso.md).
 
 ```sh
 # from a checkout

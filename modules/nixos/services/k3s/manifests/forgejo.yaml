@@ -180,6 +180,12 @@ spec:
             # the host's own scheme, so hoststop's theme is the default
             - name: FORGEJO__ui__DEFAULT_THEME
               value: "@forgejo.defaultTheme@"
+            # Actions, for hoststop's runner (modules/nixos/services/forgejo-runner.nix)
+            - name: FORGEJO__actions__ENABLED
+              value: "true"
+            # [repository.release]: the live ISO is a release file of a few GB (docs/iso.md)
+            - name: FORGEJO__repository_0X2E_release__FILE_MAX_SIZE
+              value: "8192"
             - name: TZ
               value: "@tz@"
             - name: ADMIN_USERNAME
