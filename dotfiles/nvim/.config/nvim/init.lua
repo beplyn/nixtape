@@ -1,4 +1,5 @@
--- Plugins: rocks.toml (rocks.nvim), each configured in lua/plugins/<name>.lua (rocks-config).
+-- Plugins: rocks.toml (rocks.nvim), each configured in lua/plugins/<name>.lua (rocks-config),
+-- loaded late where rocks.toml says (rocks-lazy).
 -- The rest is lua/config/. docs/neovim.md
 
 require("config.options")
@@ -11,8 +12,8 @@ vim.g.rocks_nvim =
   rocks_path = rocks_path,
   -- Nix's, not one rocks.nvim builds for itself
   luarocks_binary = "luarocks",
-  -- a plugin added to rocks.toml gets installed at the next start
-  auto_sync = true,
+  -- a plugin added to rocks.toml gets installed at the next start; rebuild syncs on its own
+  auto_sync = not vim.g.rocks_no_auto_sync,
 }
 package.path = table.concat({
   package.path,

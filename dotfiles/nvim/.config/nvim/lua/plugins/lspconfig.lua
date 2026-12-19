@@ -2,9 +2,9 @@
 -- defaults; vim.lsp.config adds ours on top.
 local host = require("host")
 
--- every server: completion capabilities for nvim-cmp
+-- every server: what blink.cmp can complete
 vim.lsp.config("*", {
-  capabilities = require("cmp_nvim_lsp").default_capabilities(),
+  capabilities = require("blink.cmp").get_lsp_capabilities(),
 })
 
 -- nixd: options from this flake and host
@@ -37,7 +37,7 @@ vim.lsp.enable({
   "nixd",
 })
 
--- FIM completions from local Ollama via lsp-ai, shown by cmp's nvim_lsp source. NixOS sets
+-- FIM completions from local Ollama via lsp-ai, shown by blink.cmp. NixOS sets
 -- these where services.llm is on (modules/nixos/services/llm.nix).
 local model, port = vim.env.NVIM_LSP_AI_MODEL, vim.env.NVIM_OLLAMA_PORT
 if model and port then

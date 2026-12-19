@@ -35,12 +35,21 @@ let
     zls
     fish-lsp
     bash-language-server
-    csharp-ls
+    csharp-ls'
     gopls
     marksman
     nixd
   ]
   ++ lib.optional llm.enable lsp-ai;
+
+  # csharp-ls runs on .NET 11 but takes the first dotnet on PATH (dotnet-sdk_10 on desktops)
+  csharp-ls' = pkgs.symlinkJoin
+  {
+    name = "csharp-ls";
+    paths = [ pkgs.csharp-ls ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = "wrapProgram $out/bin/csharp-ls --prefix PATH : ${pkgs.dotnet-sdk_11}/bin";
+  };
 
   # cord.nvim's server; rocks.toml keeps the plugin at its version
   cord = pkgs.vimPlugins.cord-nvim.passthru.cord-server;

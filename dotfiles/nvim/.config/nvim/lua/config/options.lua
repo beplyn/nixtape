@@ -1,5 +1,9 @@
 local host = require("host")
 
+-- before any mapping is made
+vim.g.mapleader = " "
+vim.g.maplocalleader = " "
+
 local opt = vim.opt
 
 opt.number = true

@@ -1,6 +1,9 @@
 -- the start screen: shortcuts on the left; recent files, projects and the repo's
 -- git status on the right
 require("snacks").setup({
+  -- files, grep, buffers (lua/config/keymaps.lua), and the tree in place of netrw
+  picker = { enabled = true },
+  explorer = { enabled = true },
   dashboard = {
     enabled = true,
     preset = {
@@ -13,9 +16,9 @@ require("snacks").setup({
 ]],
       keys = {
         { icon = " ", key = "n", desc = "New file", action = ":ene | startinsert" },
-        { icon = "󰈞 ", key = "f", desc = "Find file", action = ":Telescope find_files" },
-        { icon = "󰄉 ", key = "r", desc = "Recent files", action = ":Telescope oldfiles" },
-        { icon = "󰊄 ", key = "g", desc = "Live grep", action = ":Telescope live_grep" },
+        { icon = "󰈞 ", key = "f", desc = "Find file", action = ":lua Snacks.picker.files()" },
+        { icon = "󰄉 ", key = "r", desc = "Recent files", action = ":lua Snacks.picker.recent()" },
+        { icon = "󰊄 ", key = "g", desc = "Live grep", action = ":lua Snacks.picker.grep()" },
         { icon = " ", key = "s", desc = "Restore session", action = ":AutoSession restore" },
         { icon = " ", key = "c", desc = "Config", action = ":cd /etc/nixos | e flake.nix" },
         { icon = "󰩈 ", key = "q", desc = "Quit", action = ":qa" },
