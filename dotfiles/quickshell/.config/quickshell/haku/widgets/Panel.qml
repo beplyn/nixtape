@@ -22,7 +22,8 @@ PanelWindow {
     property bool exclusiveKeys: false
     // keys the card gets while open and nothing inside took them
     signal keyPressed(var event)
-    // F starts hints, unless the panel took F for itself in keyPressed
+    // F starts hints and j/k/d/u/gg/G scroll, unless the panel took the key in
+    // keyPressed; false turns both off
     property bool hintable: true
     property alias spacing: body.spacing
     default property alias content: body.data
@@ -166,19 +167,27 @@ PanelWindow {
 
         focus: root.open
         // hints up: they take every key. Otherwise a panel may take keys first (set
-        // event.accepted); F starts hints and Esc closes if it didn't
+        // event.accepted); if it didn't, F starts hints, j/k/d/u/gg/G scroll and Esc
+        // closes. (No Keys.onEscapePressed: Qt runs that before onPressed, so it
+        // would beat both the hints and the panel to Esc.)
         Keys.onPressed: event => {
             if (hints.active) {
                 hints.key(event)
                 return
             }
             root.keyPressed(event)
-            if (!event.accepted && root.hintable && event.key === Qt.Key_F && event.modifiers === Qt.NoModifier) {
-                hints.start()
-                event.accepted = true
+            if (event.accepted || !root.hintable) {
+                if (!event.accepted && event.key === Qt.Key_Escape) {
+                    Panels.close()
+                    event.accepted = true
+                }
+                return
             }
+            if (event.key === Qt.Key_F && event.modifiers === Qt.NoModifier) hints.start()
+            else if (event.key === Qt.Key_Escape) Panels.close()
+            else if (!hints.scrollKey(event)) return
+            event.accepted = true
         }
-        Keys.onEscapePressed: Panels.close()
 
         // Keeps clicks on the card from reaching the catcher; tells a peek the
         // pointer is still on it.

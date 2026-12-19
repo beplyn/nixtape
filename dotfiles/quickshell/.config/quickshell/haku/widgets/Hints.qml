@@ -1,8 +1,9 @@
 import QtQuick
 import qs.services
 
-// Vimium-style link hints over a panel: start() labels everything clickable under
-// `scope` that's on screen, and typing a label clicks it. Clickable means a
+// Vimium-style keys for a panel. start() labels everything clickable under `scope`
+// that's on screen, and typing a label clicks it; scroll() moves the biggest
+// scrollable area showing. Clickable means a
 // MouseArea with the pointing-hand cursor (how haku marks its buttons), a
 // TapHandler, or an editable text field (which gets the keys instead). A MouseArea
 // can opt out with `property bool hint: false`.
@@ -16,6 +17,9 @@ Item {
     required property Item scope
 
     readonly property bool active: hints.length > 0
+    // a "g" waiting for a second one (gg: to the top)
+    property bool pendingG: false
+
     // [{ label, kind: "click" | "tap" | "focus", target, x, y }]
     property var hints: []
     property string typed: ""
@@ -61,6 +65,65 @@ Item {
         } else {
             typed = next
         }
+    }
+
+    // Vimium's scroll keys while no hints are up: j/k (and the arrows) a step, d/u
+    // half a page, gg/G the top and bottom. True when the key was one of them.
+    function scrollKey(event) {
+        const g = pendingG
+        pendingG = false
+        if (event.modifiers & ~(Qt.ShiftModifier | Qt.KeypadModifier)) return false
+        const t = event.text
+        const page = target => target.height / 2
+        if (t === "j" || event.key === Qt.Key_Down) scroll(() => 80)
+        else if (t === "k" || event.key === Qt.Key_Up) scroll(() => -80)
+        else if (t === "d" || event.key === Qt.Key_PageDown) scroll(page)
+        else if (t === "u" || event.key === Qt.Key_PageUp) scroll(f => -page(f))
+        else if (t === "G" || event.key === Qt.Key_End) scroll(() => Infinity)
+        else if (event.key === Qt.Key_Home || (t === "g" && g)) scroll(() => -Infinity)
+        else if (t === "g") pendingG = true
+        else return false
+        return true
+    }
+
+    // `by(flickable)`: how far, in pixels, down positive
+    function scroll(by) {
+        const f = scrollTarget()
+        if (!f) return
+        const top = f.originY - f.topMargin
+        const bottom = Math.max(top, f.originY + f.contentHeight + f.bottomMargin - f.height)
+        glide.stop()
+        glide.target = f
+        glide.to = Math.max(top, Math.min(bottom, f.contentY + by(f)))
+        glide.start()
+    }
+
+    NumberAnimation {
+        id: glide
+        property: "contentY"
+        duration: Theme.fast
+        easing.type: Easing.OutCubic
+    }
+
+    // the biggest on-screen area that has more to show, as Vimium picks
+    function scrollTarget() {
+        const found = []
+        walkScrollables(root.scope, { x: 0, y: 0, width: root.width, height: root.height }, found)
+        let best = null
+        for (const s of found)
+            if (!best || s.area > best.area) best = s
+        return best ? best.target : null
+    }
+
+    function walkScrollables(item, clipRect, out) {
+        if (!item || !item.visible || item.opacity <= 0.01) return
+        const shown = intersect(item.mapToItem(root, 0, 0, item.width, item.height), clipRect)
+        if (shown.width <= 1 || shown.height <= 1) return
+        if ("contentY" in item && "flickableDirection" in item && item.contentHeight > item.height + 1)
+            out.push({ target: item, area: shown.width * shown.height })
+        const inner = item.clip ? shown : clipRect
+        for (let i = 0; i < item.children.length; i++)
+            walkScrollables(item.children[i], inner, out)
     }
 
     function activate(h) {

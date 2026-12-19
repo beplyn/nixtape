@@ -44,10 +44,14 @@ clickable, as Vimium does. Type a label to click it or put the cursor in that fi
 undoes a letter and `Esc` cancels. Hints click with the left button only. Seek bars and sliders
 get no hint.
 
+The same drawers scroll as Vimium does: `j`/`k` (or the arrows) a step, `d`/`u` half a page,
+`gg`/`G` to the top and bottom. Keys move the biggest scrollable area showing. A drawer that uses
+one of these keys itself keeps it, and `Esc` reaches the drawer first, before it closes the drawer.
+
 Clickable means a `MouseArea` with `cursorShape: Qt.PointingHandCursor`, a `TapHandler`, or an
 editable text field (`widgets/Hints.qml`). A hinted click has no mouse event, so its handler gets
 `null`: read the button with `m?.button`. Add `property bool hint: false` to a `MouseArea` to opt it
-out, and set `hintable: false` on a `Panel` that wants `F` for itself.
+out, and set `hintable: false` on a `Panel` to turn hints and scrolling off.
 
 ## Wallpaper picker
 
