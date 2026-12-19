@@ -75,12 +75,11 @@ Surface {
             font.family: Theme.font
             font.pointSize: Theme.micro
         }
-        // nix flake update, flake.lock committed; then a notification offers a rebuild
+        // rebuild --update in a terminal: newer flake inputs and Neovim plugins, then the switch
         IconButton {
             icon: Icons.update
-            label: Health.updating ? "updating…" : "update"
-            enabled: !Health.updating
-            onClicked: Health.updateFlakes()
+            label: "update"
+            onClicked: Health.rebuild(true)
         }
         IconButton {
             visible: Health.failed.length > 0

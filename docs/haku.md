@@ -59,9 +59,9 @@ it copies the repo's file from `/etc/nixos/wallpapers/`. A file already there is
 
 ## System tab, updates and askpass
 
-- **Flake updates:** the System tab reads `flake.lock`, flags `nixpkgs` once it is 14+ days old, and
-  updates inputs (`nix flake update`), committing `flake.lock` as `flake update` and offering a
-  rebuild notification.
+- **Flake updates:** the System tab reads `flake.lock` and flags `nixpkgs` once it is 14+ days old.
+  Its update button runs `rebuild --update` in a terminal: newer flake inputs and Neovim plugins,
+  then the switch. Commit `flake.lock` and `rocks.toml` afterwards ([rebuild.md](rebuild.md)).
 - **Rebuild diff:** after a new generation is switched to, `nix store diff-closures` summarizes what
   changed in a notification and on the System tab.
 - **Password card:** `~/.local/bin/haku-askpass` routes `sudo -A` through haku's password card over a
