@@ -2,6 +2,9 @@
 -- loaded late where rocks.toml says (rocks-lazy).
 -- The rest is lua/config/. docs/neovim.md
 
+-- for the dashboard's start-up time
+vim.g.start_time = vim.uv.hrtime()
+
 require("config.options")
 require("config.keymaps")
 require("config.highlights")

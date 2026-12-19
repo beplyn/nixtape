@@ -27,7 +27,14 @@ require("snacks").setup({
     sections = {
       { section = "header" },
       { section = "keys", gap = 1, padding = 1 },
-      { section = "startup" },
+      -- snacks' own "startup" section reads lazy.nvim's stats; this is the same line without it
+      function()
+        local ms = (vim.uv.hrtime() - vim.g.start_time) / 1e6
+        return {
+          align = "center",
+          text = { { "⚡ Neovim loaded in ", hl = "footer" }, { ("%.0fms"):format(ms), hl = "special" } },
+        }
+      end,
       { pane = 2, icon = " ", title = "Recent files", section = "recent_files", indent = 2, padding = 1 },
       { pane = 2, icon = " ", title = "Projects", section = "projects", indent = 2, padding = 1 },
       {
