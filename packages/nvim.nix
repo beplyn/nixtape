@@ -23,6 +23,8 @@ let
     # telescope
     fd
     ripgrep
+    # the snacks explorer deletes to the trash with it
+    trash-cli
 
     # language servers (lua/plugins/lspconfig.lua)
     clang-tools

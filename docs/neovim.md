@@ -23,6 +23,7 @@ only; hoststop has `vim`.
 | update plugins        | `rebuild --update`, then commit `rocks.toml` (or `:Rocks update`)      |
 | load one late         | `event = "..."` or `cmd = "..."` on its `rocks.toml` entry (rocks-lazy) |
 | a new theme           | `theme <name>`, then restart Neovim                                    |
+| check health          | `nvim +checkhealth`. Headless, it never quits on its own and needs a UI for some checks: snacks starts its picker and dashboard on `UIEnter` |
 | a new language server | add it to `packages/nvim.nix` and `vim.lsp.enable` in `lua/plugins/lspconfig.lua` |
 
 `rebuild` installs and removes plugins to match `rocks.toml` after every switch, so a change

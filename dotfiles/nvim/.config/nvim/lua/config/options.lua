@@ -35,6 +35,9 @@ opt.pumheight = 8
 opt.pumblend = 0
 
 -- nvim 0.11+ hides virtual text by default; show messages inline
+-- auto-session keeps each buffer's local options too
+vim.opt.sessionoptions:append("localoptions")
+
 vim.diagnostic.config({ virtual_text = true, severity_sort = true })
 
 -- no plugins in these languages
