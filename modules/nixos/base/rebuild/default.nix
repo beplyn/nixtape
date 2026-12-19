@@ -47,29 +47,41 @@ let
     ])
     secrets);
 
+  # what rebuild.sh and keys.sh have filled in; common.sh goes in front of both
+  vars =
+  {
+    inherit username email forgejoHost themeName hostName;
+    desktop = lib.boolToString (!headless);
+    hostSecrets = secretLines;
+  };
+  script = file: subst vars (builtins.readFile ./common.sh + builtins.readFile file);
+
+  # keys: this machine's GPG and SSH keys, made when missing
+  keys = pkgs.writeShellApplication
+  {
+    name = "keys";
+    runtimeInputs = with pkgs; [ gnupg openssh ];
+    text = script ./keys.sh;
+  };
+
   # rebuild: asks for missing secrets and ~/.pfp, then switches to the host
   rebuild = pkgs.writeShellApplication
   {
     name = "rebuild";
     runtimeInputs = with pkgs;
     [
+      keys
       nh
+      jq
       git
       gnupg
-      openssh
       lutgen
     ]
     # ~/.pfp picker and file secrets
     ++ lib.optional (!headless || lib.any (s: s.file) (lib.attrValues secrets)) fzf
     # ~/.pfp and the greeter's wallpaper
     ++ lib.optional (!headless) imagemagick;
-    text = subst
-      {
-        inherit username email forgejoHost themeName hostName;
-        desktop = lib.boolToString (!headless);
-        hostSecrets = secretLines;
-      }
-      (builtins.readFile ./rebuild.sh);
+    text = script ./rebuild.sh;
   };
   # the lists the fish completion offers, filled into completions.fish
   completionVars =
@@ -146,7 +158,7 @@ in
 
   config =
   {
-    environment.systemPackages = [ rebuild ];
+    environment.systemPackages = [ rebuild keys ];
 
     programs.fish.interactiveShellInit = lib.mkAfter (subst completionVars (builtins.readFile ./completions.fish));
 

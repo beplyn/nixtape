@@ -29,24 +29,36 @@ Hoststop follows the tag on its own (see below). A `--local` theme there lasts u
 
 Run as your user. It:
 
-1. Creates your GPG and SSH keys if missing. If this machine has other secret GPG signing keys of
-   yours (an old host name or a duplicate), offers to remove their secret halves while keeping the
-   public keys so old signatures still verify.
+1. Runs `keys` when this machine's GPG or SSH key is missing, expired or revoked (see below).
 2. Asks for any host secret in `rebuild.secrets` that is missing.
-3. Stages new files (`git add --intent-to-add`); it never commits.
-4. Runs `nh os switch` for `<host>-<theme>`: the build as a tree, a diff of what changed
+3. With a new theme, recolours a random wallpaper for GRUB and LUKS. The same theme keeps the
+   last one, so the boot builds stay cached.
+4. Stages new files where Nix reads them (`flake.nix`, `hosts`, `lib`, `modules`, `packages`,
+   `scripts`, `theme`, `vars`, `bootwall`) with `git add --intent-to-add`. A stray file elsewhere
+   never reaches the store. It never commits.
+5. Runs `nh os switch` for `<host>-<theme>`: the build as a tree, a diff of what changed
    (packages and versions), then the switch. `--update` updates `flake.lock` first.
-5. Runs `dotfiles/install.sh --no-nix --theme <theme>`: restows the dotfiles and renders them in
+6. Runs `dotfiles/install.sh --no-nix --theme <theme>`: restows the dotfiles and renders them in
    that theme (see [dotfiles.md](dotfiles.md)).
-6. Desktops: makes Neovim's plugins match `rocks.toml`; `--update` bumps them to the newest
+7. Desktops: makes Neovim's plugins match `rocks.toml`; `--update` bumps them to the newest
    first, breaking ones included ([neovim.md](neovim.md)).
-7. Restarts units that were waiting on a new secret.
+8. Restarts units that were waiting on a new secret.
+9. With a new theme, a new desktop wallpaper in its colours (`wallpaper random`).
 
 `--update` never commits: it lists the changed `flake.lock` and `rocks.toml` for you to review
 and commit.
 
-Build another host from this machine with `rebuild --host <name> [theme]`. The keys, secrets and vars
-prompts still belong to this machine; only the flake target changes.
+`rebuild --host <name> [theme]` builds another host's system here (`nh os build`), to check it
+or warm the store, and stops there: it never switches this machine to it. Deploy by running
+`rebuild` on that machine.
+
+### Keys: `keys`
+
+`keys` makes this machine's GPG signing key and SSH key when they're missing, replaces an
+expired or revoked GPG key, and fixes an old SSH key's comment. If this machine has other secret
+GPG signing keys of yours (an old host name or a duplicate), it offers to remove their secret
+halves; the public keys stay so old signatures still verify. Upload what it prints to the git
+host it names. `rebuild` runs it only when a key is missing or dead.
 
 Use another checkout with `DOTFILES=/path/to/repo rebuild`. The default is wherever `/etc/nixos`
 points.
@@ -93,7 +105,9 @@ alert; later runs skip that commit in that theme and wait for the next push or t
 | Script                                          | Purpose                                      |
 |-------------------------------------------------|----------------------------------------------|
 | `install.sh`                                    | First install, see [install.md](install.md)  |
-| `modules/nixos/base/rebuild/rebuild.sh`         | `rebuild`: keys, secrets, shared theme, switch |
+| `modules/nixos/base/rebuild/rebuild.sh`         | `rebuild`: secrets, shared theme, switch     |
+| `modules/nixos/base/rebuild/keys.sh`            | `keys`: this machine's GPG and SSH keys      |
+| `modules/nixos/base/rebuild/common.sh`          | messages and hidden input for both           |
 | `modules/nixos/base/rebuild/auto-rebuild.sh`    | Timer job on auto-rebuild hosts             |
 | `modules/nixos/base/shell/garbage-collect.sh`   | `garbage-collect`, behind the `gc` abbr       |
 
@@ -104,7 +118,7 @@ The fish abbr `gc` runs `garbage-collect`. It also makes the current system the 
 
 | Step       | Deletes                                                             |
 |------------|---------------------------------------------------------------------|
-| nix        | Generations and store paths older than 14 days                      |
+| nix        | Every profile's generations older than 14 days, then the store (`nh clean all`); dev-shell and `result` roots stay |
 | boot       | Nothing: `switch-to-configuration boot`                             |
 | journal    | Journal entries older than 14 days                                  |
 | temp       | All of `/tmp` and `/var/tmp`, any owner or age                      |

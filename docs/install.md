@@ -32,8 +32,8 @@ If something fails before step 7, the host's files are put back. The partition n
 rebuild
 ```
 
-`rebuild` sets up your GPG and SSH keys (upload them to the git host it names), asks for the host
-secrets, and switches to the new system. See [rebuild.md](rebuild.md).
+`rebuild` sets up your GPG and SSH keys through `keys` (upload them to the git host it names),
+asks for the host secrets, and switches to the new system. See [rebuild.md](rebuild.md).
 
 ## Re-running
 

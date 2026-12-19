@@ -16,6 +16,7 @@ let
   garbageCollect = pkgs.writeShellApplication
   {
     name = "garbage-collect";
+    runtimeInputs = [ pkgs.nh ];
     text = builtins.readFile ./garbage-collect.sh;
   };
 in

@@ -31,7 +31,8 @@ free_before=$(df --output=avail -B1 / | tail -n 1)
 
 step nix
 before=$(used)
-sudo nix-collect-garbage --delete-older-than 14d > /dev/null
+# every profile's generations past 14 days, then the store; gcroots (dev shells, result links) stay
+nh clean all --keep-since 14d --no-gcroots > /dev/null
 row nix $((before - $(used)))
 
 # drops the deleted generations from the boot menu
