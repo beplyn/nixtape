@@ -95,3 +95,8 @@ plugin (no floating tag).
   `farm.json` has `SteamLogin`, `SteamPassword` and `GamesPlayedWhileIdle`. Control it with
   `k3s kubectl -n asf port-forward deploy/asf 1242:1242`. For Steam Guard, run
   `bash modules/nixos/services/k3s/asf-login.sh` from the checkout, then type the code or `Y`.
+- Forgejo push mirrors to GitHub over ssh: use `ssh://git@github.com/<user>/<repo>.git` (without
+  `git@`, ssh logs in as `forgejo` and GitHub refuses it). Add the mirror's **Copy public key** to the
+  GitHub repo as a deploy key with write access. GitHub's host keys are pinned by the `known-hosts`
+  init container in `manifests/forgejo.yaml`; to mirror elsewhere over ssh, add that host's keys
+  there too.
