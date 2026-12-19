@@ -1,4 +1,5 @@
--- completion: LSP (lsp-ai's suggestions among them), paths, words in the buffer
+-- completion: LSP (lsp-ai's suggestions among them), paths, words in the buffer; and on the
+-- command line, commands and their arguments as you type
 local cmp = require("blink.cmp")
 
 cmp.setup({
@@ -21,10 +22,12 @@ cmp.setup({
   },
   completion = {
     list = { selection = { preselect = false, auto_insert = false } },
+    documentation = { auto_show = true, auto_show_delay_ms = 300 },
   },
+  -- the function's parameters while you type its arguments
+  signature = { enabled = true },
   sources = { default = { "lsp", "path", "buffer" } },
-  -- the command line keeps Neovim's own wildmenu
-  cmdline = { enabled = false },
+  cmdline = { enabled = true, completion = { menu = { auto_show = true } } },
   -- the Rust matcher when its download works, else the Lua one
   fuzzy = { implementation = "prefer_rust" },
 })

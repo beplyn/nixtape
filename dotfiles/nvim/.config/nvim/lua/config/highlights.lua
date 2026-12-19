@@ -110,7 +110,7 @@ local surface =
 {
   "^GitSigns",           -- gutter signs
   "^DiagnosticFloating", -- DiagnosticSign* link here
-  "^Ibl", "^@ibl",       -- indent scope guide
+  "^SnacksIndent",       -- indent guides
   "^Todo$",              -- TODO in comments
   "^Folded$",
   "^WhichKey",

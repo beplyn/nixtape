@@ -28,9 +28,8 @@ nvim-lspconfig = "2.12.0"
 # navigation (the picker and explorer are snacks')
 "which-key.nvim" = { version = "3.17.0", event = "DeferredUIEnter" }
 
-# editing (commenting is Neovim's own gc)
+# editing (commenting is Neovim's own gc; indent guides and word highlights are snacks')
 nvim-autopairs = { version = "0.10.0", event = "InsertEnter" }
-"indent-blankline.nvim" = { version = "3.10.1", event = ["BufReadPost", "BufNewFile"] }
 nvim-treesitter-context = { version = "1.0.0", cmd = "TSContext" }
 
 # git
@@ -47,8 +46,8 @@ auto-session = "2.5.1"
 neotest = { version = "5.20.0", cmd = "Neotest" }
 neotest-haskell = "4.1.1"
 neotest-zig = "1.4.0"
-nvim-dap = { version = "0.10.0", cmd = ["DapToggleBreakpoint", "DapContinue", "DapStepOver", "DapStepInto"] }
-nvim-dap-ui = { version = "4.0.0", cmd = ["DapToggleBreakpoint", "DapContinue", "DapStepOver", "DapStepInto"] }
+nvim-dap = { version = "0.10.0", cmd = ["DapToggleBreakpoint", "DapContinue", "DapStepOver", "DapStepInto", "DapStepOut", "DapTerminate"] }
+nvim-dap-ui = { version = "4.0.0", cmd = ["DapToggleBreakpoint", "DapContinue", "DapStepOver", "DapStepInto", "DapStepOut", "DapTerminate"] }
 "overseer.nvim" = { version = "2.1.0", cmd = ["OverseerToggle", "OverseerRun"] }
 
 # discord rich presence; kept at the version of Nix's server (vimPlugins.cord-nvim)
@@ -72,10 +71,6 @@ git = "sphamba/smear-cursor.nvim"
 git = "ThePrimeagen/harpoon"
 branch = "harpoon2"
 event = "DeferredUIEnter"
-
-[plugins.vim-illuminate]
-git = "RRethy/vim-illuminate"
-event = ["BufReadPost", "BufNewFile"]
 
 [plugins."inc-rename.nvim"]
 git = "smjonas/inc-rename.nvim"

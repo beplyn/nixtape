@@ -32,6 +32,10 @@ let
     cargo
     rustc
     rustfmt
+    shfmt
+    lldb
+    delve
+    lua-language-server
     zls
     fish-lsp
     bash-language-server
@@ -51,6 +55,9 @@ let
     postBuild = "wrapProgram $out/bin/csharp-ls --prefix PATH : ${pkgs.dotnet-sdk_11}/bin";
   };
 
+  # braces on their own line (brace_style) is a nightly-only rustfmt option
+  rustfmt = pkgs.rustfmt.override { asNightly = true; };
+
   # cord.nvim's server; rocks.toml keeps the plugin at its version
   cord = pkgs.vimPlugins.cord-nvim.passthru.cord-server;
 in
@@ -64,6 +71,7 @@ pkgs.symlinkJoin
     wrapProgram $out/bin/nvim \
       --suffix PATH : ${lib.makeBinPath tools} \
       --set NVIM_CORD_SERVER ${cord} \
+      --set NVIM_RUSTFMT ${rustfmt}/bin/rustfmt \
       ${lib.optionalString llm.enable ''
         --set NVIM_LSP_AI_MODEL ${lib.escapeShellArg llm.completionModel} \
         --set NVIM_OLLAMA_PORT ${toString ollamaPort}

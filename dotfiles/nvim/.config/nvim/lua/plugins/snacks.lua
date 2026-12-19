@@ -4,6 +4,14 @@ require("snacks").setup({
   -- files, grep, buffers (lua/config/keymaps.lua), and the tree in place of netrw
   picker = { enabled = true },
   explorer = { enabled = true },
+  -- indent guides with the current scope, highlights of the word under the cursor ([[ ]])
+  indent = { enabled = true },
+  words = { enabled = true },
+  -- vim.notify as pop-ups; huge files open without treesitter and LSP
+  notifier = { enabled = true },
+  bigfile = { enabled = true },
+  -- <leader>gg, in the theme's colours
+  lazygit = {},
   dashboard = {
     enabled = true,
     preset = {

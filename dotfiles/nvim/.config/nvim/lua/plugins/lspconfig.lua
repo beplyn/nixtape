@@ -20,6 +20,25 @@ vim.lsp.config("nixd", {
   },
 })
 
+-- lua_ls: Neovim's API, libuv's and the plugins' (Snacks, …), for this config; formatting is
+-- off (lua/plugins/conform.lua)
+vim.lsp.config("lua_ls", {
+  settings = {
+    Lua = {
+      runtime = { version = "LuaJIT" },
+      workspace = {
+        checkThirdParty = false,
+        library = {
+          vim.env.VIMRUNTIME,
+          "${3rd}/luv/library",
+          vim.fs.joinpath(vim.fn.stdpath("data"), "rocks", "share", "lua", "5.1"),
+        },
+      },
+      format = { enable = false },
+    },
+  },
+})
+
 vim.lsp.config("rust_analyzer", {
   before_init = require("rust-detached"),
 })
@@ -35,6 +54,7 @@ vim.lsp.enable({
   "gopls",
   "marksman",
   "nixd",
+  "lua_ls",
 })
 
 -- FIM completions from local Ollama via lsp-ai, shown by blink.cmp. NixOS sets

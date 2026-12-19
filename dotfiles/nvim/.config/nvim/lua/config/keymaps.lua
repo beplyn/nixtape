@@ -6,7 +6,20 @@ map("n", "<leader>fg", function() Snacks.picker.grep() end, { desc = "Live grep"
 map("n", "<leader>fb", function() Snacks.picker.buffers() end, { desc = "Find buffers" })
 map("n", "<leader>e", function() Snacks.explorer() end, { desc = "File explorer" })
 map("n", "<leader>xx", "<cmd>Trouble diagnostics toggle<cr>", { desc = "Diagnostics" })
+map("n", "<leader>fr", function() Snacks.picker.recent() end, { desc = "Recent files" })
+map("n", "<leader>fh", function() Snacks.picker.help() end, { desc = "Help" })
 map("n", "<leader>cs", "<cmd>AerialToggle<cr>", { desc = "Code symbols" })
+
+-- LSP: pickers on top of Neovim's own grn, gra, grr, gri and K
+map("n", "gd", function() Snacks.picker.lsp_definitions() end, { desc = "Go to definition" })
+map("n", "<leader>ss", function() Snacks.picker.lsp_symbols() end, { desc = "Symbols in this file" })
+map("n", "<leader>sS", function() Snacks.picker.lsp_workspace_symbols() end, { desc = "Symbols in the workspace" })
+map("n", "<leader>rn", function() return ":IncRename " .. vim.fn.expand("<cword>") end, { expr = true, desc = "Rename, previewed" })
+map("n", "]]", function() Snacks.words.jump(1) end, { desc = "Next reference" })
+map("n", "[[", function() Snacks.words.jump(-1) end, { desc = "Previous reference" })
+
+-- git (changes in the file: lua/plugins/gitsigns.lua)
+map("n", "<leader>gg", function() Snacks.lazygit() end, { desc = "Lazygit" })
 
 -- buffers
 map("n", "<leader>bd", "<cmd>bdelete<cr>", { desc = "Delete buffer" })
@@ -22,6 +35,12 @@ map("n", "<leader>db", "<cmd>DapToggleBreakpoint<cr>", { desc = "Toggle breakpoi
 map("n", "<leader>dc", "<cmd>DapContinue<cr>", { desc = "Continue debugger" })
 map("n", "<leader>do", "<cmd>DapStepOver<cr>", { desc = "Step over" })
 map("n", "<leader>di", "<cmd>DapStepInto<cr>", { desc = "Step into" })
+map("n", "<leader>dO", "<cmd>DapStepOut<cr>", { desc = "Step out" })
+map("n", "<leader>dt", "<cmd>DapTerminate<cr>", { desc = "Stop debugging" })
+map("n", "<leader>du", function()
+  require("lz.n").trigger_load("nvim-dap-ui")
+  require("dapui").toggle()
+end, { desc = "Debug panels" })
 map("n", "<leader>oo", "<cmd>OverseerToggle<cr>", { desc = "Task list" })
 
 -- tests
