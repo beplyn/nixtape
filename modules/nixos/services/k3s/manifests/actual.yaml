@@ -29,7 +29,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: actual
-          image: actualbudget/actual-server:26.11.0
+          image: actualbudget/actual-server:latest
           env:
             # Pocket ID is the only login; a server that has logged in before keeps its budgets
             - name: ACTUAL_LOGIN_METHOD

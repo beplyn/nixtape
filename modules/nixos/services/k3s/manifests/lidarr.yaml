@@ -29,7 +29,6 @@ spec:
       enableServiceLinks: false
       containers:
         - name: lidarr
-          # TODO: pin a version tag once checked on lscr.io
           image: lscr.io/linuxserver/lidarr:latest
           env:
             - name: PUID

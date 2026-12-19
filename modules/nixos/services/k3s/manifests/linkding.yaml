@@ -30,7 +30,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: linkding
-          image: sissbruecker/linkding:1.47.0
+          image: sissbruecker/linkding:latest
           env:
             - name: LD_SUPERUSER_NAME
               value: "@username@"

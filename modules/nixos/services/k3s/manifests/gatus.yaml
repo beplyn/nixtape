@@ -238,7 +238,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: gatus
-          image: twinproduction/gatus:v5.38.0
+          image: twinproduction/gatus:stable
           env:
             - name: GATUS_CONFIG_PATH
               value: /config/config.yaml

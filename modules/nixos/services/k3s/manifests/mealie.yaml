@@ -31,7 +31,7 @@ spec:
       containers:
         # starts as root, chowns /app to PUID and drops to it
         - name: mealie
-          image: ghcr.io/mealie-recipes/mealie:v3.31.0
+          image: ghcr.io/mealie-recipes/mealie:latest
           env:
             - name: PUID
               value: "@uid@"

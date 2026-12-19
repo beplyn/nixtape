@@ -29,7 +29,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: wastebin
-          image: quxfoo/wastebin:3.9.0
+          image: quxfoo/wastebin:latest
           env:
             - name: WASTEBIN_ADDRESS_PORT
               value: "0.0.0.0:8088"

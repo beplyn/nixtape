@@ -111,7 +111,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: miniflux
-          image: miniflux/miniflux:2.3.5-distroless
+          image: miniflux/miniflux:latest-distroless
           env:
             - name: POSTGRES_PASSWORD
               valueFrom:

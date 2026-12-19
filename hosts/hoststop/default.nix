@@ -91,6 +91,8 @@
   k3s.backup.enable = true;
   # free-to-keep Steam games into ASF, every 6 hours
   k3s.asfFree.enable = true;
+  # each app's image tag pulled again at 03:00, the apps it moved restarted (docs/apps.md)
+  k3s.imageUpdate.enable = true;
   # Beszel and Scrutiny on the host, at metrics. and disks.
   monitoring.enable = true;
 

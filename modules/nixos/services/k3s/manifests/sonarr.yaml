@@ -28,7 +28,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: sonarr
-          image: ghcr.io/home-operations/sonarr:5.0.0.3041
+          image: ghcr.io/home-operations/sonarr:5
           env:
             - name: SONARR__AUTH__METHOD
               value: External

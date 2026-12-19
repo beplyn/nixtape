@@ -29,7 +29,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: vaultwarden
-          image: vaultwarden/server:1.37.5
+          image: vaultwarden/server:latest
           env:
             - name: DOMAIN
               value: "https://@vaultwarden.host@"

@@ -17,6 +17,7 @@ in
     ./asf-free
     ./backup
     ./glance.nix
+    ./image-update
   ];
 
   options.k3s =

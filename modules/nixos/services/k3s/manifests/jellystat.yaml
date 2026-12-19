@@ -110,7 +110,6 @@ spec:
       enableServiceLinks: false
       containers:
         - name: jellystat
-          # TODO: pin a version tag once checked on Docker Hub
           image: cyfershepard/jellystat:latest
           env:
             - name: POSTGRES_USER

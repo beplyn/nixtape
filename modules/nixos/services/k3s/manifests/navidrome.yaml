@@ -30,7 +30,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: navidrome
-          image: deluan/navidrome:0.64.2
+          image: deluan/navidrome:latest
           env:
             - name: ND_DEVAUTOCREATEADMINPASSWORD
               valueFrom:

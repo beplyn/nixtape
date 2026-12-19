@@ -29,7 +29,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: convertx
-          image: ghcr.io/c4illin/convertx:v0.17.0
+          image: ghcr.io/c4illin/convertx:latest
           env:
             - name: JWT_SECRET
               valueFrom:

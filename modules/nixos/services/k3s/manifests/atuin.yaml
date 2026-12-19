@@ -32,7 +32,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: atuin
-          image: ghcr.io/atuinsh/atuin:18.24.8
+          image: ghcr.io/atuinsh/atuin:latest
           args: ["start"]
           env:
             - name: ATUIN_HOST

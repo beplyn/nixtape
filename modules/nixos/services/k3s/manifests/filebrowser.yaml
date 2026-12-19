@@ -47,7 +47,7 @@ spec:
       enableServiceLinks: false
       initContainers:
         - name: bootstrap
-          image: filebrowser/filebrowser:v2.63.23
+          image: filebrowser/filebrowser:v2
           command:
             - /bin/sh
             - -ec
@@ -92,7 +92,7 @@ spec:
               type: RuntimeDefault
       containers:
         - name: filebrowser
-          image: filebrowser/filebrowser:v2.63.23
+          image: filebrowser/filebrowser:v2
           env:
             - name: TZ
               value: "@tz@"

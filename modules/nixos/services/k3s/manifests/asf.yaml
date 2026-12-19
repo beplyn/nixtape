@@ -45,7 +45,7 @@ spec:
       enableServiceLinks: false
       initContainers:
         - name: seed
-          image: justarchi/archisteamfarm:6.3.11.7
+          image: justarchi/archisteamfarm:released
           command:
             - /bin/sh
             - -ec
@@ -78,7 +78,7 @@ spec:
               type: RuntimeDefault
       containers:
         - name: asf
-          image: justarchi/archisteamfarm:6.3.11.7
+          image: justarchi/archisteamfarm:released
           env:
             - name: TZ
               value: "@tz@"

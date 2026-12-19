@@ -28,7 +28,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: radarr
-          image: ghcr.io/home-operations/radarr:7.1.0.10948
+          image: ghcr.io/home-operations/radarr:7
           env:
             - name: RADARR__AUTH__METHOD
               value: External

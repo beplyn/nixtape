@@ -20,7 +20,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: intel-gpu-plugin
-          image: intel/intel-gpu-plugin:0.37.1
+          image: intel/intel-gpu-plugin:0.37.3
           # default is one pod per GPU; jellyfin and frigate both need one
           args:
             - -shared-dev-num=4

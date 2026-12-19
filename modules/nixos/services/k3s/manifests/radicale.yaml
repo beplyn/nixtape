@@ -56,7 +56,7 @@ spec:
       initContainers:
         # the htpasswd line from the Secret, never in the store
         - name: users
-          image: tomsquest/docker-radicale:3.9.1.1
+          image: tomsquest/docker-radicale:latest
           command:
             - /bin/sh
             - -ec
@@ -84,7 +84,7 @@ spec:
               type: RuntimeDefault
       containers:
         - name: radicale
-          image: tomsquest/docker-radicale:3.9.1.1
+          image: tomsquest/docker-radicale:latest
           env:
             - name: TZ
               value: "@tz@"

@@ -422,7 +422,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: glance
-          image: glanceapp/glance:v0.8.8
+          image: glanceapp/glance:latest
           env:
             - name: TZ
               value: "@tz@"
@@ -464,7 +464,7 @@ spec:
               memory: 128Mi
         # serves rebuild-stats.json to the glance container on pod loopback
         - name: stats
-          image: docker.io/library/busybox:1.37
+          image: docker.io/library/busybox:1
           command: ["httpd", "-f", "-v", "-p", "127.0.0.1:8081", "-h", "/srv"]
           ports:
             - name: stats

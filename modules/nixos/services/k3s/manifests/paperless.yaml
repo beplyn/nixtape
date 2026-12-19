@@ -87,7 +87,7 @@ spec:
       containers:
         # starts as root and drops to USERMAP_UID itself
         - name: paperless
-          image: ghcr.io/paperless-ngx/paperless-ngx:2.20
+          image: ghcr.io/paperless-ngx/paperless-ngx:latest
           env:
             - name: PAPERLESS_URL
               value: "https://@paperless.host@"

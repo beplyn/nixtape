@@ -8,6 +8,22 @@ Remove one by taking it out of `k3s.apps`. On the next switch, `k3s-prune-manife
 app's k3s AddOn and its manifest link, which stops it. Its namespace stays, so delete that by hand
 (`kubectl delete namespace <app>`). Its data on disk is never touched.
 
+## Updates
+
+Each manifest names a tag that follows a major version (`forgejo:17-rootless`, `n8n:2`), or
+`latest`/`stable` when the image has no such tag. Every day at 03:00, `k3s-image-update`
+(`k3s.imageUpdate.enable`) pulls each running image's tag again. It restarts the workloads that
+run an older digest, then prunes the old images. A new major is still a tag change you push.
+A failed pull or restart alerts on ntfy; the other apps still update.
+
+| I want to…            | Run                                                  |
+|-----------------------|------------------------------------------------------|
+| Update now            | `sudo systemctl start k3s-image-update`              |
+| See what it updated   | `journalctl -u k3s-image-update`                     |
+
+Pinned on purpose: Immich's Postgres (its vector extensions upgrade by hand) and the Intel GPU
+plugin (no floating tag).
+
 ## Login types
 
 - **Tinyauth:** the passkey gate in front of the app (`auth = true` in `apps.nix`).

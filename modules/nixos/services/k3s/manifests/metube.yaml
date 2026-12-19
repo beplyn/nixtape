@@ -29,7 +29,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: metube
-          image: alexta69/metube:2026.11.06
+          image: alexta69/metube:latest
           env:
             - name: DOWNLOAD_DIR
               value: /video

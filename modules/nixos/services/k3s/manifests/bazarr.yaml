@@ -28,7 +28,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: bazarr
-          image: ghcr.io/home-operations/bazarr:1.6.2
+          image: ghcr.io/home-operations/bazarr:1
           env:
             - name: TZ
               value: "@tz@"

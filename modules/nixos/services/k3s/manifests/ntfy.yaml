@@ -45,7 +45,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: ntfy
-          image: binwiederhier/ntfy:v2.38.0
+          image: binwiederhier/ntfy:v2
           args: ["serve"]
           env:
             - name: TZ
