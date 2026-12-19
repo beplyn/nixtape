@@ -196,9 +196,7 @@ Variants {
                 Layout.alignment: Qt.AlignVCenter
                 spacing: Theme.gapXs
 
-                readonly property var list: Hyprland.workspaces.values
-                    .filter(w => w.id > 0 && w.monitor?.name === bar.screen.name)
-                    .sort((a, b) => a.id - b.id)
+                readonly property var list: Wm.workspacesOn(bar.monitor)
 
                 Repeater {
                     model: workspaces.list
@@ -206,13 +204,13 @@ Variants {
                     Rectangle {
                         id: ws
                         required property var modelData
-                        // by name: names are unique per monitor
-                        readonly property bool active: modelData.name === (bar.monitor?.lastIpcObject?.activeWorkspace?.name ?? bar.monitor?.activeWorkspace?.name)
+                        readonly property bool active: modelData.id === bar.activeWorkspaceId
                         // its apps, once each, at most three
                         readonly property var apps: {
                             const seen = []
                             for (const t of Wm.windowsOn(modelData)) {
-                                const id = t.wayland?.appId ?? t.lastIpcObject?.class ?? ""
+                                // the live Wayland app id; Hyprland's class only as of the last refresh
+                                const id = t.wayland?.appId || t.lastIpcObject?.class || ""
                                 if (id && !seen.includes(id)) seen.push(id)
                             }
                             return seen.slice(0, 3)
