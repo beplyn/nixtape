@@ -16,9 +16,7 @@
   <img src="https://img.shields.io/badge/licence-MIT-cba6f7?style=flat-square&labelColor=313244" alt="MIT licence">
 </p>
 
-![The desktop: Hyprland with the haku shell over a wallpaper](docs/screenshots/desktop.png)
-
-<p align="center"><a href="docs/screenshots/desktop.mp4">▶ 15-second clip of the desktop</a></p>
+![The haku dashboard on Hyprland: clock, weather, media, to-dos and quick toggles](docs/screenshots/dashboard.webp)
 
 ## Highlights
 
