@@ -1,0 +1,6 @@
+# xdph runs as a systemd user service whose PATH has neither ~/.local/bin nor qs,
+# and it takes the picker literally (no ~ or $HOME), so the full path, rendered
+# by `theme` from the home token
+screencopy {
+  custom_picker_binary = @home@/.local/bin/share-picker
+}
