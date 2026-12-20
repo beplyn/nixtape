@@ -52,6 +52,9 @@ vim.lsp.config("lua_ls", {
   },
 })
 
+-- csharp-ls crashes on a lone .cs file: it starts only below a .sln, .slnx or .csproj
+vim.lsp.config("csharp_ls", { workspace_required = true })
+
 vim.lsp.enable({
   "clangd",
   "hls",

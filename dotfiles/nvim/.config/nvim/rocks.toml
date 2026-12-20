@@ -59,43 +59,63 @@ nvim-dap-ui = { version = "4.0.0", cmd = ["DapToggleBreakpoint", "DapContinue", 
 "flatten.nvim" = "0.5.1"
 
 # discord rich presence; kept at the version of Nix's server (vimPlugins.cord-nvim)
-"cord.nvim" = { version = "2.3.29", event = "DeferredUIEnter" }
+"cord.nvim" = { version = "2.2.7", pin = true, event = "DeferredUIEnter" }
 
-# not on luarocks.org
+# Not on luarocks.org: from git (rocks-git), each pinned to a commit or tag. `pin` keeps
+# `rebuild --update` off them: rocks-git's update rewrites an entry without its event / cmd and
+# picks the newest tag (nvim-treesitter's is from the old master branch). Bump `rev` by hand.
 [plugins."blink.cmp"]
 # its rock wants friendly-snippets, which luarocks.org doesn't have. Not lazy: the LSP
 # capabilities come from it, and it defers its own work
 git = "saghen/blink.cmp"
 # v2 (its main branch) needs blink.lib and a new config; this one is written for v1
 rev = "v1.10.2"
+pin = true
 
 [plugins."lualine.nvim"]
 git = "nvim-lualine/lualine.nvim"
+rev = "221ce6b2d999187044529f49da6554a92f740a96"
+pin = true
+event = "DeferredUIEnter"
 
 [plugins."smear-cursor.nvim"]
 git = "sphamba/smear-cursor.nvim"
 rev = "v0.6.2"
+pin = true
+event = "DeferredUIEnter"
 
 [plugins.harpoon]
 git = "ThePrimeagen/harpoon"
 branch = "harpoon2"
+rev = "87b1a3506211538f460786c23f98ec63ad9af4e5"
+pin = true
+event = "DeferredUIEnter"
 
 [plugins."inc-rename.nvim"]
 git = "smjonas/inc-rename.nvim"
+rev = "ddff8bd3eccedf043bd73f5bf89cf90d2d6d8105"
+pin = true
+cmd = "IncRename"
 
 [plugins.neotest-gtest]
 git = "alfaix/neotest-gtest"
 rev = "9e8031a8751e0ecd7d673a7abc48671b66e3be85"
+pin = true
 
+# treesitter's indentexpr and queries; the parsers themselves are rocks (rocks-treesitter).
+# A commit on main: its tags (v0.10.0) are from the archived master branch
 [plugins.nvim-treesitter]
 git = "nvim-treesitter/nvim-treesitter"
-rev = "v0.10.0"
 branch = "main"
+rev = "feafc7bc77acdd9b9cb27b1c9a5f511940957130"
+pin = true
 
+# af / if, ]f and the like (lua/plugins/treesitter-textobjects.lua); main, like nvim-treesitter
 [plugins.nvim-treesitter-textobjects]
 git = "nvim-treesitter/nvim-treesitter-textobjects"
-rev = "5c7b0263797dfd1bd6202f2b219f3b53a80b2187"
 branch = "main"
+rev = "5c7b0263797dfd1bd6202f2b219f3b53a80b2187"
+pin = true
 
 [treesitter]
 auto_highlight = "all"

@@ -20,7 +20,7 @@ only; hoststop has `vim`.
 |-----------------------|------------------------------------------------------------------------|
 | add a plugin          | `:Rocks install <name>` (or `owner/repo`), or add it to `rocks.toml` and restart |
 | configure it          | `lua/plugins/<name>.lua`                                               |
-| update plugins        | `rebuild --update`, which commits `rocks.toml` (or `:Rocks update`)    |
+| update plugins        | `rebuild --update`, which commits `rocks.toml` (or `:Rocks update`); git plugins and cord are pinned: bump their `rev` / `version` by hand |
 | load one late         | `event = "..."` or `cmd = "..."` on its `rocks.toml` entry (rocks-lazy) |
 | a new theme           | `theme <name>`, then restart Neovim                                    |
 | check health          | `nvim +checkhealth`. Headless, it never quits on its own and needs a UI for some checks: snacks starts its picker and dashboard on `UIEnter` |
@@ -111,7 +111,13 @@ The wrapper puts the tools after your PATH, so a dev shell's own toolchain wins,
   on first use (it loads fine on NixOS) and uses the Lua one until then. It isn't lazy, because
   the LSP capabilities come from it.
 - **nvim-treesitter** (`main`) is there for its indentexpr and its queries; the parsers are
-  rocks. `tree-sitter-cpp` is pinned because neotest-gtest needs it when it loads.
+  rocks. `tree-sitter-cpp` is pinned because neotest-gtest needs it when it loads. Its tags
+  (`v0.10.0`) are from the archived `master` branch, so it's pinned to a commit on `main`.
+- **Git plugins are pinned** (`rev` and `pin = true`). rocks-git's update rewrites an entry
+  without its `event` / `cmd` and takes the newest tag; its sync never changes the branch of a
+  checkout. `lua/check.lua` reports a checkout that isn't at its `rev`.
+- **A treesitter query that doesn't fit its parser** gives that file Vim's syntax highlighting
+  instead of an error (`lua/plugins/treesitter.lua`); `rebuild` names the language.
 - **Rust** is rustaceanvim's, not lspconfig's `rust_analyzer`: it starts rust-analyzer itself,
   also on a lone `.rs` file, and is neotest's Rust adapter.
 - **`lua/check.lua`** is the start-up check `rebuild` runs: `nvim --headless -c "lua require('check')"`
