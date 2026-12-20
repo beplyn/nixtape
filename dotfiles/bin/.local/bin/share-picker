@@ -15,11 +15,16 @@ set -o pipefail
 
 STATE_DIR="${XDG_RUNTIME_DIR:-/tmp}/haku-share-picker"
 CACHE="$STATE_DIR/last"
+# a choice is reused for a while; a cancel only for the app's instant retry, so
+# the picker can be opened again right after closing it
 REUSE_SECONDS=8
+REUSE_CANCEL_SECONDS=2
 
 mkdir -p "$STATE_DIR"
 
-if [[ -f $CACHE ]] && (( $(date +%s) - $(stat -c %Y "$CACHE") < REUSE_SECONDS )); then
+reuse=$REUSE_SECONDS
+[[ -s $CACHE ]] || reuse=$REUSE_CANCEL_SECONDS
+if [[ -f $CACHE ]] && (( $(date +%s) - $(stat -c %Y "$CACHE") < reuse )); then
   selection=$(cat "$CACHE")
 else
   fifo="$STATE_DIR/reply.$$"
