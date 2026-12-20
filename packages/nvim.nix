@@ -30,6 +30,8 @@ let
     clang-tools
     haskell-language-server
     ghc
+    # neotest-haskell, for Stack projects
+    stack
     rust-analyzer
     cargo
     rustc
@@ -79,6 +81,7 @@ pkgs.symlinkJoin
       --suffix PATH : ${lib.makeBinPath tools} \
       --set NVIM_CORD_SERVER ${cord} \
       --set NVIM_RUSTFMT ${rustfmt}/bin/rustfmt \
+      --set NVIM_SQLITE ${pkgs.sqlite.out}/lib/libsqlite3.so \
       ${lib.optionalString llm.enable ''
         --set NVIM_LSP_AI_MODEL ${lib.escapeShellArg llm.completionModel} \
         --set NVIM_OLLAMA_PORT ${toString ollamaPort}

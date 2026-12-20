@@ -18,12 +18,10 @@ return {
     return find(opts.dir)
   end,
   generator = function(opts, cb)
-    if vim.fn.executable("cmake") == 0 then
-      return 'Command "cmake" not found'
-    end
+    -- no presets here: no tasks, quietly (a message would be a checkhealth warning)
     local found = find(opts.dir)
-    if not found then
-      return "No CMakePresets.json found"
+    if not found or vim.fn.executable("cmake") == 0 then
+      return cb({})
     end
     local root = vim.fs.dirname(found)
     local tasks = {}

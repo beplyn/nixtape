@@ -55,7 +55,7 @@ vim.lsp.config("lua_ls", {
 -- csharp-ls crashes on a lone .cs file: it starts only below a .sln, .slnx or .csproj
 vim.lsp.config("csharp_ls", { workspace_required = true })
 
-vim.lsp.enable({
+local servers = {
   "clangd",
   "hls",
   "zls",
@@ -68,6 +68,34 @@ vim.lsp.enable({
   "lua_ls",
   "neocmake",
   "qmlls",
+}
+
+vim.lsp.enable(servers)
+
+-- lspconfig lists filetypes Neovim doesn't have (c.doxygen, gotmpl, markdown.mdx, qmljs); they
+-- never match, and checkhealth warns about each. After start-up: lspconfig's lsp/*.lua isn't
+-- on the runtimepath yet while this file runs
+vim.api.nvim_create_autocmd("VimEnter", {
+  once = true,
+  callback = function()
+    -- checkhealth's own list (vim.filetype has no public one)
+    local ok, known = pcall(vim.filetype._get_known_filetypes)
+    if not ok or type(known) ~= "table" then
+      known = {}
+      for _, ft in ipairs(vim.fn.getcompletion("", "filetype")) do
+        known[ft] = true
+      end
+    end
+    for _, name in ipairs(servers) do
+      local config = vim.lsp.config[name]
+      if config and config.filetypes then
+        config.filetypes = vim.tbl_filter(function(ft)
+          return known[ft]
+        end, config.filetypes)
+        vim.lsp.config[name] = config
+      end
+    end
+  end,
 })
 
 -- FIM completions from local Ollama via lsp-ai, shown by blink.cmp. NixOS sets

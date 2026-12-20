@@ -92,6 +92,7 @@ The wrapper puts the tools after your PATH, so a dev shell's own toolchain wins,
 | Variable            | For                                                            |
 |---------------------|----------------------------------------------------------------|
 | `NVIM_CORD_SERVER`  | cord.nvim's server, built by Nix                               |
+| `NVIM_SQLITE`       | libsqlite3 for the snacks picker's frecency and history        |
 | `NVIM_RUSTFMT`      | nightly rustfmt, for the formatting above; plain `rustfmt` on PATH is stable |
 | `NVIM_LSP_AI_MODEL` | lsp-ai's completion model; only where `llm.enable`             |
 | `NVIM_OLLAMA_PORT`  | Ollama's port for lsp-ai; only where `llm.enable`              |
@@ -122,6 +123,11 @@ The wrapper puts the tools after your PATH, so a dev shell's own toolchain wins,
   also on a lone `.rs` file, and is neotest's Rust adapter.
 - **`lua/check.lua`** is the start-up check `rebuild` runs: `nvim --headless -c "lua require('check')"`
   loads every plugin, prints the errors, and exits with their count.
+- **checkhealth** has a few warnings by design: blink always prints one, which-key lists
+  operators that overlap (`gc`/`gcc`, `ys`/`yss`), overseer names make and cargo outside such a
+  project, and snacks lists the modules that are off and the image tools it would want.
+  `vim.tbl_flatten` and `vim.F.if_nil` are copied in `options.lua` so plugins still calling them
+  don't warn (they're gone in Neovim 0.15); icons are mini.icons, standing in for web-devicons.
 - **lua_ls** is pointed at Neovim's runtime, libuv and the rocks tree in `lspconfig.lua`.
   lazydev.nvim did nothing here: `vim` and `Snacks` stayed undefined.
 - **Indent guides and word highlights** are snacks' (`indent`, `words`); indent-blankline and

@@ -45,6 +45,31 @@ vim.diagnostic.config({
   severity_sort = true,
 })
 
+-- Plugins (lspconfig, neotest, plenary, …) still call these two, deprecated since Neovim 0.11 and
+-- gone in 0.15. Plain copies keep them working, without a deprecation warning in checkhealth.
+vim.tbl_flatten = function(t)
+  local out = {}
+  local function walk(list)
+    for _, v in ipairs(list) do
+      if type(v) == "table" then
+        walk(v)
+      else
+        out[#out + 1] = v
+      end
+    end
+  end
+  walk(t)
+  return out
+end
+vim.F.if_nil = function(...)
+  for i = 1, select("#", ...) do
+    local v = select(i, ...)
+    if v ~= nil then
+      return v
+    end
+  end
+end
+
 -- no plugins in these languages
 vim.g.loaded_node_provider = 0
 vim.g.loaded_perl_provider = 0

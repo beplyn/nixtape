@@ -2,7 +2,13 @@
 -- git status on the right
 require("snacks").setup({
   -- files, grep, buffers (lua/config/keymaps.lua), and the tree in place of netrw
-  picker = { enabled = true },
+  -- frecency and history in SQLite (Nix's, from NVIM_SQLITE; else the system's)
+  picker = { enabled = true, db = { sqlite3_path = vim.env.NVIM_SQLITE } },
+  -- a file given on the command line shows before the plugins have loaded
+  quickfile = { enabled = true },
+  -- the current indent scope (the indent guides use it); [i / ]i jump to its edges. No ii / ai:
+  -- those are the treesitter conditional (lua/plugins/treesitter-textobjects.lua)
+  scope = { enabled = true, keys = { textobject = {} } },
   explorer = { enabled = true },
   -- indent guides with the current scope, highlights of the word under the cursor ([[ ]])
   indent = { enabled = true },

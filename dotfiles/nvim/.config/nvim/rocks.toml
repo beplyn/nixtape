@@ -16,7 +16,7 @@ import = ["parsers.toml"]
 
 # look
 "mini.base16" = "0.18.0"
-"nvim-web-devicons" = "0.100"
+"mini.icons" = "0.18.0"
 "snacks.nvim" = "2.31.0"
 # the bars and the cursor trail come just after the first screen
 "bufferline.nvim" = { version = "4.9.1", event = "DeferredUIEnter" }
@@ -52,14 +52,16 @@ neotest-haskell = "4.1.1"
 neotest-zig = "1.4.0"
 nvim-dap = { version = "0.10.0", cmd = ["DapToggleBreakpoint", "DapContinue", "DapStepOver", "DapStepInto", "DapStepOut", "DapTerminate"] }
 nvim-dap-ui = { version = "4.0.0", cmd = ["DapToggleBreakpoint", "DapContinue", "DapStepOver", "DapStepInto", "DapStepOut", "DapTerminate"] }
-"overseer.nvim" = { version = "2.1.0", cmd = ["OverseerToggle", "OverseerRun"] }
+# just after start-up rather than on its commands: its setup (lua/plugins/overseer.lua) has to
+# have run before :checkhealth looks at it
+"overseer.nvim" = { version = "2.1.0", event = "DeferredUIEnter" }
 
 # a nvim (or git commit) run in a terminal opens its file here, not a Neovim inside this one.
 # Not lazy: the inner one has to hand the file over before it starts properly
 "flatten.nvim" = "0.5.1"
 
 # discord rich presence; kept at the version of Nix's server (vimPlugins.cord-nvim)
-"cord.nvim" = { version = "2.2.7", pin = true, event = "DeferredUIEnter" }
+"cord.nvim" = { version = "2.3.29", pin = true, event = "DeferredUIEnter" }
 
 # Not on luarocks.org: from git (rocks-git), each pinned to a commit or tag. `pin` keeps
 # `rebuild --update` off them: rocks-git's update rewrites an entry without its event / cmd and
