@@ -6,6 +6,10 @@ require("snacks").setup({
   picker = { enabled = true, db = { sqlite3_path = vim.env.NVIM_SQLITE } },
   -- a file given on the command line shows before the plugins have loaded
   quickfile = { enabled = true },
+  -- animated <C-d> / <C-u> / wheel scrolling
+  scroll = { enabled = true },
+  -- the gutter: marks and diagnostics left of the numbers, folds and git changes right
+  statuscolumn = { enabled = true },
   -- the current indent scope (the indent guides use it); [i / ]i jump to its edges. No ii / ai:
   -- those are the treesitter conditional (lua/plugins/treesitter-textobjects.lua)
   scope = { enabled = true, keys = { textobject = {} } },
