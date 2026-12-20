@@ -1,4 +1,10 @@
-#!/usr/bin/env bash
+#!/bin/sh
+# xdph runs this from a systemd user service whose PATH is bare (Nix store dirs,
+# no bash, no qs): fix PATH from /bin/sh, then go on in bash
+PATH="$HOME/.local/bin:/etc/profiles/per-user/${USER:-$(id -un)}/bin:/run/current-system/sw/bin:$PATH"
+export PATH
+[ -n "${HAKU_PICKER_BASH:-}" ] || HAKU_PICKER_BASH=1 exec bash "$0" "$@"
+
 set -o errexit
 set -o nounset
 set -o pipefail
