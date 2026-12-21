@@ -24,9 +24,12 @@ jq -r --slurpfile rs "$tmp/rs.json" '
      elif $o.kind == "StatefulSet" then "statefulset/\($o.name)"
      elif $o.kind == "DaemonSet" then "daemonset/\($o.name)"
      else empty end) as $w
+  # the tag from the spec: a status shows a bare sha256: once its tag moved to a newer image
+  | (((.spec.containers // []) + (.spec.initContainers // []))
+      | map({ key: .name, value: .image }) | from_entries) as $tag
   | ((.status.containerStatuses // []) + (.status.initContainerStatuses // []))[]
   | select(.imageID != "")
-  | [$m.namespace, $w, .image, (.imageID | sub("^.*@"; ""))]
+  | [$m.namespace, $w, ($tag[.name] // .image), (.imageID | sub("^.*@"; ""))]
   | @tsv' "$tmp/pods.json" | sort -u > "$tmp/running.tsv"
 
 # an image pinned by digest never changes
