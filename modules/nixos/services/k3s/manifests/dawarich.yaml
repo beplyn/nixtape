@@ -282,9 +282,10 @@ spec:
               value: "https://@pocket-id.host@"
             - name: OIDC_REDIRECT_URI
               value: "https://@dawarich.host@/users/auth/openid_connect/callback"
-            # no account on first login: link your Pocket ID email to the admin you made
+            # a first Pocket ID login makes an account; who gets one is up to Pocket ID.
+            # Your admin's email must match your Pocket ID one, or you get a second account
             - name: OIDC_AUTO_REGISTER
-              value: "false"
+              value: "true"
             - name: OIDC_CLIENT_ID
               valueFrom:
                 secretKeyRef:
