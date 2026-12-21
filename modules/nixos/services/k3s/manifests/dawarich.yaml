@@ -1,0 +1,352 @@
+# @x@ placeholders are filled in by apps.nix
+# location history (a Google Timeline alternative). The first visit to /setup creates the admin.
+# Phones post points with the API key from Account; no tinyauth or anubis in their way.
+# Pocket ID once dawarich-oidc is sealed
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dawarich
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dawarich-db
+  namespace: dawarich
+  labels:
+    app: dawarich-db
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: dawarich-db
+  template:
+    metadata:
+      labels:
+        app: dawarich-db
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        # upstream's pick; a PostGIS major is a dump and restore, so it stays put
+        - name: postgres
+          image: postgis/postgis:17-3.5-alpine
+          env:
+            - name: POSTGRES_USER
+              value: dawarich
+            - name: POSTGRES_DB
+              value: dawarich
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: dawarich
+                  key: POSTGRES_PASSWORD
+            - name: POSTGRES_INITDB_ARGS
+              value: "--data-checksums"
+          ports:
+            - name: postgres
+              containerPort: 5432
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "dawarich", "-d", "dawarich"]
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+            - name: run
+              mountPath: /var/run/postgresql
+            - name: shm
+              mountPath: /dev/shm
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: @uid@
+            runAsGroup: @uid@
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 20m
+              memory: 128Mi
+            limits:
+              memory: 2Gi
+      volumes:
+        - name: data
+          hostPath:
+            path: "@state@/dawarich/postgres"
+            type: Directory
+        - name: run
+          emptyDir: { }
+        # upstream gives it 1G of shm for parallel queries
+        - name: shm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dawarich-db
+  namespace: dawarich
+spec:
+  selector:
+    app: dawarich-db
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+---
+# Sidekiq's queue and the Rails cache; saved to disk so queued imports survive a restart
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dawarich-redis
+  namespace: dawarich
+  labels:
+    app: dawarich-redis
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: dawarich-redis
+  template:
+    metadata:
+      labels:
+        app: dawarich-redis
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: valkey
+          image: valkey/valkey:9-alpine
+          args: ["--save", "3600", "1", "--appendonly", "no", "--dir", "/data"]
+          ports:
+            - name: redis
+              containerPort: 6379
+          readinessProbe:
+            exec:
+              command: ["valkey-cli", "ping"]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: @uid@
+            runAsGroup: @uid@
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 5m
+              memory: 16Mi
+            limits:
+              memory: 256Mi
+      volumes:
+        - name: data
+          hostPath:
+            path: "@state@/dawarich/redis"
+            type: Directory
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dawarich-redis
+  namespace: dawarich
+spec:
+  selector:
+    app: dawarich-redis
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: redis
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dawarich
+  namespace: dawarich
+  labels:
+    app: dawarich
+spec:
+  replicas: 1
+  # Sidekiq runs inside it; two would run every job twice
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: dawarich
+  template:
+    metadata:
+      labels:
+        app: dawarich
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 60
+      containers:
+        # starts as root, chowns its dirs to PUID and drops to it with gosu
+        - name: dawarich
+          image: freikin/dawarich:latest
+          command: ["web-entrypoint.sh"]
+          args: ["bin/rails", "server", "-p", "3000", "-b", "::"]
+          env:
+            - name: PUID
+              value: "@uid@"
+            - name: PGID
+              value: "@uid@"
+            - name: RAILS_ENV
+              value: production
+            - name: RAILS_LOG_TO_STDOUT
+              value: "true"
+            - name: SELF_HOSTED
+              value: "true"
+            - name: STORE_GEODATA
+              value: "true"
+            - name: SIDEKIQ_EMBEDDED
+              value: "true"
+            - name: WEB_CONCURRENCY
+              value: "0"
+            - name: BACKGROUND_PROCESSING_CONCURRENCY
+              value: "2"
+            - name: REDIS_URL
+              value: "redis://dawarich-redis:6379"
+            - name: DATABASE_HOST
+              value: dawarich-db
+            - name: DATABASE_PORT
+              value: "5432"
+            - name: DATABASE_USERNAME
+              value: dawarich
+            - name: DATABASE_NAME
+              value: dawarich
+            - name: DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: dawarich
+                  key: POSTGRES_PASSWORD
+            # Rails' allowed Host headers; /api/v1/health is exempt, so the probes and glance get in
+            - name: APPLICATION_HOSTS
+              value: "@dawarich.host@"
+            - name: APPLICATION_URL
+              value: "https://@dawarich.host@"
+            # force_ssl: secure cookies, and a redirect unless X-Forwarded-Proto says https
+            - name: APPLICATION_PROTOCOL
+              value: https
+            - name: TIME_ZONE
+              value: "@tz@"
+            - name: SECRET_KEY_BASE
+              valueFrom:
+                secretKeyRef:
+                  name: dawarich
+                  key: SECRET_KEY_BASE
+            # for 2FA
+            - name: OTP_ENCRYPTION_PRIMARY_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dawarich
+                  key: OTP_PRIMARY_KEY
+            - name: OTP_ENCRYPTION_DETERMINISTIC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dawarich
+                  key: OTP_DETERMINISTIC_KEY
+            - name: OTP_ENCRYPTION_KEY_DERIVATION_SALT
+              valueFrom:
+                secretKeyRef:
+                  name: dawarich
+                  key: OTP_KEY_DERIVATION_SALT
+            # hidden until the client is sealed: Dawarich turns OIDC on only with an ID
+            - name: OIDC_PROVIDER_NAME
+              value: "Pocket ID"
+            - name: OIDC_ISSUER
+              value: "https://@pocket-id.host@"
+            - name: OIDC_REDIRECT_URI
+              value: "https://@dawarich.host@/users/auth/openid_connect/callback"
+            # no account on first login: link your Pocket ID email to the admin you made
+            - name: OIDC_AUTO_REGISTER
+              value: "false"
+            - name: OIDC_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: dawarich-oidc
+                  key: CLIENT_ID
+                  optional: true
+            - name: OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: dawarich-oidc
+                  key: CLIENT_SECRET
+                  optional: true
+          ports:
+            - name: http
+              containerPort: 3000
+          # migrations run before Puma listens, so give the first start and upgrades time
+          startupProbe:
+            httpGet:
+              path: /api/v1/health
+              port: http
+              httpHeaders:
+                - name: X-Forwarded-Proto
+                  value: https
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: http
+              httpHeaders:
+                - name: X-Forwarded-Proto
+                  value: https
+            periodSeconds: 30
+          volumeMounts:
+            - name: data
+              mountPath: /var/app/public
+              subPath: public
+            - name: data
+              mountPath: /var/app/storage
+              subPath: storage
+            # drop GPX, GeoJSON or Takeout files in <email>/ here to have them imported
+            - name: data
+              mountPath: /var/app/tmp/imports/watched
+              subPath: watched
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+              add: ["CHOWN", "DAC_OVERRIDE", "FOWNER", "SETGID", "SETUID"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 50m
+              memory: 512Mi
+            # Takeout imports are heavy; upstream allows 4G
+            limits:
+              memory: 4Gi
+      volumes:
+        - name: data
+          hostPath:
+            path: "@state@/dawarich"
+            type: Directory
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dawarich
+  namespace: dawarich
+spec:
+  type: NodePort
+  selector:
+    app: dawarich
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: @dawarich.port@

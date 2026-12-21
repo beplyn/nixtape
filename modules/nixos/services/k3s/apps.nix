@@ -653,6 +653,39 @@ let
       dirs = [ (mine "${st.state}/convertx") ];
       auth = true;
     };
+    # location history; phones (OwnTracks, Overland, the Dawarich app) post points with an API key
+    dawarich =
+    {
+      host = "timeline";
+      port = 30159;
+      # Takeout and GPX imports
+      body = "100m";
+      secrets =
+      [
+        "POSTGRES_PASSWORD"
+        "SECRET_KEY_BASE"
+        "OTP_PRIMARY_KEY"
+        "OTP_DETERMINISTIC_KEY"
+        "OTP_KEY_DERIVATION_SALT"
+      ];
+      dirs =
+      [
+        (app "${st.state}/dawarich")
+        (app "${st.state}/dawarich/public")
+        (app "${st.state}/dawarich/storage")
+        (app "${st.state}/dawarich/watched")
+        (app "${st.state}/dawarich/redis")
+        (app "${st.state}/dawarich/postgres")
+      ];
+      postgres =
+      {
+        deployment = "dawarich-db";
+        user = "dawarich";
+      };
+      oidc = true;
+      # phone apps post to /api/v1 and can't pass the challenge
+      anubis = false;
+    };
     # lutgen-style palette recolor for photos, GIFs and SVGs
     recolor =
     {

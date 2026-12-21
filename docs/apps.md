@@ -80,6 +80,7 @@ plugin (no floating tag).
 | Speedtest Tracker | `speedtest` | Own                        | First visit creates the admin; tests run on a schedule                                      |
 | Umami             | `analytics` | Own                        | Log in as `admin` / `umami` and change it at once. Tracking is public, so no tinyauth     |
 | ConvertX          | `convert`   | Tinyauth, own              | Create the account on first visit. Any-to-any conversion, e.g. md to pdf, jpg to webp     |
+| Dawarich          | `timeline`  | Own, Pocket ID (once sealed) | `/setup` creates the admin. Phones post with the API key from Account (OwnTracks, Overland, the Dawarich app). Takeout files can also go in `/srv/apps/dawarich/watched/<email>/` |
 | Recolor           | `recolor`   | Tinyauth                   | Paste hex colors, one per line. `blend` mixes the palette like lutgen, `nearest` snaps to it. Photos, GIFs and SVGs |
 
 ## Notes

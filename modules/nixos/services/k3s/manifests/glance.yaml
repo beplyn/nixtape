@@ -284,6 +284,10 @@ data:
                     url: "https://@umami.host@"
                     check-url: http://umami.umami.svc/api/heartbeat
                     icon: mdi:chart-line
+                  - title: Dawarich
+                    url: "https://@dawarich.host@"
+                    check-url: http://dawarich.dawarich.svc/api/v1/health
+                    icon: mdi:map-marker-path
       - name: System
         width: wide
         columns:
