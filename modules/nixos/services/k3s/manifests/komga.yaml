@@ -1,5 +1,5 @@
 # @x@ placeholders are filled in by apps.nix
-# Comics, manga and ebooks; Pocket ID once komga-oidc is sealed, local auth for OPDS/readers
+# Comics, manga and ebooks; Pocket ID once oidc-sync has made komga-oidc, local auth for OPDS/readers
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -28,7 +28,7 @@ spec:
       enableServiceLinks: false
       initContainers:
         # Spring Boot aborts startup if oauth2 registration has an empty client-id,
-        # so only emit the OIDC block once komga-oidc is sealed
+        # so only emit the OIDC block once oidc-sync has made komga-oidc
         - name: oidc-config
           image: docker.io/library/busybox:1
           command:

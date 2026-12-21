@@ -42,7 +42,7 @@ let
   # body: upload limit (Cloudflare: 100m)  timeout: upstream read timeout (Cloudflare: 100s)
   # secrets: generated keys (secrets.sh)   dirs: what the pods mount
   # extra: more manifests                  lan: host ports open to the LAN
-  # postgres: what to pg_dumpall           oidc: Pocket ID login (manifests/oidc)
+  # postgres: what to pg_dumpall           oidc: Pocket ID client (oidc-sync.sh)
   # auth: tinyauth in front                authSkip(Token): paths left to the app's login
   # dnsOnly: unproxied subdomain (ddns)
   # anubis: scraper wall on "/" (default on; false for websockets or app clients)
@@ -57,7 +57,7 @@ let
       body = "100m";
       secrets = [ "ADMIN_TOKEN" ];
       dirs = [ (app "${st.state}/vaultwarden") ];
-      oidc = true;
+      oidc.callbacks = [ "/identity/connect/oidc-signin" ];
       # clients need the token endpoint's JSON, also its 400s (bad password, 2fa)
       anubis = false;
       errorPages = false;
@@ -76,7 +76,7 @@ let
       ];
       # git over ssh, LAN only: Cloudflare doesn't proxy it
       lan.tcp = [ 22 ];
-      oidc = true;
+      oidc.callbacks = [ "/user/oauth2/pocket-id/callback" ];
     };
     gatus =
     {
@@ -95,7 +95,8 @@ let
     {
       host = "id";
       port = 30141;
-      secrets = [ "ENCRYPTION_KEY" ];
+      # STATIC_API_KEY: oidc-sync's admin login
+      secrets = [ "ENCRYPTION_KEY" "STATIC_API_KEY" ];
       dirs = [ (app "${st.state}/pocket-id") ];
       # anubis challenges the token POST, which a JSON API can't pass
       anubis = false;
@@ -110,7 +111,7 @@ let
         (app "${st.state}/tinyauth")
         (app "${st.state}/tinyauth/oidc")
       ];
-      oidc = true;
+      oidc.callbacks = [ "/api/oauth/callback/pocketid" ];
     };
     # LAN DNS with ad and tracker lists; the admin UI sits behind tinyauth
     adguard =
@@ -156,7 +157,7 @@ let
         deployment = "miniflux-db";
         user = "miniflux";
       };
-      oidc = true;
+      oidc.callbacks = [ "/oauth2/oidc/callback" ];
     };
     paperless =
     {
@@ -173,7 +174,7 @@ let
         # drop files in here as ${username}
         (shared "${st.bulk}/documents/consume")
       ];
-      oidc = true;
+      oidc.callbacks = [ "/accounts/oidc/pocket-id/login/callback/" ];
     };
     jellyfin =
     {
@@ -201,7 +202,7 @@ let
       port = 30283;
       body = "400m";
       secrets = [ "DB_PASSWORD" ];
-      oidc = true;
+      oidc.callbacks = [ "/auth/login" "app.immich:///oauth-callback" ];
       dirs =
       [
         (own "v" "0700" "root" "root" "${st.bulk}/photos")
@@ -234,7 +235,7 @@ let
       port = 30087;
       secrets = [ "ADMIN_PASSWORD" ];
       dirs = [ (own "d" "0750" "33" "33" "${st.state}/linkding") ];
-      oidc = true;
+      oidc.callbacks = [ "/oidc/callback/" ];
       # the browser extension's token calls to /api/ can't pass a challenge
       anubis = false;
     };
@@ -244,6 +245,8 @@ let
       host = "books";
       port = 30088;
       body = "100m";
+      # set in its admin UI from audiobookshelf-oidc (docs/pocket-id.md)
+      oidc.callbacks = [ "/auth/openid/callback" "audiobookshelf://oauth" ];
       dirs =
       [
         (app "${st.state}/audiobookshelf")
@@ -284,7 +287,7 @@ let
       port = 30506;
       body = "20m";
       dirs = [ (app "${st.state}/actual") ];
-      oidc = true;
+      oidc.callbacks = [ "/openid/callback" ];
     };
     # public: anyone can make and read pastes, no tinyauth
     wastebin =
@@ -314,7 +317,7 @@ let
         (app "${st.state}/vikunja")
         (app "${st.state}/vikunja/files")
       ];
-      oidc = true;
+      oidc.callbacks = [ "/auth/openid/pocketid" ];
     };
     # ownCloud Infinite Scale (Google Drive replacement); native OIDC, so no tinyauth
     ocis =
@@ -324,7 +327,8 @@ let
       body = "100m";
       secrets = [ "OCIS_JWT_SECRET" "OCIS_TRANSFER_SECRET" "OCIS_MACHINE_AUTH_API_KEY" "OCIS_SERVICE_ACCOUNT_SECRET" "OCIS_SYSTEM_USER_API_KEY" ];
       dirs = [ (app "${st.state}/ocis") ];
-      oidc = true;
+      # the web client; no secret (docs/drive.md)
+      oidc = { public = true; callbacks = [ "/" "/oidc-callback.html" "/oidc-silent-redirect.html" ]; };
       # the login's callback page sits under "/", where anubis stalls the code
       anubis = false;
     };
@@ -383,7 +387,7 @@ let
       body = "20m";
       dirs = [ (app "${st.state}/mealie") ];
       auth = true;
-      oidc = true;
+      oidc.callbacks = [ "/login" ];
     };
     # paste a link: audio lands in navidrome's music, video in jellyfin's
     metube =
@@ -450,7 +454,8 @@ let
         (own "d" "0700" "999" "999" "${st.state}/minecraft/pelican-db")
       ];
       extra = [ "pelican" ];
-      oidc = true;
+      # set in the panel by hand: the client and Secret only
+      oidc.callbacks = [ ];
       lan.tcp = [ 25565 ];
       dnsOnly = [ "mc" "*.mc" ];
     };
@@ -481,7 +486,7 @@ let
         (app "${st.state}/komga")
         (subvol "${st.bulk}/comics")
       ];
-      oidc = true;
+      oidc.callbacks = [ "/login/oauth2/code/pocket-id" ];
     };
     # stateless developer utilities behind tinyauth
     it-tools =
@@ -682,7 +687,7 @@ let
         deployment = "dawarich-db";
         user = "dawarich";
       };
-      oidc = true;
+      oidc.callbacks = [ "/users/auth/openid_connect/callback" ];
       # phone apps post to /api/v1 and can't pass the challenge
       anubis = false;
     };
@@ -703,7 +708,7 @@ let
         deployment = "airtrail-db";
         user = "airtrail";
       };
-      oidc = true;
+      oidc.callbacks = [ "/login" ];
     };
     # coding time from the WakaTime plugins (docs/wakapi.md); heartbeats post to /api
     wakapi =
@@ -721,7 +726,7 @@ let
         deployment = "wakapi-db";
         user = "wakapi";
       };
-      oidc = true;
+      oidc.callbacks = [ "/oidc/pocket-id/callback" ];
       # wakatime-cli can't pass the challenge
       anubis = false;
     };
@@ -733,6 +738,8 @@ let
       # FIT, GPX and bulk ZIP imports
       body = "100m";
       secrets = [ "POSTGRES_PASSWORD" "SECRET_KEY" "FERNET_KEY=fernet" ];
+      # set in its admin UI from endurain-oidc (docs/pocket-id.md)
+      oidc.callbacks = [ "/api/v1/public/idp/callback/pocket-id" ];
       dirs =
       [
         (app "${st.state}/endurain")
@@ -771,8 +778,21 @@ let
   proxied = lib.filterAttrs (_: a: a ? host) enabled;
 
   fqdn = a: "${a.host}.${config.proxy.domain}";
-  sealedOidc = n: ./manifests/oidc + "/${n}.sealed.yaml";
-  hasOidc = n: a: a.oidc or false && builtins.pathExists (sealedOidc n);
+  # callbacks are paths on the app's host unless they name a scheme
+  oidcSpec = pkgs.writeText "k3s-oidc-sync.json" (builtins.toJSON
+  {
+    admin = username;
+    # tinyauth's ACL groups
+    groups = [ "wheel" ] ++ lib.attrNames (lib.filterAttrs (_: a: a.auth or false && a ? host) enabled);
+    apps = lib.mapAttrsToList (n: a:
+    {
+      app = n;
+      name = a.oidc.name or (lib.toUpper (lib.substring 0 1 n) + lib.substring 1 (-1) n);
+      public = a.oidc.public or false;
+      callbacks = map (c: if lib.hasInfix "://" c then c else "https://${fqdn a}${c}") a.oidc.callbacks;
+      groups = a.oidc.groups or null;
+    }) (lib.filterAttrs (_: a: a ? oidc) enabled);
+  });
 
   # LAN clients go straight to nginx: the apex and every proxied host, apps or not
   splitHorizonHosts =
@@ -876,12 +896,6 @@ let
     jq -s --arg default ${lib.escapeShellArg themeName} '{ default: $default, presets: add }' parts/*.json > $out
   '';
 
-  sealOidc = pkgs.writeShellApplication
-  {
-    name = "seal-oidc";
-    runtimeInputs = [ config.services.k3s.package pkgs.kubeseal ];
-    text = builtins.readFile ./seal-oidc.sh;
-  };
 in
 {
   options.k3s =
@@ -1002,9 +1016,6 @@ in
         name = "app-${name}";
         value.source = manifest name;
       }) manifests)
-      # phase 2, like the ddns token: sealed with seal-oidc once Pocket ID has the client
-      // lib.mapAttrs' (n: _: lib.nameValuePair "app-${n}-oidc" { source = sealedOidc n; })
-        (lib.filterAttrs hasOidc enabled)
       # split-horizon in the cluster: pods resolve proxied hosts to lanAddress (no hairpin)
       # (own .server block, so CoreDNS does not duplicate NodeHosts)
       // lib.optionalAttrs (cfg.lanAddress != null)
@@ -1060,8 +1071,6 @@ in
       '';
     };
 
-    environment.systemPackages = lib.optional (lib.any (a: a.oidc or false) (lib.attrValues enabled)) sealOidc;
-
     # only once every disk is mounted: pods fail rather than fill the system SSD
     systemd.services.k3s-app-dirs =
     {
@@ -1090,6 +1099,26 @@ in
         UMask = "0077";
         TimeoutStartSec = "6min";
         ExecStart = "${pkgs.bash}/bin/bash ${./secrets.sh} ${secretSpec}";
+      };
+    };
+
+    # Pocket ID clients, groups and <app>-oidc Secrets from oidcSpec; runs before pruning,
+    # which would otherwise take the old sealed Secrets along
+    systemd.services.k3s-oidc-sync = lib.mkIf (enabled ? pocket-id)
+    {
+      wantedBy = [ "multi-user.target" ];
+      wants = [ "k3s.service" ];
+      after = [ "k3s.service" "k3s-app-secrets.service" ];
+      before = [ "k3s-prune-manifests.service" ];
+      path = [ config.services.k3s.package pkgs.curl pkgs.jq pkgs.openssl pkgs.coreutils pkgs.gnugrep ];
+      unitConfig.OnFailure = cfg.onFailure;
+      serviceConfig =
+      {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        UMask = "0077";
+        TimeoutStartSec = "15min";
+        ExecStart = "${pkgs.bash}/bin/bash ${./oidc-sync.sh} ${oidcSpec} ${toString apps.pocket-id.port}";
       };
     };
 

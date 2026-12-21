@@ -1,6 +1,6 @@
 # @x@ placeholders are filled in by apps.nix
-# own login as @username@ (ADMIN_PASSWORD in the Secret). Pocket ID once
-# miniflux-oidc is sealed, linked under Settings
+# own login as @username@ (ADMIN_PASSWORD in the Secret). Pocket ID once oidc-sync
+# has made miniflux-oidc, linked under Settings
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -134,7 +134,7 @@ spec:
                   key: ADMIN_PASSWORD
             - name: BASE_URL
               value: "https://@miniflux.host@/"
-            # Pocket ID; the button does nothing until the client is sealed
+            # Pocket ID; the button does nothing until oidc-sync has made the client
             - name: OAUTH2_PROVIDER
               value: "oidc"
             - name: OAUTH2_OIDC_PROVIDER_NAME

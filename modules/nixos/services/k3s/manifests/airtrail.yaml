@@ -1,5 +1,5 @@
 # @x@ placeholders are filled in by apps.nix
-# flight log and map. The first visit creates the owner; Pocket ID once airtrail-oidc is sealed
+# flight log and map. The first visit creates the owner; Pocket ID once oidc-sync has made airtrail-oidc
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -129,7 +129,7 @@ spec:
               value: "X-Real-IP"
             - name: UPLOAD_LOCATION
               value: /app/uploads
-            # Pocket ID, callback ORIGIN/login; the button errors until the client is sealed.
+            # Pocket ID, callback ORIGIN/login; the button errors until oidc-sync has made the client.
             # A first login makes an account, who gets one is up to Pocket ID
             - name: OAUTH_ENABLED
               value: "true"

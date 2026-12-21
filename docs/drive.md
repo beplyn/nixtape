@@ -23,25 +23,15 @@ The desktop and mobile apps use built-in client IDs, which the official Keycloak
 | Android | `e4rAsNUSIUs0lF4nbv9FmCeUkTlV9GdgTLDH1b5uie7syb90SzEVrbN7HIpmWJeD`    |
 | iOS     | `mxd5OQDk6es5LzOzRvidJNfXLUZS2oN3oUFeXPP8LpPrhx3UroJFduGEYIBOxkY1`    |
 
-- **Unconfirmed:** whether Pocket ID accepts these IDs as custom client IDs. If it doesn't, the apps
-  can't sign in with Pocket ID, and this needs a different approach.
+- Pocket ID takes custom client IDs (letters, digits, `.`, `_`, `-`), so these fit.
 - The Keycloak example registers the Android and iOS clients as confidential, and the desktop client
   likely as confidential too. Check the client type in Pocket ID against what each app expects.
-- The web client needs no secret. See step 2.
+- The web client needs no secret, and is made for you. See step 2.
 
-## 2. Seal the web client
+## 2. The web client
 
-On hoststop, from the repo:
-
-```sh
-sudo seal-oidc ocis > modules/nixos/services/k3s/manifests/oidc/ocis.sealed.yaml
-```
-
-Paste the client ID. For a public client, press Enter at the secret prompt. Then commit the sealed
-file and deploy with `git push origin master` (see [hoststop.md](hoststop.md)).
-
-Until the sealed file exists, the pod still starts, but the web client ID falls back to `web` and
-Pocket ID logins fail.
+`k3s-oidc-sync` makes the web client (public, ID `ocis`) and the `ocis-oidc` Secret
+([pocket-id.md](pocket-id.md)). The desktop and phone clients aren't in it: make those by hand.
 
 ## 3. Token checks
 

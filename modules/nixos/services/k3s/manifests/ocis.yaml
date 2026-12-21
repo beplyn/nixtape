@@ -44,7 +44,7 @@ spec:
             # desktop and mobile apps discover the provider through oCIS
             - name: PROXY_OIDC_REWRITE_WELLKNOWN
               value: "true"
-            # the web client's ID; the sealed ocis-oidc secret fills it in
+            # the web client's ID; ocis-oidc from oidc-sync fills it in
             - name: WEB_OIDC_CLIENT_ID
               valueFrom:
                 secretKeyRef:

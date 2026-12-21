@@ -1,46 +1,61 @@
 # Pocket ID logins
 
-Lets an app offer "log in with Pocket ID" next to its own login. Every app here is optional, except
-**tinyauth**: nobody gets past Tinyauth until it's set up.
+Lets an app offer "log in with Pocket ID" next to its own login. Nothing here is done by hand:
+**`k3s-oidc-sync`** runs on every boot and every switch that changes an app's `oidc`. It logs in
+with Pocket ID's `STATIC_API_KEY` (made by `secrets.sh`) and:
+
+| Step | What it does |
+|---|---|
+| Clients | Makes each app's client (ID = the app's name) or adopts the one you made by hand, matched by the old Secret or a callback URL, and keeps its callback URLs as `apps.nix` has them |
+| Secrets | Writes `<app>-oidc` (`CLIENT_ID`, `CLIENT_SECRET`) in the app's namespace and restarts its pods. A working secret is never rotated; a lost one gets a new one, and old ones stay valid |
+| Groups | Makes `wheel` and a group per tinyauth app (its ACL), and puts your own account in `wheel` |
+
+Log: `journalctl -u k3s-oidc-sync`. Run it again: `sudo systemctl restart k3s-oidc-sync`.
 
 ## Add one
 
-1. In Pocket ID (`https://id.<domain>`), add an OIDC client with the app's callback URL (below).
-2. On hoststop, from the repo, run this and paste the client ID and secret:
+```nix
+myapp = {
+  host = "my";
+  oidc.callbacks = [ "/oauth/callback" ];   # paths on https://my.<domain>; full URIs (app://...) as they are
+  # oidc.public = true;                      # no secret (PKCE), like oCIS's web client
+  # oidc.groups = [ "family" ];              # only these groups may log in
+};
+```
 
-   ```sh
-   sudo seal-oidc <app> > modules/nixos/services/k3s/manifests/oidc/<app>.sealed.yaml
-   ```
+Then point the manifest at the Secret `myapp-oidc` (`optional: true` if the app should start without it).
+Who's in a group stays yours to set in Pocket ID.
 
-3. `git add` the file, commit, push.
+## Then, per app
 
-## Apps
+| App         | First login |
+|-------------|-------------|
+| tinyauth    | Nobody gets past Tinyauth until its client exists, so Pocket ID must be set up first |
+| forgejo     | Browser logins are Pocket ID only |
+| miniflux    | Settings → "Link my Pocket ID account" |
+| paperless   | My Profile → connect Pocket ID. Give your account your Pocket ID email first, or it makes a second one |
+| vikunja     | Give your account your Pocket ID email first, or it makes a second one |
+| mealie      | Give your account your Pocket ID email first |
+| vaultwarden | "Use single sign-on" on the login page |
+| immich      | Login button on the web and in the app |
+| linkding    | Login button; use the same email as your local account |
+| actual      | Pocket ID is the only login (`ACTUAL_LOGIN_METHOD=openid`) |
+| komga       | Auto-creates the account on first login |
+| dawarich    | Auto-creates accounts; give your admin your Pocket ID email first |
+| airtrail    | Auto-creates accounts; create the owner first, then link it in Settings |
+| wakapi      | Pocket ID is the only login |
 
-| App         | Callback URL                                                    | Then                                             |
-|-------------|-----------------------------------------------------------------|--------------------------------------------------|
-| tinyauth    | `https://auth.<domain>/api/oauth/callback/pocketid`             | Nothing, do this one first                       |
-| forgejo     | `https://git.<domain>/user/oauth2/pocket-id/callback`           | Browser logins are Pocket ID only                |
-| miniflux    | `https://rss.<domain>/oauth2/oidc/callback`                     | Settings → "Link my Pocket ID account"           |
-| paperless   | `https://docs.<domain>/accounts/oidc/pocket-id/login/callback/` | My Profile → connect Pocket ID                   |
-| vikunja     | `https://tasks.<domain>/auth/openid/pocketid`                   | Give your account your Pocket ID email first     |
-| mealie      | `https://recipes.<domain>/login`                                | Give your account your Pocket ID email first     |
-| vaultwarden | `https://vault.<domain>/identity/connect/oidc-signin`           | "Use single sign-on" on the login page           |
-| immich      | `https://photos.<domain>/auth/login`, `app.immich:///oauth-callback` (phone) | Login button on the web and in the app |
-| linkding    | `https://links.<domain>/oidc/callback/`                         | Login button; use the same email as your local account |
-| actual      | `https://budget.<domain>/openid/callback`                       | Pocket ID is the only login (`ACTUAL_LOGIN_METHOD=openid`) |
-| komga       | `https://comics.<domain>/login/oauth2/code/pocket-id`           | Auto-creates account on first Pocket ID login          |
-| dawarich    | `https://timeline.<domain>/users/auth/openid_connect/callback`  | Auto-creates accounts; give your admin your Pocket ID email first |
-| airtrail    | `https://flights.<domain>/login`                                | Auto-creates accounts; create the owner first, then link it in Settings |
-| wakapi      | `https://coding.<domain>/oidc/pocket-id/callback`               | Pocket ID is the only login; Wakapi doesn't start until this is sealed |
+## Set in the app's own UI
 
-Vikunja makes a **second** account if the emails don't match.
+These keep OIDC in their database, so copy the ID and secret in once:
 
-## Not here
+```sh
+kubectl -n <app> get secret <app>-oidc -o go-template='{{range $k, $v := .data}}{{$k}}: {{$v | base64decode}}{{"\n"}}{{end}}'
+```
 
-- **Audiobookshelf**: set Pocket ID up in its own admin settings.
-  Callback URLs: `https://books.<domain>/auth/openid/callback`, `audiobookshelf://oauth`.
-- **Endurain**: Settings → Identity providers → add the Pocket ID preset (issuer `https://id.<domain>`,
-  scopes `openid profile email`), and turn on "Allow new user sign-ups through single sign-on" in
-  server settings. Callback URL: `https://fitness.<domain>/api/v1/public/idp/callback/pocket-id`.
+- **Endurain:** Settings → Identity providers → Pocket ID preset (issuer `https://id.<domain>`,
+  scopes `openid profile email`), and turn on "Allow new user sign-ups through single sign-on".
+- **Audiobookshelf:** Settings → Authentication → OpenID Connect, issuer `https://id.<domain>`.
+- **Pelican (minecraft):** its client has no callbacks in `apps.nix`; set them in Pocket ID.
 - **No Pocket ID:** Jellyfin, ntfy, Radicale, Navidrome, Atuin, Koito. Navidrome and FileBrowser log in
   through Tinyauth's `Remote-User` header instead.

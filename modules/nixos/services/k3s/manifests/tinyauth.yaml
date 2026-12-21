@@ -1,6 +1,6 @@
 # @x@ placeholders are filled in by apps.nix
 # forward auth for browser-only apps: nginx checks each request, passes Remote-User.
-# Logs in via Pocket ID; nobody gets in until tinyauth-oidc is sealed.
+# Logs in via Pocket ID; nobody gets in until oidc-sync has made tinyauth-oidc.
 # One login covers every subdomain
 apiVersion: v1
 kind: Namespace
@@ -63,7 +63,7 @@ spec:
               value: "openid email profile groups"
             - name: TINYAUTH_OAUTH_PROVIDERS_POCKETID_CLAIMS_GROUPS
               value: "groups"
-            # from seal-oidc; absent until then
+            # from oidc-sync; absent until then
             - name: TINYAUTH_OAUTH_PROVIDERS_POCKETID_CLIENTID
               valueFrom:
                 secretKeyRef:

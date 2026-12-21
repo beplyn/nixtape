@@ -1,7 +1,7 @@
 # @x@ placeholders are filled in by apps.nix
 # own login, no registration; @username@ is admin (ADMIN_PASSWORD in the Secret).
 # ssh on LAN port 22 (2222 inside, rootless can't bind 22).
-# Pocket ID login once forgejo-oidc is sealed (docs/pocket-id.md)
+# Pocket ID login once oidc-sync has made forgejo-oidc (docs/pocket-id.md)
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -98,7 +98,7 @@ spec:
                 gitea admin user create --admin --username "$ADMIN_USERNAME" \
                   --email "$ADMIN_EMAIL" --password "$ADMIN_PASSWORD" --must-change-password=false
               fi
-              # Pocket ID as a second login, once its client is sealed; kept in step with it
+              # Pocket ID as a second login, once oidc-sync has made its client; kept in step with it
               if [ -n "${OIDC_CLIENT_ID:-}" ]; then
                 set -- --name pocket-id --provider openidConnect \
                   --key "$OIDC_CLIENT_ID" --secret "$OIDC_CLIENT_SECRET" \
@@ -149,7 +149,7 @@ spec:
             # link Pocket ID logins to an existing account with the same email
             - name: FORGEJO__oauth2_client__ACCOUNT_LINKING
               value: "auto"
-            # from seal-oidc; absent until then
+            # from oidc-sync; absent until then
             - name: OIDC_HOST
               value: "@pocket-id.host@"
             - name: OIDC_CLIENT_ID

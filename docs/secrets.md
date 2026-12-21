@@ -7,7 +7,7 @@ Nothing secret goes in git; the plain values (domain, email, LAN, public keys) a
 |-----------------------------------------|--------------------------------------------------------|--------------------------------|
 | Host secrets (WireGuard key, and more)  | Paths declared in `rebuild.secrets`, root-only         | `rebuild` asks                 |
 | App passwords and tokens                | k3s `Secret` objects in each app's namespace           | `secrets.sh` (automatic)       |
-| OIDC client ID and secret               | `manifests/oidc/<app>.sealed.yaml` (in git, encrypted) | `sudo seal-oidc <app>`         |
+| OIDC client ID and secret               | k3s `Secret` `<app>-oidc` in each app's namespace      | `k3s-oidc-sync` (automatic)    |
 | Pelican Panel API token                 | `/var/lib/pelican/api-token`                           | You, by hand                   |
 | ISO release tokens (GitHub, Forgejo)    | Forgejo repo secrets ([iso.md](iso.md))                | You, in the repo's settings    |
 | Wings node config                       | `/etc/pelican/config.yml`                              | You, from the Panel            |
@@ -39,16 +39,10 @@ any key that's missing to the app's Kubernetes `Secret` and never rotates existi
 
 Read a value with the command in the [hoststop cheat sheet](hoststop.md#cheat-sheet).
 
-## OIDC clients: `seal-oidc`
+## OIDC clients: `k3s-oidc-sync`
 
-Client ID and secret from Pocket ID are sealed with the cluster key, so the encrypted file is safe to
-commit. See [pocket-id.md](pocket-id.md).
-
-```sh
-sudo seal-oidc <app> > modules/nixos/services/k3s/manifests/oidc/<app>.sealed.yaml
-```
-
-The sealed-secrets key is in the k3s backup. Losing it means re-sealing every OIDC client.
+Pocket ID issues them and `k3s-oidc-sync` writes them into the cluster; nothing goes in git. Losing a
+Secret only means a new one on the next run. See [pocket-id.md](pocket-id.md).
 
 ## Pelican Panel API token
 

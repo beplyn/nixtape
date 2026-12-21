@@ -3,7 +3,7 @@
 #   p="$(k3s kubectl -n vikunja get secret vikunja -o jsonpath='{.data.ADMIN_PASSWORD}' | base64 -d)"
 #   k3s kubectl -n vikunja exec deploy/vikunja -- /app/vikunja/vikunja user create \
 #     -u @username@ -e @email@ -p "$p"
-# Pocket ID once vikunja-oidc is sealed, matched by email
+# Pocket ID once oidc-sync has made vikunja-oidc, matched by email
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -54,7 +54,7 @@ spec:
               value: /files
             - name: VIKUNJA_FILES_MAXSIZE
               value: 20MB
-            # Pocket ID next to the password (needs the sealed client)
+            # Pocket ID next to the password (needs the client from oidc-sync)
             - name: VIKUNJA_AUTH_LOCAL_ENABLED
               value: "true"
             - name: VIKUNJA_AUTH_OPENID_ENABLED

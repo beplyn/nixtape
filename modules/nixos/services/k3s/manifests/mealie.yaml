@@ -1,6 +1,6 @@
 # @x@ placeholders are filled in by apps.nix
 # tinyauth plus Mealie's own login. First login changeme@example.com / MyPassword,
-# then change both (email to @email@). Pocket ID once mealie-oidc is sealed
+# then change both (email to @email@). Pocket ID once oidc-sync has made mealie-oidc
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -41,7 +41,7 @@ spec:
               value: "https://@mealie.host@"
             - name: ALLOW_SIGNUP
               value: "false"
-            # hidden until the client is sealed: it needs the ID and the URL
+            # hidden until oidc-sync has made the client: it needs the ID and the URL
             - name: OIDC_AUTH_ENABLED
               value: "true"
             - name: OIDC_PROVIDER_NAME

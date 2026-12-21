@@ -51,9 +51,8 @@ isn't stopped straight away.
 
 ## Access
 
-- The Panel is at `https://mc.<domain>`. The `minecraft` app is marked for Pocket ID, but the
-  client is only used once `manifests/oidc/minecraft.sealed.yaml` exists. None is committed yet;
-  see [pocket-id.md](pocket-id.md) to add one.
+- The Panel is at `https://mc.<domain>`. `k3s-oidc-sync` makes its Pocket ID client and
+  `minecraft-oidc`; set both in the Panel (see [pocket-id.md](pocket-id.md#set-in-the-apps-own-ui)).
 - Players connect to `<label>.mc.<domain>:25565`. Forward 25565 on the router for outside access.
 - Minecraft's own admin console: `kubectl -n minecraft exec deploy/minecraft -- rcon-cli`
   (for the vanilla server in `manifests/minecraft.yaml`).

@@ -27,7 +27,7 @@ plugin (no floating tag).
 ## Login types
 
 - **Tinyauth:** the passkey gate in front of the app (`auth = true` in `apps.nix`).
-- **Pocket ID:** the app's "log in with Pocket ID" button, once its client is sealed. See [pocket-id.md](pocket-id.md).
+- **Pocket ID:** the app's "log in with Pocket ID" button; `k3s-oidc-sync` makes the client. See [pocket-id.md](pocket-id.md).
 - **Own:** the app's own username and password.
 - **None:** no login.
 
@@ -75,13 +75,13 @@ plugin (no floating tag).
 | Actual            | `budget`   | Pocket ID                   | Set the server password on first visit                                                      |
 | Atuin             | `sh`       | Own                         | Open registration once to `atuin register` (see `manifests/atuin.yaml`). Set `sync_address = "https://sh.<domain>"` |
 | wastebin          | `bin`      | None                        | Public: anyone can paste                                                                    |
-| Pelican Panel     | `mc`       | Pocket ID (once sealed)     | See [minecraft.md](minecraft.md)                                                            |
+| Pelican Panel     | `mc`       | Pocket ID     | See [minecraft.md](minecraft.md)                                                            |
 | Homebox           | `inventory` | Own                        | First visit creates the account                                                             |
 | Speedtest Tracker | `speedtest` | Own                        | First visit creates the admin; tests run on a schedule                                      |
 | Umami             | `analytics` | Own                        | Log in as `admin` / `umami` and change it at once. Tracking is public, so no tinyauth     |
 | ConvertX          | `convert`   | Tinyauth, own              | Create the account on first visit. Any-to-any conversion, e.g. md to pdf, jpg to webp     |
-| Dawarich          | `timeline`  | Own, Pocket ID (once sealed) | `/setup/new` creates the admin. Phones post with the API key from Account (OwnTracks, Overland, the Dawarich app). Takeout files can also go in `/srv/apps/dawarich/watched/<email>/` |
-| AirTrail          | `flights`   | Own, Pocket ID (once sealed) | First visit creates the owner, then link Pocket ID in Settings. Import from Flighty, myFlightradar24, App in the Air or a Takeout flight list |
+| Dawarich          | `timeline`  | Own, Pocket ID | `/setup/new` creates the admin. Phones post with the API key from Account (OwnTracks, Overland, the Dawarich app). Takeout files can also go in `/srv/apps/dawarich/watched/<email>/` |
+| AirTrail          | `flights`   | Own, Pocket ID | First visit creates the owner, then link Pocket ID in Settings. Import from Flighty, myFlightradar24, App in the Air or a Takeout flight list |
 | Wakapi            | `coding`    | Pocket ID                  | Seal its client first ([pocket-id.md](pocket-id.md)). Then the API key from Settings goes in each machine's `~/.config/wakatime/api-key` ([wakapi.md](wakapi.md)) |
 | Endurain          | `fitness`   | Own, Pocket ID             | Open it and paste the `setup_token` from `sudo k3s kubectl -n endurain logs deploy/endurain \| grep setup_token` to create the admin. FIT, GPX and TCX uploads, Strava and Garmin sync |
 | Koito             | `fm`        | Own                        | `<username>` / `ADMIN_PASSWORD`. Paste its API key into Navidrome (Personal → ListenBrainz). Last.fm, ListenBrainz and Spotify exports go in `/srv/apps/koito/import/` |

@@ -39,6 +39,12 @@ spec:
                 secretKeyRef:
                   name: pocket-id
                   key: ENCRYPTION_KEY
+            # an admin key with no user, what k3s-oidc-sync logs in with
+            - name: STATIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: pocket-id
+                  key: STATIC_API_KEY
             - name: TZ
               value: "@tz@"
           ports:

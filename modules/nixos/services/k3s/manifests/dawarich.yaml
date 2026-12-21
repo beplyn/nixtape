@@ -1,7 +1,7 @@
 # @x@ placeholders are filled in by apps.nix
 # location history (a Google Timeline alternative). The first visit to /setup/new creates the admin.
 # Phones post points with the API key from Account; no tinyauth or anubis in their way.
-# Pocket ID once dawarich-oidc is sealed
+# Pocket ID once oidc-sync has made dawarich-oidc
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -275,7 +275,7 @@ spec:
                 secretKeyRef:
                   name: dawarich
                   key: OTP_KEY_DERIVATION_SALT
-            # hidden until the client is sealed: Dawarich turns OIDC on only with an ID
+            # hidden until oidc-sync has made the client: Dawarich turns OIDC on only with an ID
             - name: OIDC_PROVIDER_NAME
               value: "Pocket ID"
             - name: OIDC_ISSUER
