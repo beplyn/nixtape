@@ -7,6 +7,19 @@ kind: Namespace
 metadata:
   name: dawarich
 ---
+# browsers can send Origin: null on same-site posts (Generate API key 422'd);
+# the CSRF token is still checked, only the extra Origin match is off
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dawarich-initializers
+  namespace: dawarich
+data:
+  zz_forgery_origin.rb: |
+    ActiveSupport.on_load(:action_controller_base) do
+      self.forgery_protection_origin_check = false
+    end
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -316,6 +329,10 @@ spec:
             - name: data
               mountPath: /var/app/tmp/imports/watched
               subPath: watched
+            - name: initializers
+              mountPath: /var/app/config/initializers/zz_forgery_origin.rb
+              subPath: zz_forgery_origin.rb
+              readOnly: true
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -335,6 +352,9 @@ spec:
           hostPath:
             path: "@state@/dawarich"
             type: Directory
+        - name: initializers
+          configMap:
+            name: dawarich-initializers
 ---
 apiVersion: v1
 kind: Service
