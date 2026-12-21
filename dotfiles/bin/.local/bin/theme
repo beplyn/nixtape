@@ -269,6 +269,10 @@ def main(argv):
         outputs.append(out)
     logo()
     ignore(outputs + [DOTFILES / "fastfetch/.config/fastfetch/logo.png"])
+    # bat reads themes from its cache, not the files
+    if shutil.which("bat"):
+        subprocess.run(["bat", "cache", "--build"], check=False,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     STATE.mkdir(parents=True, exist_ok=True)
     (STATE / "current").write_text(name + "\n")
