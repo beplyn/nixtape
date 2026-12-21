@@ -22,6 +22,34 @@ let
     ]
     ++ options;
   };
+
+  # tank's top-level dirs btrbk snapshots; each must be a subvolume
+  subvols = [ "music" "video" "photos" "documents" "notes" "books" "comics" "sync" ];
+
+  # converts the plain dirs among them (hosts/hoststop/tank-subvols.sh)
+  tankSubvols = pkgs.writeShellApplication
+  {
+    name = "tank-subvols";
+    runtimeInputs = [ pkgs.btrfs-progs pkgs.coreutils pkgs.util-linux pkgs.jq ];
+    text = ''
+      args=()
+      [ "''${1:-}" = "--apply" ] && args=(--apply)
+      exec ${pkgs.bash}/bin/bash ${./tank-subvols.sh} "''${args[@]}" ${st.bulk} ${lib.escapeShellArgs subvols}
+    '';
+  };
+
+  # btrbk's own error is eight "Not a Btrfs subvolume"; this one says what to run
+  checkSubvols = pkgs.writeShellScript "btrbk-tank-check-subvols"
+  ''
+    bad=""
+    for name in ${lib.escapeShellArgs subvols}; do
+      [ "$(${pkgs.coreutils}/bin/stat -c %i ${st.bulk}/$name 2>/dev/null)" = 256 ] || bad="$bad $name"
+    done
+    if [ -n "$bad" ]; then
+      echo "not btrfs subvolumes on ${st.bulk}:$bad. See what would change: sudo tank-subvols" >&2
+      exit 1
+    fi
+  '';
 in
 {
   # scrubs find rot; the backup disk holds good copies
@@ -57,7 +85,7 @@ in
       {
         snapshot_dir = ".btrbk";
         target = "${backup}/tank";
-        subvolume = lib.genAttrs [ "music" "video" "photos" "documents" "notes" "books" "comics" "sync" ] (_: { });
+        subvolume = lib.genAttrs subvols (_: { });
       };
     };
   };
@@ -79,9 +107,12 @@ in
         "${pkgs.util-linux}/bin/mountpoint -q ${st.bulk}"
         "${pkgs.util-linux}/bin/mountpoint -q ${backup}"
         "${pkgs.coreutils}/bin/mkdir -p ${st.bulk}/.btrbk ${backup}/tank"
+        checkSubvols
       ];
     };
   };
+
+  environment.systemPackages = [ tankSubvols ];
 
   services.fstrim.enable = true;
   services.smartd.enable = true;
