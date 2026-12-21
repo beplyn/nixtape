@@ -90,6 +90,7 @@
     "convertx"
     "recolor"
     "dawarich"
+    "airtrail"
   ];
   k3s.lanAddress = lan.address;
   # Wings, mc-router and the Minecraft sync; the Panel itself is the minecraft app

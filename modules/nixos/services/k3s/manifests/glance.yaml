@@ -288,6 +288,10 @@ data:
                     url: "https://@dawarich.host@"
                     check-url: http://dawarich.dawarich.svc/api/v1/health
                     icon: mdi:map-marker-path
+                  - title: AirTrail
+                    url: "https://@airtrail.host@"
+                    check-url: http://airtrail.airtrail.svc/api/ping
+                    icon: mdi:airplane
       - name: System
         width: wide
         columns:

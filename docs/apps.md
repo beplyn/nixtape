@@ -81,6 +81,7 @@ plugin (no floating tag).
 | Umami             | `analytics` | Own                        | Log in as `admin` / `umami` and change it at once. Tracking is public, so no tinyauth     |
 | ConvertX          | `convert`   | Tinyauth, own              | Create the account on first visit. Any-to-any conversion, e.g. md to pdf, jpg to webp     |
 | Dawarich          | `timeline`  | Own, Pocket ID (once sealed) | `/setup/new` creates the admin. Phones post with the API key from Account (OwnTracks, Overland, the Dawarich app). Takeout files can also go in `/srv/apps/dawarich/watched/<email>/` |
+| AirTrail          | `flights`   | Own, Pocket ID (once sealed) | First visit creates the owner, then link Pocket ID in Settings. Import from Flighty, myFlightradar24, App in the Air or a Takeout flight list |
 | Recolor           | `recolor`   | Tinyauth                   | Paste hex colors, one per line. `blend` mixes the palette like lutgen, `nearest` snaps to it. Photos, GIFs and SVGs |
 
 ## Notes

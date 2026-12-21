@@ -686,6 +686,25 @@ let
       # phone apps post to /api/v1 and can't pass the challenge
       anubis = false;
     };
+    # flight log on a world map, imports from Flighty, myFlightradar24 and others
+    airtrail =
+    {
+      host = "flights";
+      port = 30160;
+      secrets = [ "POSTGRES_PASSWORD" ];
+      dirs =
+      [
+        (app "${st.state}/airtrail")
+        (app "${st.state}/airtrail/uploads")
+        (app "${st.state}/airtrail/postgres")
+      ];
+      postgres =
+      {
+        deployment = "airtrail-db";
+        user = "airtrail";
+      };
+      oidc = true;
+    };
     # lutgen-style palette recolor for photos, GIFs and SVGs
     recolor =
     {

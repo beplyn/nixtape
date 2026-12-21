@@ -30,6 +30,7 @@ Lets an app offer "log in with Pocket ID" next to its own login. Every app here 
 | actual      | `https://budget.<domain>/openid/callback`                       | Pocket ID is the only login (`ACTUAL_LOGIN_METHOD=openid`) |
 | komga       | `https://comics.<domain>/login/oauth2/code/pocket-id`           | Auto-creates account on first Pocket ID login          |
 | dawarich    | `https://timeline.<domain>/users/auth/openid_connect/callback`  | Auto-creates accounts; give your admin your Pocket ID email first |
+| airtrail    | `https://flights.<domain>/login`                                | Auto-creates accounts; create the owner first, then link it in Settings |
 
 Vikunja makes a **second** account if the emails don't match.
 
