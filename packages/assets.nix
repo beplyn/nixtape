@@ -19,12 +19,6 @@ let
   '';
   sineUtils = "${sine.bootloader}/profile/utils";
 
-  yaziPlugins = with pkgs.yaziPlugins;
-  {
-    inherit chmod jump-to-char lazygit mount ouch piper smart-enter smart-filter toggle-pane wl-clipboard
-      full-border git starship;
-  };
-
   # without root.css (`theme` writes it) and with no background, which was a remote image
   # loaded on every steamcommunity page
   spacetheme = pkgs.runCommand "spacetheme-for-steam" { } ''
@@ -50,8 +44,7 @@ let
   };
 
   links =
-    lib.mapAttrs' (name: pkg: lib.nameValuePair ".config/yazi/plugins/${name}.yazi" pkg) yaziPlugins
-    // lib.optionalAttrs (!headless)
+    lib.optionalAttrs (!headless)
     {
       ".config/zen/default/chrome/JS" = sineJS;
       ".config/zen/default/chrome/utils" = sineUtils;

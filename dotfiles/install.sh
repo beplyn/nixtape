@@ -250,7 +250,20 @@ then
         fi
     done < "$assets/.links"
 else
-    say "no dotfiles-assets in a Nix profile: skipping Sine, the yazi plugins and Millennium's"
+    say "no dotfiles-assets in a Nix profile: skipping Sine and Millennium's"
+fi
+
+# 5b. yazi's plugins, from its package.toml ---------------------------------------------------
+
+if [ -L "$HOME/.config/yazi/package.toml" ] && command -v ya >/dev/null 2>&1
+then
+    say "yazi plugins"
+    # links left from when Nix provided them: ya can't write into the store
+    for link in "$HOME/.config/yazi/plugins"/*.yazi
+    do
+        [ -L "$link" ] && [[ "$(readlink "$link")" == /nix/store/* ]] && run rm "$link"
+    done
+    run ya pkg install >/dev/null || echo "    ya pkg install failed (offline?); yazi runs without the plugins"
 fi
 
 # 6. what Home Manager did once ---------------------------------------------------------------

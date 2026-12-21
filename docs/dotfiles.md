@@ -31,8 +31,9 @@ the same program list NixOS installs. Then it:
 2. moves anything in the way to `~/.dotfiles-backup/<time>/`; old Home Manager links into the
    store are just removed,
 3. runs `stow --no-folding` for this machine's packages,
-4. links the third-party assets (Sine, the yazi plugins, Millennium's theme and plugins) from
-   `dotfiles-assets` in the profile, and copies SpaceTheme, which `theme` writes into,
+4. links the third-party assets (Sine, Millennium's theme and plugins) from `dotfiles-assets`
+   in the profile, copies SpaceTheme, which `theme` writes into, and installs yazi's plugins
+   (`ya pkg install`),
 5. does the one-time setup Home Manager used to: LibreOffice defaults, Prism Launcher's update
    check off, arRPC's CS2 entry, the GTK settings in dconf,
 6. enables every stowed user unit that has a `WantedBy`,
@@ -69,6 +70,20 @@ NixOS build, so they follow on the next `rebuild <theme>`. Neovim is a template 
 template tokens. `[<host>.stow] packages = [...]` limits a machine to those packages; `["all"]`
 is every directory in `dotfiles/`. Hyprland picks its monitors at runtime from
 `hypr/haku/data/outputs/<hostname>.lua`; another machine gets every monitor at its preferred mode.
+
+## yazi plugins
+
+Nix installs yazi and what it calls (lazygit, ouch, glow, starship, wl-clipboard). The Lua
+plugins are yazi's own: `yazi/.config/yazi/package.toml` pins each to a commit, and `install.sh`
+runs `ya pkg install`.
+
+| To                | Run                                                  |
+|-------------------|------------------------------------------------------|
+| add a plugin      | `ya pkg add <owner>/<repo>` or `yazi-rs/plugins:<name>`, then `require` it in `init.lua` if it has a `setup` |
+| upgrade them all  | `ya pkg upgrade`, then commit `package.toml`         |
+| remove one        | `ya pkg delete <use>`                                |
+
+`package.toml` is a link into the repo, so `ya` writes its changes here.
 
 ## Adding a program
 
