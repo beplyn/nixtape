@@ -286,7 +286,8 @@ data:
                     icon: mdi:chart-line
                   - title: Dawarich
                     url: "https://@dawarich.host@"
-                    check-url: http://dawarich.dawarich.svc/api/v1/health
+                    # plain http gets force_ssl's redirect to an https nothing in the cluster serves
+                    check-url: https://@dawarich.host@/api/v1/health
                     icon: mdi:map-marker-path
                   - title: AirTrail
                     url: "https://@airtrail.host@"
@@ -393,7 +394,8 @@ data:
                     icon: di:dozzle
                   - title: AdGuard Home
                     url: "https://@adguard.host@"
-                    check-url: http://adguard.adguard.svc/
+                    # its Service is on 3000, not 80
+                    check-url: http://adguard.adguard.svc:3000/
                     icon: di:adguard-home
                   - title: Beszel
                     url: "https://@metrics.host@"
