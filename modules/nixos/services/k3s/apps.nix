@@ -764,6 +764,14 @@ let
       dirs = [ (app "${st.state}/koito") ];
       anubis = false;
     };
+    # cookie-free web stats; the counter is hit by every visitor, so no anubis or tinyauth
+    goatcounter =
+    {
+      host = "stats";
+      port = 30164;
+      dirs = [ (app "${st.state}/goatcounter") ];
+      anubis = false;
+    };
     # lutgen-style palette recolor for photos, GIFs and SVGs
     recolor =
     {

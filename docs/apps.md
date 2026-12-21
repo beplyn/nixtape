@@ -85,6 +85,7 @@ plugin (no floating tag).
 | Wakapi            | `coding`    | Pocket ID                  | Seal its client first ([pocket-id.md](pocket-id.md)). Then the API key from Settings goes in each machine's `~/.config/wakatime/api-key` ([wakapi.md](wakapi.md)) |
 | Endurain          | `fitness`   | Own, Pocket ID             | Open it and paste the `setup_token` from `sudo k3s kubectl -n endurain logs deploy/endurain \| grep setup_token` to create the admin. FIT, GPX and TCX uploads, Strava and Garmin sync |
 | Koito             | `fm`        | Own                        | `<username>` / `ADMIN_PASSWORD`. Paste its API key into Navidrome (Personal → ListenBrainz). Last.fm, ListenBrainz and Spotify exports go in `/srv/apps/koito/import/` |
+| GoatCounter       | `stats`     | Own                        | Make the first site and account: `kubectl -n goatcounter exec -it deploy/goatcounter -- goatcounter db create site -vhost=stats.<domain> -user.email=<you>`. Then add `<script data-goatcounter="https://stats.<domain>/count" async src="//stats.<domain>/count.js"></script>` to a site |
 | Recolor           | `recolor`   | Tinyauth                   | Paste hex colors, one per line. `blend` mixes the palette like lutgen, `nearest` snaps to it. Photos, GIFs and SVGs |
 
 ## Notes

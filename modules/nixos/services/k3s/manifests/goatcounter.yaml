@@ -1,0 +1,104 @@
+# @x@ placeholders are filled in by apps.nix
+# GoatCounter: cookie-free web stats in SQLite; the counter is public, the dashboard has its own
+# login. First site: see docs/apps.md
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: goatcounter
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: goatcounter
+  namespace: goatcounter
+  labels:
+    app: goatcounter
+spec:
+  replicas: 1
+  # one SQLite writer
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: goatcounter
+  template:
+    metadata:
+      labels:
+        app: goatcounter
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: goatcounter
+          image: arp242/goatcounter:2.7
+          # every serve flag also reads GOATCOUNTER_<FLAG>; TLS ends at nginx, which sends
+          # X-Forwarded-Proto and X-Real-IP
+          env:
+            - name: GOATCOUNTER_LISTEN
+              value: ":8080"
+            - name: GOATCOUNTER_TLS
+              value: "http"
+            - name: GOATCOUNTER_DB
+              value: "sqlite+/data/db.sqlite3"
+            # no mail: password resets go to the log
+            - name: GOATCOUNTER_SMTP
+              value: "stdout"
+            - name: TMPDIR
+              value: /tmp
+            - name: TZ
+              value: "@tz@"
+          ports:
+            - name: http
+              containerPort: 8080
+          # sites are picked by Host, so the probe sends the site's own, not the pod IP
+          readinessProbe:
+            httpGet:
+              path: /status
+              port: http
+              httpHeaders:
+                - name: Host
+                  value: "@goatcounter.host@"
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            # CSV exports
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: @uid@
+            runAsGroup: @uid@
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 256Mi
+      volumes:
+        - name: data
+          hostPath:
+            path: "@state@/goatcounter"
+            type: Directory
+        - name: tmp
+          emptyDir: { }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: goatcounter
+  namespace: goatcounter
+spec:
+  type: NodePort
+  selector:
+    app: goatcounter
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: @goatcounter.port@

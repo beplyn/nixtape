@@ -305,6 +305,10 @@ data:
                     url: "https://@wakapi.host@"
                     check-url: http://wakapi.wakapi.svc/api/health
                     icon: mdi:timer-outline
+                  - title: GoatCounter
+                    url: "https://@goatcounter.host@"
+                    check-url: https://@goatcounter.host@/status
+                    icon: mdi:chart-line
       - name: System
         width: wide
         columns:
