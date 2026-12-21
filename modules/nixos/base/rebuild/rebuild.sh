@@ -236,7 +236,7 @@ if [ "$theme" != "$running" ] && command -v wallpaper >/dev/null; then
   wallpaper random || warn "wallpaper random failed, keeping the current wallpaper"
 fi
 
-# the greeter can't read homes: rendered ~/.pfp (or the snowflake) goes where it looks
-if command -v pfp >/dev/null && pfp; then
+# the greeter can't read homes: rendered ~/.pfp (or the snowflake) goes where it looks; desktops only
+if @desktop@ && $this && command -v pfp >/dev/null && pfp; then
   sudo install -Dm644 "$cache/pfp.png" /var/lib/AccountsService/icons/@username@
 fi

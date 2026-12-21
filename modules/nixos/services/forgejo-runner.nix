@@ -45,10 +45,14 @@ in
 
   config = lib.mkIf cfg.enable
   {
-    rebuild.secrets.${tokenFile} =
+    # asked for once the UUID is set: before that the unit is masked and can't be restarted
+    rebuild.secrets = lib.mkIf (cfg.uuid != "")
     {
-      description = "Forgejo runner token (Site administration > Actions > Runners > Create new runner)";
-      restart = [ "forgejo-runner-${cfg.label}.service" ];
+      ${tokenFile} =
+      {
+        description = "Forgejo runner token (Site administration > Actions > Runners > Create new runner)";
+        restart = [ "forgejo-runner-${cfg.label}.service" ];
+      };
     };
 
     services.forgejo-runner =
