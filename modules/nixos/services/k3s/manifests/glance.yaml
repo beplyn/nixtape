@@ -292,6 +292,18 @@ data:
                     url: "https://@airtrail.host@"
                     check-url: http://airtrail.airtrail.svc/api/ping
                     icon: mdi:airplane
+                  - title: Endurain
+                    url: "https://@endurain.host@"
+                    check-url: http://endurain.endurain.svc/api/v1/about
+                    icon: mdi:run
+                  - title: Koito
+                    url: "https://@koito.host@"
+                    check-url: http://koito.koito.svc/apis/web/v1/health
+                    icon: mdi:music-circle-outline
+                  - title: Wakapi
+                    url: "https://@wakapi.host@"
+                    check-url: http://wakapi.wakapi.svc/api/health
+                    icon: mdi:timer-outline
       - name: System
         width: wide
         columns:

@@ -31,6 +31,7 @@ Lets an app offer "log in with Pocket ID" next to its own login. Every app here 
 | komga       | `https://comics.<domain>/login/oauth2/code/pocket-id`           | Auto-creates account on first Pocket ID login          |
 | dawarich    | `https://timeline.<domain>/users/auth/openid_connect/callback`  | Auto-creates accounts; give your admin your Pocket ID email first |
 | airtrail    | `https://flights.<domain>/login`                                | Auto-creates accounts; create the owner first, then link it in Settings |
+| wakapi      | `https://coding.<domain>/oidc/pocket-id/callback`               | Pocket ID is the only login; Wakapi doesn't start until this is sealed |
 
 Vikunja makes a **second** account if the emails don't match.
 
@@ -38,5 +39,8 @@ Vikunja makes a **second** account if the emails don't match.
 
 - **Audiobookshelf**: set Pocket ID up in its own admin settings.
   Callback URLs: `https://books.<domain>/auth/openid/callback`, `audiobookshelf://oauth`.
-- **No Pocket ID:** Jellyfin, ntfy, Radicale, Navidrome, Atuin. Navidrome and FileBrowser log in
+- **Endurain**: Settings → Identity providers → add the Pocket ID preset (issuer `https://id.<domain>`,
+  scopes `openid profile email`), and turn on "Allow new user sign-ups through single sign-on" in
+  server settings. Callback URL: `https://fitness.<domain>/api/v1/public/idp/callback/pocket-id`.
+- **No Pocket ID:** Jellyfin, ntfy, Radicale, Navidrome, Atuin, Koito. Navidrome and FileBrowser log in
   through Tinyauth's `Remote-User` header instead.

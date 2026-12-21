@@ -44,6 +44,9 @@ spec:
               value: "Remote-User"
             - name: ND_REVERSEPROXYWHITELIST
               value: "10.42.0.0/16"
+            # scrobbles go to Koito: paste its API key under Personal → ListenBrainz
+            - name: ND_LISTENBRAINZ_BASEURL
+              value: "http://koito.koito.svc/apis/listenbrainz/1/"
             - name: TZ
               value: "@tz@"
           ports:

@@ -1,0 +1,213 @@
+# @x@ placeholders are filled in by apps.nix
+# coding time from editors, the shell and the browser (WakaTime plugins, docs/wakapi.md).
+# Pocket ID is the only way in, so it waits for wakapi-oidc: Wakapi won't start without a client
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: wakapi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wakapi-db
+  namespace: wakapi
+  labels:
+    app: wakapi-db
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: wakapi-db
+  template:
+    metadata:
+      labels:
+        app: wakapi-db
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: postgres
+          image: postgres:18-alpine
+          env:
+            - name: POSTGRES_USER
+              value: wakapi
+            - name: POSTGRES_DB
+              value: wakapi
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: wakapi
+                  key: POSTGRES_PASSWORD
+            - name: POSTGRES_INITDB_ARGS
+              value: "--data-checksums"
+          ports:
+            - name: postgres
+              containerPort: 5432
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "wakapi"]
+          volumeMounts:
+            # 18+ keeps its data in a versioned dir under here
+            - name: data
+              mountPath: /var/lib/postgresql
+            - name: run
+              mountPath: /var/run/postgresql
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: @uid@
+            runAsGroup: @uid@
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 512Mi
+      volumes:
+        - name: data
+          hostPath:
+            path: "@state@/wakapi/postgres"
+            type: Directory
+        - name: run
+          emptyDir: { }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: wakapi-db
+  namespace: wakapi
+spec:
+  selector:
+    app: wakapi-db
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wakapi
+  namespace: wakapi
+  labels:
+    app: wakapi
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wakapi
+  template:
+    metadata:
+      labels:
+        app: wakapi
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: wakapi
+          image: ghcr.io/muety/wakapi:latest
+          env:
+            - name: ENVIRONMENT
+              value: prod
+            - name: WAKAPI_DB_TYPE
+              value: postgres
+            - name: WAKAPI_DB_HOST
+              value: wakapi-db
+            - name: WAKAPI_DB_PORT
+              value: "5432"
+            - name: WAKAPI_DB_USER
+              value: wakapi
+            - name: WAKAPI_DB_NAME
+              value: wakapi
+            - name: WAKAPI_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: wakapi
+                  key: POSTGRES_PASSWORD
+            - name: WAKAPI_PASSWORD_SALT
+              valueFrom:
+                secretKeyRef:
+                  name: wakapi
+                  key: PASSWORD_SALT
+            - name: WAKAPI_PUBLIC_URL
+              value: "https://@wakapi.host@"
+            - name: WAKAPI_LISTEN_IPV4
+              value: "0.0.0.0"
+            - name: WAKAPI_INSECURE_COOKIES
+              value: "false"
+            # accounts only through Pocket ID; who gets one is up to Pocket ID
+            - name: WAKAPI_ALLOW_SIGNUP
+              value: "false"
+            - name: WAKAPI_INVITE_CODES
+              value: "false"
+            - name: WAKAPI_DISABLE_LOCAL_AUTH
+              value: "true"
+            - name: WAKAPI_OIDC_ALLOW_SIGNUP
+              value: "true"
+            - name: WAKAPI_MAIL_ENABLED
+              value: "false"
+            - name: WAKAPI_LEADERBOARD_ENABLED
+              value: "false"
+            # callback: /oidc/pocket-id/callback
+            - name: WAKAPI_OIDC_PROVIDERS_0_NAME
+              value: pocket-id
+            - name: WAKAPI_OIDC_PROVIDERS_0_DISPLAY_NAME
+              value: "Pocket ID"
+            - name: WAKAPI_OIDC_PROVIDERS_0_ENDPOINT
+              value: "https://@pocket-id.host@"
+            - name: WAKAPI_OIDC_PROVIDERS_0_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: wakapi-oidc
+                  key: CLIENT_ID
+            - name: WAKAPI_OIDC_PROVIDERS_0_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: wakapi-oidc
+                  key: CLIENT_SECRET
+            - name: TZ
+              value: "@tz@"
+          ports:
+            - name: http
+              containerPort: 3000
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 30
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: @uid@
+            runAsGroup: @uid@
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: wakapi
+  namespace: wakapi
+spec:
+  type: NodePort
+  selector:
+    app: wakapi
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: @wakapi.port@

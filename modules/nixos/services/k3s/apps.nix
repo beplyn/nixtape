@@ -705,6 +705,58 @@ let
       };
       oidc = true;
     };
+    # coding time from the WakaTime plugins (docs/wakapi.md); heartbeats post to /api
+    wakapi =
+    {
+      host = "coding";
+      port = 30161;
+      secrets = [ "POSTGRES_PASSWORD" "PASSWORD_SALT" ];
+      dirs =
+      [
+        (app "${st.state}/wakapi")
+        (app "${st.state}/wakapi/postgres")
+      ];
+      postgres =
+      {
+        deployment = "wakapi-db";
+        user = "wakapi";
+      };
+      oidc = true;
+      # wakatime-cli can't pass the challenge
+      anubis = false;
+    };
+    # runs, rides and walks on maps; Garmin and Strava sync
+    endurain =
+    {
+      host = "fitness";
+      port = 30162;
+      # FIT, GPX and bulk ZIP imports
+      body = "100m";
+      secrets = [ "POSTGRES_PASSWORD" "SECRET_KEY" "FERNET_KEY=fernet" ];
+      dirs =
+      [
+        (app "${st.state}/endurain")
+        (app "${st.state}/endurain/data")
+        (app "${st.state}/endurain/logs")
+        (app "${st.state}/endurain/postgres")
+      ];
+      postgres =
+      {
+        deployment = "endurain-db";
+        user = "endurain";
+      };
+      # the phone app and Gadgetbridge use its API
+      anubis = false;
+    };
+    # listening stats; Navidrome scrobbles in-cluster, other scrobblers post to /apis/listenbrainz
+    koito =
+    {
+      host = "fm";
+      port = 30163;
+      secrets = [ "ADMIN_PASSWORD" ];
+      dirs = [ (app "${st.state}/koito") ];
+      anubis = false;
+    };
     # lutgen-style palette recolor for photos, GIFs and SVGs
     recolor =
     {

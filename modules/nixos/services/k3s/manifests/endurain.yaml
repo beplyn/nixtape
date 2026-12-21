@@ -1,0 +1,209 @@
+# @x@ placeholders are filled in by apps.nix
+# runs, rides and walks on maps (a Strava alternative). The first admin needs the setup_token
+# from the logs; Pocket ID is set up in its own admin settings (docs/pocket-id.md)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: endurain
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: endurain-db
+  namespace: endurain
+  labels:
+    app: endurain-db
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: endurain-db
+  template:
+    metadata:
+      labels:
+        app: endurain-db
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: postgres
+          image: postgres:18-alpine
+          env:
+            - name: POSTGRES_USER
+              value: endurain
+            - name: POSTGRES_DB
+              value: endurain
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: endurain
+                  key: POSTGRES_PASSWORD
+            - name: POSTGRES_INITDB_ARGS
+              value: "--data-checksums"
+          ports:
+            - name: postgres
+              containerPort: 5432
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "endurain"]
+          volumeMounts:
+            # 18+ keeps its data in a versioned dir under here
+            - name: data
+              mountPath: /var/lib/postgresql
+            - name: run
+              mountPath: /var/run/postgresql
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: @uid@
+            runAsGroup: @uid@
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 512Mi
+      volumes:
+        - name: data
+          hostPath:
+            path: "@state@/endurain/postgres"
+            type: Directory
+        - name: run
+          emptyDir: { }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: endurain-db
+  namespace: endurain
+spec:
+  selector:
+    app: endurain-db
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: endurain
+  namespace: endurain
+  labels:
+    app: endurain
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: endurain
+  template:
+    metadata:
+      labels:
+        app: endurain
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: endurain
+          image: ghcr.io/endurain-project/endurain:latest
+          env:
+            - name: ENDURAIN_HOST
+              value: "https://@endurain.host@"
+            - name: DB_HOST
+              value: endurain-db
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_USER
+              value: endurain
+            - name: DB_DATABASE
+              value: endurain
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: endurain
+                  key: POSTGRES_PASSWORD
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: endurain
+                  key: SECRET_KEY
+            # encrypts the Strava and Garmin tokens
+            - name: FERNET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: endurain
+                  key: FERNET_KEY
+            # nginx reaches it through the pod network
+            - name: BEHIND_PROXY
+              value: "true"
+            - name: TRUSTED_PROXIES
+              value: "10.42.0.0/16,127.0.0.1"
+            # pods resolve Pocket ID to the LAN address, which the SSRF guard blocks otherwise
+            - name: SSRF_ALLOWED_HOSTS
+              value: "@pocket-id.host@"
+            - name: TZ
+              value: "@tz@"
+          ports:
+            - name: http
+              containerPort: 8080
+          # migrations run first
+          startupProbe:
+            httpGet:
+              path: /api/v1/about
+              port: http
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /api/v1/about
+              port: http
+            periodSeconds: 30
+          volumeMounts:
+            # activity files, user and server images; bulk imports go in data/activity_files/bulk_import/<user id>/
+            - name: data
+              mountPath: /app/backend/data
+              subPath: data
+            - name: data
+              mountPath: /app/backend/logs
+              subPath: logs
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: @uid@
+            runAsGroup: @uid@
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 20m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+      volumes:
+        - name: data
+          hostPath:
+            path: "@state@/endurain"
+            type: Directory
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: endurain
+  namespace: endurain
+spec:
+  type: NodePort
+  selector:
+    app: endurain
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: @endurain.port@

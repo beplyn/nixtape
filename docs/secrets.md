@@ -35,6 +35,7 @@ any key that's missing to the app's Kubernetes `Secret` and never rotates existi
 | `"KEY"`                        | Random 64-character hex                     |
 | `"ALERT_TOKEN=ntfy-token"`     | An ntfy access token (`tk_…`)               |
 | `"ADMIN_HASH=bcrypt:ADMIN_PASSWORD"` | A bcrypt hash of another key's value |
+| `"FERNET_KEY=fernet"`         | A Fernet key (url-safe base64 of 32 bytes)  |
 
 Read a value with the command in the [hoststop cheat sheet](hoststop.md#cheat-sheet).
 

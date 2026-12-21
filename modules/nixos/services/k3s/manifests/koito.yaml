@@ -1,0 +1,94 @@
+# @x@ placeholders are filled in by apps.nix
+# listening stats (a Last.fm alternative): Navidrome scrobbles to it over ListenBrainz.
+# Own login as @username@ (ADMIN_PASSWORD in the Secret); no Pocket ID
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: koito
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: koito
+  namespace: koito
+  labels:
+    app: koito
+spec:
+  replicas: 1
+  # SQLite
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: koito
+  template:
+    metadata:
+      labels:
+        app: koito
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: koito
+          image: gabehf/koito:latest
+          env:
+            # applied on the first start only
+            - name: KOITO_DEFAULT_USERNAME
+              value: "@username@"
+            - name: KOITO_DEFAULT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: koito
+                  key: ADMIN_PASSWORD
+            # stats need a login
+            - name: KOITO_LOGIN_GATE
+              value: "true"
+            - name: TZ
+              value: "@tz@"
+          ports:
+            - name: http
+              containerPort: 4110
+          readinessProbe:
+            httpGet:
+              path: /apis/web/v1/health
+              port: http
+            periodSeconds: 30
+          volumeMounts:
+            # the database, image cache, and import/ for Last.fm, ListenBrainz or Spotify exports
+            - name: data
+              mountPath: /etc/koito
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: @uid@
+            runAsGroup: @uid@
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 512Mi
+      volumes:
+        - name: data
+          hostPath:
+            path: "@state@/koito"
+            type: Directory
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: koito
+  namespace: koito
+spec:
+  type: NodePort
+  selector:
+    app: koito
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: @koito.port@

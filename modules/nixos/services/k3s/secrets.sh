@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # secrets.sh SPEC: add missing keys per line; never rotate existing ones.
-# KEY = random hex, KEY=ntfy-token, KEY=bcrypt:OTHER (hash of another key), KEY=laravel
+# KEY = random hex, KEY=ntfy-token, KEY=bcrypt:OTHER (hash of another key), KEY=laravel, KEY=fernet
 set -euo pipefail
 
 kubectl() { k3s kubectl "$@"; }
@@ -34,6 +34,10 @@ generate() {
     # laravel APP_KEY: base64 of 32 random bytes
     laravel)
       printf 'base64:%s' "$(openssl rand -base64 32 | tr -d '\n')"
+      ;;
+    # Fernet key: url-safe base64 of 32 random bytes
+    fernet)
+      openssl rand -base64 32 | tr '+/' '-_' | tr -d '\n'
       ;;
     *)
       echo "unknown secret kind: $1" >&2
