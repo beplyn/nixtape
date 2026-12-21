@@ -11,7 +11,6 @@
     ./ssh.nix
     ./shell
     ./rebuild
-    ./starship
     ./greeting
     ./packages.nix
     ./toolbox.nix

@@ -113,6 +113,8 @@ let
     lazyssh
     netspd
     ripgrep
+    # the prompt; its config is the stowed dotfiles/starship
+    starship
     tmux
     # the WakaTime plugins (nvim, fish) send through it to Wakapi
     wakatime-cli

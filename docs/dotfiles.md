@@ -54,7 +54,7 @@ re-renders the current one. Tokens:
 | `@blue:hex@`       | other forms: `hex`, `HASH`, `HEX`, `rgb` (`r, g, b`), `rgbc`, `rgbf`, `dec` |
 | `@scheme_base0D@`  | the scheme's own colour, before the primary replaces blue and purple |
 | `@host@`, `@home@` | the machine's name and your home directory                     |
-| `@kb_layout@`, `@laptop@`, `@mono@` | from `theme/hosts.toml`                       |
+| `@kb_layout@`, `@laptop@`, `@mono@`, `@host_icon@` | from `theme/hosts.toml`         |
 | `@theme@`, `@scheme_name@`, `@scheme_author@` | the theme and its scheme             |
 
 A token `theme` doesn't know stays as it is. Scripts read the colours from
@@ -70,6 +70,21 @@ NixOS build, so they follow on the next `rebuild <theme>`. Neovim is a template 
 template tokens. `[<host>.stow] packages = [...]` limits a machine to those packages; `["all"]`
 is every directory in `dotfiles/`. Hyprland picks its monitors at runtime from
 `hypr/haku/data/outputs/<hostname>.lua`; another machine gets every monitor at its preferred mode.
+
+## Prompt
+
+Starship, set up by `fish/.config/fish/conf.d/starship.fish`, which picks a config from
+`starship/.config/starship/` by terminal width and switches when the window is resized:
+
+| Columns   | Config          | Shows                                                         |
+|-----------|-----------------|---------------------------------------------------------------|
+| 100 and up | `starship.toml` | two lines: host, path, git, nix shell, toolchains; duration, exit code, jobs, clock |
+| 60 to 99  | `medium.toml`   | two lines, fish-style path (`~/P/.c/nixtape`), no toolchains  |
+| under 60  | `narrow.toml`   | one line: host, last directory, branch                        |
+
+Each is a template of its own (starship has no includes), so a module change goes in all three.
+The head icon is `host_icon` in `theme/hosts.toml`. Finished prompts collapse to `❯` and the time
+(fish's transient prompt).
 
 ## yazi plugins
 

@@ -1,20 +1,27 @@
-# Per-machine values for the dotfiles templates (@kb_layout@, @laptop@). A machine that
+# Per-machine values for the dotfiles templates (@kb_layout@, @laptop@, @host_icon@). A machine that
 # isn't listed gets [default]; `theme` also sets @host@ (its hostname) and @home@.
 
 [default]
 kb_layout = "us"
 laptop = false
+# the prompt's head (starship); a generic server unless the host has its own
+host_icon = "󰒋"
 
 [chonktop]
 kb_layout = "gb"
+host_icon = "󰄛"
 
 [larptop]
 laptop = true
+host_icon = "󰞇"
 
 # stow packages (dotfiles/<name>) for a machine; [default]'s "all" is every package
 [default.stow]
 packages = ["all"]
 
+[hoststop]
+host_icon = "󱀒"
+
 [hoststop.stow]
 packages = ["atuin", "bat", "bin", "btop", "eza", "fastfetch", "fish", "gdu", "git", "gnupg", "jj",
-            "k9s", "lazygit", "netspd", "ripgrep", "ssh", "theme", "tmux", "yazi"]
+            "k9s", "lazygit", "netspd", "ripgrep", "ssh", "starship", "theme", "tmux", "yazi"]
