@@ -46,8 +46,7 @@ let
     '';
   };
 
-  # Electron dlopens libva and neither wrapper puts it on the path: without it there's no
-  # VA-API, so HEVC (what phones record) plays its audio with the picture stuck on the thumbnail
+  # libva for VA-API: without it HEVC videos play audio over a frozen thumbnail
   equibop = pkgs.symlinkJoin
   {
     name = "equibop-vaapi";

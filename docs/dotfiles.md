@@ -77,3 +77,12 @@ is every directory in `dotfiles/`. Hyprland picks its monitors at runtime from
 3. Add the program to `modules/nixos/user/default.nix` (`cli` for every machine, `desktop`
    otherwise).
 4. Run `dotfiles/install.sh --no-nix` (or `rebuild`).
+
+## Gotchas
+
+| What | Why |
+|------|-----|
+| Equibop GUI settings don't stick | `~/.config/equibop/settings.json` and `settings/settings.json` are copies from `theme/copies/*.tmpl`, rewritten by every `theme` run. Change the `.tmpl`. |
+| bat keeps an old theme's colours | bat reads themes from its cache, not `~/.config/bat/themes`. `theme` runs `bat cache --build`. |
+| Equibop plays a video's audio over a frozen thumbnail | HEVC needs VA-API, and Electron finds no `libva.so.2` on NixOS. The user module wraps Equibop with libva on `LD_LIBRARY_PATH`. |
+| The language bar shows Go Template | GitHub and Forgejo count `*.tmpl` as Go Template. `.gitattributes` maps each to what it renders to; add a line for a new kind of code template. |
