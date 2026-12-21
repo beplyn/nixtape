@@ -1,5 +1,5 @@
 # @x@ placeholders are filled in by apps.nix
-# location history (a Google Timeline alternative). The first visit to /setup creates the admin.
+# location history (a Google Timeline alternative). The first visit to /setup/new creates the admin.
 # Phones post points with the API key from Account; no tinyauth or anubis in their way.
 # Pocket ID once dawarich-oidc is sealed
 apiVersion: v1
