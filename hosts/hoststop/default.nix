@@ -18,7 +18,7 @@
   forgejoRunner =
   {
     enable = true;
-    uuid = "";
+    uuid = "c86bb857-93de-4bee-81f3-d279c63301cf";
   };
 
   # the k3s ddns keeps the apex and *. pointed here; k3s.apps add their subdomains
