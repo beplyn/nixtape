@@ -21,6 +21,8 @@ around. The [front page](../README.md) has the overview and the colour schemes.
 | [apps.md](apps.md)                           | Every k3s app, its login, and first-time setup           |
 | [logins.md](logins.md)                       | Tinyauth passkey and first-time admin setup              |
 | [pocket-id.md](pocket-id.md)                 | Pocket ID OIDC clients, sealed with `seal-oidc`          |
+| [wakapi.md](wakapi.md)                       | Coding time to Wakapi from nvim, fish and the browser    |
+| [could-add.md](could-add.md)                 | Apps that could be added later, and what they'd need     |
 | [drive.md](drive.md)                         | Self-hosted files (ownCloud oCIS), logins through Pocket ID |
 | [networking.md](networking.md)               | Public names, LAN DNS (AdGuard Home), WireGuard, ports   |
 | [minecraft.md](minecraft.md)                 | Pelican Panel, Wings, mc-router, wake-on-join, idle stop |
