@@ -7,6 +7,7 @@ template, @name@ is a palette colour as #rrggbb and @name:form@ another spelling
 NAME is a section of theme/themes.toml; without it the last one (or gruvbox) is used.
 Needs only python3; lutgen and imagemagick for the wallpapers, if they're installed.
 """
+import math
 import os
 import re
 import shutil
@@ -64,6 +65,70 @@ MIXES = {
     "emphasis": (60, "foreground", "#ffffff"),
 }
 
+# @glow0@ … @glow12@ (starship's bar): a deep accent, the accent, then the scheme colour whose
+# hue sits nearest GLOW_TURN degrees from it, blended in OKLab; @glowink<i>@ is background or
+# foreground, whichever reads better on that step
+GLOW_STEPS = 12
+GLOW_TURN = 110
+GLOW_ENDS = ["red", "orange", "yellow", "green", "cyan", "blue", "purple"]
+
+
+def oklab(c):
+    l, m, s = ((x / 255) / 12.92 if x / 255 <= 0.04045 else ((x / 255 + 0.055) / 1.055) ** 2.4 for x in c)
+    l, m, s = (
+        (0.4122214708 * l + 0.5363325363 * m + 0.0514459929 * s) ** (1 / 3),
+        (0.2119034982 * l + 0.6806995451 * m + 0.1073969566 * s) ** (1 / 3),
+        (0.0883024619 * l + 0.2817188376 * m + 0.6299787005 * s) ** (1 / 3),
+    )
+    return (0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+            1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+            0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s)
+
+
+def from_oklab(lab):
+    L, a, b = lab
+    l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+    m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+    s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3
+    lin = (4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+           -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+           -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)
+    srgb = (12.92 * x if x <= 0.0031308 else 1.055 * x ** (1 / 2.4) - 0.055 for x in lin)
+    return tuple(round(min(max(x, 0), 1) * 255) for x in srgb)
+
+
+def gradient(stops, steps):
+    """steps + 1 colours, evenly along the stops in OKLab."""
+    labs = [oklab(c) for c in stops]
+    out = []
+    for i in range(steps + 1):
+        t = i / steps * (len(labs) - 1)
+        k = min(int(t), len(labs) - 2)
+        f = t - k
+        out.append(from_oklab(tuple(x + (y - x) * f for x, y in zip(labs[k], labs[k + 1]))))
+    return out
+
+
+def hue(c):
+    _, a, b = oklab(c)
+    return math.degrees(math.atan2(b, a)) % 360
+
+
+def glow_stops(p):
+    turn = lambda n: abs((hue(p[n]) - hue(p["accent"]) + 180) % 360 - 180)
+    end = min(GLOW_ENDS, key=lambda n: abs(turn(n) - GLOW_TURN))
+    return [mix(40, p["accent"], p["background"]), p["accent"], p[end]]
+
+
+def luminance(c):
+    return sum(w * ((x / 255) / 12.92 if x / 255 <= 0.04045 else ((x / 255 + 0.055) / 1.055) ** 2.4)
+               for w, x in zip((0.2126, 0.7152, 0.0722), c))
+
+
+def contrast(a, b):
+    hi, lo = sorted((luminance(a), luminance(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
 
 def channels(h):
     h = h.lstrip("#")
@@ -99,6 +164,9 @@ def palette(theme):
     p.update({k: p[v] for k, v in ALIASES.items()})
     for name, (pct, a, b) in MIXES.items():
         p[name] = mix(pct, p[a] if a in p else channels(a), p[b] if b in p else channels(b))
+    for i, c in enumerate(gradient(glow_stops(p), GLOW_STEPS)):
+        p[f"glow{i}"] = c
+        p[f"glowink{i}"] = max((p["background"], p["foreground"]), key=lambda ink: contrast(ink, c))
     p.update(slots)
     p.update(raw)
     p["scheme"] = theme["scheme"]
