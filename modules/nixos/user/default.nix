@@ -46,6 +46,18 @@ let
     '';
   };
 
+  # Electron dlopens libva and neither wrapper puts it on the path: without it there's no
+  # VA-API, so HEVC (what phones record) plays its audio with the picture stuck on the thumbnail
+  equibop = pkgs.symlinkJoin
+  {
+    name = "equibop-vaapi";
+    paths = [ pkgs.equibop ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      wrapProgram $out/bin/equibop --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [ pkgs.libva ]}
+    '';
+  };
+
   openclaw = pkgs.symlinkJoin
   {
     name = "openclaw-nix-mode";
