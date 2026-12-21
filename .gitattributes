@@ -1,0 +1,9 @@
+# The language bar (GitHub's Linguist, Forgejo's enry): a theme template counts as what it
+# renders to, not as Go Template. Data (XML, JSON, TOML, conf) stays out, as it would untemplated
+*.tmpl linguist-detectable=false
+*.css.tmpl linguist-language=CSS linguist-detectable=true
+*.qml.tmpl linguist-language=QML linguist-detectable=true
+*.lua.tmpl linguist-language=Lua linguist-detectable=true
+*.sh.tmpl linguist-language=Shell linguist-detectable=true
+*.js.tmpl linguist-language=JavaScript linguist-detectable=true
+*.glsl.tmpl linguist-language=GLSL linguist-detectable=true
