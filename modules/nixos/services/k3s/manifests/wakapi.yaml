@@ -152,6 +152,10 @@ spec:
               value: "true"
             - name: WAKAPI_MAIL_ENABLED
               value: "false"
+            # signups check the email's MX record, which the cluster's split-horizon DNS
+            # doesn't answer for the domain, so a Pocket ID login got "invalid username?"
+            - name: WAKAPI_MAIL_SKIP_VERIFY_MX_RECORD
+              value: "true"
             - name: WAKAPI_LEADERBOARD_ENABLED
               value: "false"
             # callback: /oidc/pocket-id/callback
