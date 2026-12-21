@@ -502,6 +502,13 @@ let
       port = 30115;
       auth = true;
     };
+    # cluster web UI; acts as its own ServiceAccount, so tinyauth is its only login
+    headlamp =
+    {
+      host = "kube";
+      port = 30165;
+      auth = true;
+    };
     prowlarr =
     {
       host = "prowlarr";

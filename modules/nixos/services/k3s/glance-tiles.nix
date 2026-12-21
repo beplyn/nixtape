@@ -19,7 +19,7 @@
     { page = "Files"; title = "Tools"; tiles = [ "it-tools" "stirling-pdf" "convertx" "recolor" "excalidraw" "wastebin" "chhoto" ]; }
     { page = "Files"; title = "Games"; tiles = [ "minecraft" ]; }
     { page = "System"; title = "Identity & Network"; tiles = [ "pocket-id" "tinyauth" "vaultwarden" "adguard" ]; }
-    { page = "System"; title = "Dev"; tiles = [ "forgejo" "n8n" "atuin" ]; }
+    { page = "System"; title = "Dev"; tiles = [ "forgejo" "n8n" "atuin" "headlamp" ]; }
     { page = "System"; title = "Monitoring"; tiles = [ "gatus" "beszel" "scrutiny" "dozzle" "ntfy" "speedtest-tracker" "umami" "goatcounter" ]; }
   ];
 
@@ -87,6 +87,7 @@
     forgejo = { title = "Forgejo"; check = "/api/healthz"; icon = "di:forgejo"; };
     n8n = { title = "n8n"; check = "/healthz"; icon = "di:n8n"; };
     atuin = { title = "Atuin"; icon = "di:atuin"; };
+    headlamp = { title = "Headlamp"; icon = "di:headlamp"; };
     gatus = { title = "Status"; check = "/health"; icon = "di:gatus"; };
     # host services, not apps
     beszel = { title = "Beszel"; url = v: "https://${v."metrics.host"}"; icon = "di:beszel"; };

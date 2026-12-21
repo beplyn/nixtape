@@ -67,6 +67,7 @@ plugin (no floating tag).
 | Home Assistant    | `ha`       | Own                         | First visit runs onboarding (`hostNetwork: true` for LAN discovery)                         |
 | IT-Tools          | `tools`    | Tinyauth                    |                                                                                             |
 | Dozzle            | `logs`     | Tinyauth                    | Live k3s pod logs across all namespaces                                                     |
+| Headlamp          | `kube`      | Tinyauth                    | Acts as its ServiceAccount: reads everything but Secrets, can restart, scale and delete pods (`manifests/headlamp.yaml`) |
 | Prowlarr          | `prowlarr` | Tinyauth (`/api/` key)      | Add indexers; sync to `http://sonarr.sonarr.svc` and `http://radarr.radarr.svc`             |
 | Sonarr            | `sonarr`   | Tinyauth (`/api/` key)      | Root folders: `/video/series` and `/video/animes`; qBittorrent at `http://qbittorrent.qbittorrent.svc` |
 | Radarr            | `radarr`   | Tinyauth (`/api/` key)      | Root folder: `/video/movies`; qBittorrent at `http://qbittorrent.qbittorrent.svc`           |
