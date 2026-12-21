@@ -2,27 +2,29 @@
   config,
   lib,
   pkgs,
-  themeName,
-  themeTable,
   ...
 }:
 
-# OpenRGB server, every LED in the theme's colour
+# OpenRGB server, the LEDs always on the lighting profile (lighting.json, made in the GUI)
 let
   cfg = config.services.hardware.openrgb;
-  # the pastel accents wash out to near white on LEDs, so lib/themes.nix
-  # has darker, saturated takes on them
-  inherit (themeTable.${themeName}.leds) main keyboard;
+  profile = "lighting";
+  state = "/var/lib/OpenRGB";
 
-  openrgb-stylix = pkgs.writeShellApplication
+  openrgb-profile = pkgs.writeShellApplication
   {
-    name = "openrgb-stylix";
+    name = "openrgb-profile";
     runtimeInputs = [ cfg.package pkgs.coreutils pkgs.gnugrep ];
-    text = builtins.readFile ./openrgb-stylix.sh;
+    text = builtins.readFile ./openrgb-profile.sh;
   };
+
+  # OpenRGB's own switches for it: on service start, on resume, when the GUI opens
+  profileManager = builtins.toJSON (lib.genAttrs
+    [ "service_startup_profile" "resume_profile" "open_profile" ]
+    (_: { enabled = true; name = profile; }));
 in
 {
-  options.openrgb.enable = lib.mkEnableOption "OpenRGB with the LEDs in the theme's colour";
+  options.openrgb.enable = lib.mkEnableOption "OpenRGB with the LEDs on the lighting profile";
 
   config = lib.mkIf config.openrgb.enable
   {
@@ -32,28 +34,36 @@ in
       motherboard = lib.mkDefault "amd";
     };
 
-    # the CLI only talks to the local server, which the GUI uses as well
-    environment.systemPackages = [ openrgb-stylix ];
+    environment.systemPackages = [ openrgb-profile ];
 
-    # once the server has detected everything; the scheme changes on rebuild
-    systemd.services.openrgb-stylix =
+    # the repo's copy wins over a GUI save: change it in the GUI, then copy it back here
+    systemd.services.openrgb.preStart = ''
+      install -Dm644 ${./lighting.json} ${state}/profiles/${profile}.json
+      cfg=${state}/OpenRGB.json
+      [ -s "$cfg" ] || echo '{}' > "$cfg"
+      ${lib.getExe pkgs.jq} --argjson pm '${profileManager}' '.ProfileManager = ((.ProfileManager // {}) * $pm)' "$cfg" > "$cfg.new"
+      mv "$cfg.new" "$cfg"
+    '';
+
+    # and again once detection is done, which the startup switch can beat
+    systemd.services.openrgb-profile =
     {
-      description = "Paint the RGB LEDs in the theme's colour";
+      description = "Load the lighting profile into OpenRGB";
       wantedBy = [ "openrgb.service" ];
       after = [ "openrgb.service" ];
       bindsTo = [ "openrgb.service" ];
-      # a server restart resets the LEDs, so repaint after it too
+      # a server restart resets the LEDs, so reload after it too
       partOf = [ "openrgb.service" ];
-      restartTriggers = [ main keyboard ];
+      restartTriggers = [ ./lighting.json ];
       serviceConfig =
       {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStart = "${lib.getExe openrgb-stylix} ${main} ${keyboard}";
+        ExecStart = "${lib.getExe openrgb-profile} ${profile}";
         DynamicUser = true;
         # OpenRGB keeps a config dir in $HOME
-        StateDirectory = "openrgb-stylix";
-        Environment = "HOME=%S/openrgb-stylix";
+        StateDirectory = "openrgb-profile";
+        Environment = "HOME=%S/openrgb-profile";
       };
     };
 
@@ -75,6 +85,6 @@ in
     };
 
     # some controllers forget their colours over suspend
-    powerManagement.resumeCommands = "${config.systemd.package}/bin/systemctl restart --no-block openrgb-stylix.service";
+    powerManagement.resumeCommands = "${config.systemd.package}/bin/systemctl restart --no-block openrgb-profile.service";
   };
 }

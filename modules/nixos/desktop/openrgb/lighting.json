@@ -1,0 +1,2859 @@
+{
+    "controllers": [
+        {
+            "active_mode": 10,
+            "colors": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                16711680,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+            ],
+            "description": "PowerColor Red Devil V2 GPU Device",
+            "display_name": "",
+            "flags": 2,
+            "leds": [
+                {
+                    "name": "Stripe 1 1"
+                },
+                {
+                    "name": "Stripe 1 2"
+                },
+                {
+                    "name": "Stripe 1 3"
+                },
+                {
+                    "name": "Stripe 2 1"
+                },
+                {
+                    "name": "Stripe 2 2"
+                },
+                {
+                    "name": "Stripe 2 3"
+                },
+                {
+                    "name": "Hellstone 1"
+                },
+                {
+                    "name": "Hellstone 2"
+                },
+                {
+                    "name": "Hellstone 3"
+                },
+                {
+                    "name": "Hellstone 4"
+                },
+                {
+                    "name": "Hellstone 5"
+                },
+                {
+                    "name": "Hellstone 6"
+                },
+                {
+                    "name": "Hellstone 7"
+                },
+                {
+                    "name": "Hellstone 8"
+                },
+                {
+                    "name": "Hellstone 9"
+                },
+                {
+                    "name": "Hellstone 10"
+                },
+                {
+                    "name": "Hellstone 11"
+                },
+                {
+                    "name": "Hellstone 12"
+                },
+                {
+                    "name": "Hellstone 13"
+                },
+                {
+                    "name": "Hellstone 14"
+                },
+                {
+                    "name": "Devil 1"
+                },
+                {
+                    "name": "Devil 2"
+                },
+                {
+                    "name": "Devil 3"
+                },
+                {
+                    "name": "Devil 4"
+                }
+            ],
+            "location": "I2C:AMDGPU DM i2c OEM bus (/dev/i2c-8), address 0x22",
+            "modes": [
+                {
+                    "brightness": 0,
+                    "brightness_max": 0,
+                    "brightness_min": 0,
+                    "color_mode": 0,
+                    "colors_max": 0,
+                    "colors_min": 0,
+                    "direction": 0,
+                    "flags": 512,
+                    "name": "Off",
+                    "speed": 0,
+                    "speed_max": 0,
+                    "speed_min": 0
+                },
+                {
+                    "brightness": 255,
+                    "brightness_max": 255,
+                    "brightness_min": 0,
+                    "color_mode": 1,
+                    "colors_max": 0,
+                    "colors_min": 0,
+                    "direction": 0,
+                    "flags": 560,
+                    "name": "Custom",
+                    "speed": 1,
+                    "speed_max": 0,
+                    "speed_min": 0
+                },
+                {
+                    "brightness": 255,
+                    "brightness_max": 255,
+                    "brightness_min": 0,
+                    "color_mode": 1,
+                    "colors_max": 0,
+                    "colors_min": 0,
+                    "direction": 0,
+                    "flags": 561,
+                    "name": "Breathing",
+                    "speed": 50,
+                    "speed_max": 0,
+                    "speed_min": 255
+                },
+                {
+                    "brightness": 255,
+                    "brightness_max": 255,
+                    "brightness_min": 0,
+                    "color_mode": 0,
+                    "colors_max": 0,
+                    "colors_min": 0,
+                    "direction": 0,
+                    "flags": 529,
+                    "name": "Secret Rainbow",
+                    "speed": 50,
+                    "speed_max": 0,
+                    "speed_min": 255
+                },
+                {
+                    "brightness": 255,
+                    "brightness_max": 255,
+                    "brightness_min": 0,
+                    "color_mode": 0,
+                    "colors_max": 0,
+                    "colors_min": 0,
+                    "direction": 0,
+                    "flags": 529,
+                    "name": "Radiance",
+                    "speed": 50,
+                    "speed_max": 0,
+                    "speed_min": 255
+                },
+                {
+                    "brightness": 255,
+                    "brightness_max": 255,
+                    "brightness_min": 0,
+                    "color_mode": 0,
+                    "colors_max": 0,
+                    "colors_min": 0,
+                    "direction": 0,
+                    "flags": 529,
+                    "name": "Diffuse",
+                    "speed": 50,
+                    "speed_max": 0,
+                    "speed_min": 255
+                },
+                {
+                    "brightness": 255,
+                    "brightness_max": 255,
+                    "brightness_min": 0,
+                    "color_mode": 0,
+                    "colors_max": 0,
+                    "colors_min": 0,
+                    "direction": 0,
+                    "flags": 529,
+                    "name": "Color Shift",
+                    "speed": 50,
+                    "speed_max": 0,
+                    "speed_min": 255
+                },
+                {
+                    "brightness": 255,
+                    "brightness_max": 255,
+                    "brightness_min": 0,
+                    "color_mode": 1,
+                    "colors_max": 0,
+                    "colors_min": 0,
+                    "direction": 0,
+                    "flags": 561,
+                    "name": "Meteor",
+                    "speed": 50,
+                    "speed_max": 0,
+                    "speed_min": 255
+                },
+                {
+                    "brightness": 255,
+                    "brightness_max": 255,
+                    "brightness_min": 0,
+                    "color_mode": 1,
+                    "colors_max": 0,
+                    "colors_min": 0,
+                    "direction": 0,
+                    "flags": 561,
+                    "name": "Ripple",
+                    "speed": 50,
+                    "speed_max": 0,
+                    "speed_min": 255
+                },
+                {
+                    "brightness": 255,
+                    "brightness_max": 255,
+                    "brightness_min": 0,
+                    "color_mode": 0,
+                    "colors_max": 0,
+                    "colors_min": 0,
+                    "direction": 0,
+                    "flags": 529,
+                    "name": "Rainbow",
+                    "speed": 50,
+                    "speed_max": 0,
+                    "speed_min": 255
+                },
+                {
+                    "brightness": 0,
+                    "brightness_max": 0,
+                    "brightness_min": 0,
+                    "color_mode": 0,
+                    "colors_max": 0,
+                    "colors_min": 0,
+                    "direction": 0,
+                    "flags": 512,
+                    "name": "Sync with motherboard",
+                    "speed": 0,
+                    "speed_max": 0,
+                    "speed_min": 0
+                }
+            ],
+            "name": "PowerColor Red Devil RX7900XTX",
+            "serial": "",
+            "type": 2,
+            "vendor": "PowerColor",
+            "version": "",
+            "zones": [
+                {
+                    "display_name": "",
+                    "flags": 0,
+                    "leds_count": 3,
+                    "leds_max": 3,
+                    "leds_min": 3,
+                    "matrix_map": {
+                        "height": 0,
+                        "width": 0
+                    },
+                    "name": "Stripe 1",
+                    "type": 1
+                },
+                {
+                    "display_name": "",
+                    "flags": 0,
+                    "leds_count": 3,
+                    "leds_max": 3,
+                    "leds_min": 3,
+                    "matrix_map": {
+                        "height": 0,
+                        "width": 0
+                    },
+                    "name": "Stripe 2",
+                    "type": 1
+                },
+                {
+                    "display_name": "",
+                    "flags": 0,
+                    "leds_count": 14,
+                    "leds_max": 14,
+                    "leds_min": 14,
+                    "matrix_map": {
+                        "height": 2,
+                        "map": [
+                            0,
+                            1,
+                            2,
+                            3,
+                            4,
+                            5,
+                            6,
+                            13,
+                            12,
+                            11,
+                            10,
+                            9,
+                            8,
+                            7
+                        ],
+                        "width": 7
+                    },
+                    "name": "Hellstone",
+                    "type": 2
+                },
+                {
+                    "display_name": "",
+                    "flags": 0,
+                    "leds_count": 4,
+                    "leds_max": 4,
+                    "leds_min": 4,
+                    "matrix_map": {
+                        "height": 0,
+                        "width": 0
+                    },
+                    "name": "Devil",
+                    "type": 1
+                }
+            ]
+        },
+        {
+            "active_mode": 1,
+            "colors": [
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76,
+                76
+            ],
+            "configuration": {
+                "configuration": {
+                    "calibration_d_led1": "GRB",
+                    "calibration_d_led2": "GRB",
+                    "calibration_enabled": false,
+                    "calibration_mainboard": "BGR",
+                    "gen2_d_led1": false,
+                    "gen2_d_led2": false,
+                    "persist_lighting_on_exit": false
+                },
+                "schema": {
+                    "calibration_d_led1": {
+                        "default": "GRB",
+                        "description": "RGB channel order used by this output. INVALID indicates malformed or unavailable controller calibration and cannot be selected by the user.",
+                        "enum": [
+                            "OFF",
+                            "RGB",
+                            "RBG",
+                            "GRB",
+                            "GBR",
+                            "BRG",
+                            "BGR",
+                            "INVALID"
+                        ],
+                        "order": 31,
+                        "title": "ARGB_V2_1/ARGB_V2_3 Color Order",
+                        "type": "string"
+                    },
+                    "calibration_d_led2": {
+                        "default": "GRB",
+                        "description": "RGB channel order used by this output. INVALID indicates malformed or unavailable controller calibration and cannot be selected by the user.",
+                        "enum": [
+                            "OFF",
+                            "RGB",
+                            "RBG",
+                            "GRB",
+                            "GBR",
+                            "BRG",
+                            "BGR",
+                            "INVALID"
+                        ],
+                        "order": 32,
+                        "title": "ARGB_V2_2 Color Order",
+                        "type": "string"
+                    },
+                    "calibration_enabled": {
+                        "default": false,
+                        "description": "Apply the selected RGB channel orders to the controller calibration. Disabling this setting does not restore an earlier calibration.",
+                        "order": 30,
+                        "title": "Override RGB Calibration",
+                        "type": "bool"
+                    },
+                    "calibration_mainboard": {
+                        "default": "BGR",
+                        "description": "RGB channel order used by this output. INVALID indicates malformed or unavailable controller calibration and cannot be selected by the user.",
+                        "enum": [
+                            "OFF",
+                            "RGB",
+                            "RBG",
+                            "GRB",
+                            "GBR",
+                            "BRG",
+                            "BGR",
+                            "INVALID"
+                        ],
+                        "order": 37,
+                        "title": "LED_C(x) Color Order",
+                        "type": "string"
+                    },
+                    "gen2_d_led1": {
+                        "default": false,
+                        "description": "Automatically detect Gen2 ARGB devices on this header",
+                        "order": 10,
+                        "title": "Gen2 ARGB - ARGB_V2_1/ARGB_V2_3",
+                        "type": "bool"
+                    },
+                    "gen2_d_led2": {
+                        "default": false,
+                        "description": "Automatically detect Gen2 ARGB devices on this header",
+                        "order": 11,
+                        "title": "Gen2 ARGB - ARGB_V2_2",
+                        "type": "bool"
+                    },
+                    "persist_lighting_on_exit": {
+                        "default": false,
+                        "description": "Save the current hardware lighting state to flash when OpenRGB closes",
+                        "order": 20,
+                        "title": "Persist Lighting on Exit",
+                        "type": "bool"
+                    }
+                }
+            },
+            "description": "IT5701-GIGABYTE V8.0.37.2",
+            "display_name": "",
+            "flags": 33685506,
+            "leds": [
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 1"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 2"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 3"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 4"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 5"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 6"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 7"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 8"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 9"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 10"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 11"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 12"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 13"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 14"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 15"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 16"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 17"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 18"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 19"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 20"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 21"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 22"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 23"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 24"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 25"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 26"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 27"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 28"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 29"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 30"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 31"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 32"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 33"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 34"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 35"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 36"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 37"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 38"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 39"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 40"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 41"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 42"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 43"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 44"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 45"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 46"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 47"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 48"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 49"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 50"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 51"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 52"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 53"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 54"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 55"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 56"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 57"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 58"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 59"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 60"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 61"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 62"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 63"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 64"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 65"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 66"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 67"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 68"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 69"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 70"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 71"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 72"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 73"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 74"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 75"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 76"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 77"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 78"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 79"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 80"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 81"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 82"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 83"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 84"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 85"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 86"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 87"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 88"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 89"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 90"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 91"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 92"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 93"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 94"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 95"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 96"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 97"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 98"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 99"
+                },
+                {
+                    "name": "ARGB_V2_1/ARGB_V2_3, LED 100"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 1"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 2"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 3"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 4"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 5"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 6"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 7"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 8"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 9"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 10"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 11"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 12"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 13"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 14"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 15"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 16"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 17"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 18"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 19"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 20"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 21"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 22"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 23"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 24"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 25"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 26"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 27"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 28"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 29"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 30"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 31"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 32"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 33"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 34"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 35"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 36"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 37"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 38"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 39"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 40"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 41"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 42"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 43"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 44"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 45"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 46"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 47"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 48"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 49"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 50"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 51"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 52"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 53"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 54"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 55"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 56"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 57"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 58"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 59"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 60"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 61"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 62"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 63"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 64"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 65"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 66"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 67"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 68"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 69"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 70"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 71"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 72"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 73"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 74"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 75"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 76"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 77"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 78"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 79"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 80"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 81"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 82"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 83"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 84"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 85"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 86"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 87"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 88"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 89"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 90"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 91"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 92"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 93"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 94"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 95"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 96"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 97"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 98"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 99"
+                },
+                {
+                    "name": "ARGB_V2_2, LED 100"
+                },
+                {
+                    "name": "LED_C"
+                }
+            ],
+            "location": "HID: /dev/hidraw9",
+            "modes": [
+                {
+                    "brightness": 255,
+                    "brightness_max": 255,
+                    "brightness_min": 0,
+                    "color_mode": 1,
+                    "colors_max": 0,
+                    "colors_min": 0,
+                    "direction": 0,
+                    "flags": 48,
+                    "name": "Direct",
+                    "speed": 0,
+                    "speed_max": 0,
+                    "speed_min": 0
+                },
+                {
+                    "brightness": 255,
+                    "brightness_max": 255,
+                    "brightness_min": 0,
+                    "color_mode": 2,
+                    "colors": [
+                        3342362
+                    ],
+                    "colors_max": 1,
+                    "colors_min": 1,
+                    "direction": 0,
+                    "flags": 336,
+                    "name": "Static",
+                    "speed": 0,
+                    "speed_max": 0,
+                    "speed_min": 0
+                },
+                {
+                    "brightness": 100,
+                    "brightness_max": 100,
+                    "brightness_min": 0,
+                    "color_mode": 2,
+                    "colors": [
+                        0
+                    ],
+                    "colors_max": 1,
+                    "colors_min": 1,
+                    "direction": 0,
+                    "flags": 465,
+                    "name": "Breathing",
+                    "speed": 4,
+                    "speed_max": 0,
+                    "speed_min": 9
+                },
+                {
+                    "brightness": 255,
+                    "brightness_max": 255,
+                    "brightness_min": 0,
+                    "color_mode": 2,
+                    "colors": [
+                        0
+                    ],
+                    "colors_max": 1,
+                    "colors_min": 1,
+                    "direction": 0,
+                    "flags": 465,
+                    "name": "Flashing",
+                    "speed": 4,
+                    "speed_max": 0,
+                    "speed_min": 9
+                },
+                {
+                    "brightness": 255,
+                    "brightness_max": 255,
+                    "brightness_min": 0,
+                    "color_mode": 0,
+                    "colors_max": 0,
+                    "colors_min": 0,
+                    "direction": 0,
+                    "flags": 273,
+                    "name": "Color Cycle",
+                    "speed": 4,
+                    "speed_max": 0,
+                    "speed_min": 9
+                },
+                {
+                    "brightness": 255,
+                    "brightness_max": 255,
+                    "brightness_min": 0,
+                    "color_mode": 2,
+                    "colors": [
+                        0
+                    ],
+                    "colors_max": 1,
+                    "colors_min": 1,
+                    "direction": 0,
+                    "flags": 465,
+                    "name": "Double Flash",
+                    "speed": 4,
+                    "speed_max": 0,
+                    "speed_min": 9
+                },
+                {
+                    "brightness": 255,
+                    "brightness_max": 255,
+                    "brightness_min": 0,
+                    "color_mode": 0,
+                    "colors_max": 0,
+                    "colors_min": 0,
+                    "direction": 0,
+                    "flags": 272,
+                    "name": "Random",
+                    "speed": 0,
+                    "speed_max": 0,
+                    "speed_min": 0
+                }
+            ],
+            "name": "B650 EAGLE AX",
+            "serial": "0x57010100",
+            "type": 0,
+            "vendor": "Gigabyte",
+            "version": "8.0.37.2",
+            "zones": [
+                {
+                    "active_mode": -1,
+                    "display_name": "",
+                    "flags": 4158,
+                    "leds_count": 100,
+                    "leds_max": 256,
+                    "leds_min": 0,
+                    "matrix_map": {
+                        "height": 0,
+                        "width": 0
+                    },
+                    "modes": [
+                        {
+                            "brightness": 255,
+                            "brightness_max": 255,
+                            "brightness_min": 0,
+                            "color_mode": 1,
+                            "colors_max": 0,
+                            "colors_min": 0,
+                            "direction": 0,
+                            "flags": 48,
+                            "name": "Direct",
+                            "speed": 0,
+                            "speed_max": 0,
+                            "speed_min": 0
+                        },
+                        {
+                            "brightness": 255,
+                            "brightness_max": 255,
+                            "brightness_min": 0,
+                            "color_mode": 2,
+                            "colors": [
+                                0
+                            ],
+                            "colors_max": 1,
+                            "colors_min": 1,
+                            "direction": 0,
+                            "flags": 336,
+                            "name": "Static",
+                            "speed": 0,
+                            "speed_max": 0,
+                            "speed_min": 0
+                        },
+                        {
+                            "brightness": 100,
+                            "brightness_max": 100,
+                            "brightness_min": 0,
+                            "color_mode": 2,
+                            "colors": [
+                                0
+                            ],
+                            "colors_max": 1,
+                            "colors_min": 1,
+                            "direction": 0,
+                            "flags": 465,
+                            "name": "Breathing",
+                            "speed": 4,
+                            "speed_max": 0,
+                            "speed_min": 9
+                        },
+                        {
+                            "brightness": 255,
+                            "brightness_max": 255,
+                            "brightness_min": 0,
+                            "color_mode": 2,
+                            "colors": [
+                                0
+                            ],
+                            "colors_max": 1,
+                            "colors_min": 1,
+                            "direction": 0,
+                            "flags": 465,
+                            "name": "Flashing",
+                            "speed": 4,
+                            "speed_max": 0,
+                            "speed_min": 9
+                        },
+                        {
+                            "brightness": 255,
+                            "brightness_max": 255,
+                            "brightness_min": 0,
+                            "color_mode": 0,
+                            "colors_max": 0,
+                            "colors_min": 0,
+                            "direction": 0,
+                            "flags": 273,
+                            "name": "Color Cycle",
+                            "speed": 4,
+                            "speed_max": 0,
+                            "speed_min": 9
+                        },
+                        {
+                            "brightness": 255,
+                            "brightness_max": 255,
+                            "brightness_min": 0,
+                            "color_mode": 2,
+                            "colors": [
+                                0
+                            ],
+                            "colors_max": 1,
+                            "colors_min": 1,
+                            "direction": 0,
+                            "flags": 465,
+                            "name": "Double Flash",
+                            "speed": 4,
+                            "speed_max": 0,
+                            "speed_min": 9
+                        },
+                        {
+                            "brightness": 255,
+                            "brightness_max": 255,
+                            "brightness_min": 0,
+                            "color_mode": 0,
+                            "colors_max": 0,
+                            "colors_min": 0,
+                            "direction": 0,
+                            "flags": 272,
+                            "name": "Random",
+                            "speed": 0,
+                            "speed_max": 0,
+                            "speed_min": 0
+                        }
+                    ],
+                    "name": "ARGB_V2_1/ARGB_V2_3",
+                    "type": 1
+                },
+                {
+                    "active_mode": -1,
+                    "display_name": "",
+                    "flags": 4158,
+                    "leds_count": 100,
+                    "leds_max": 256,
+                    "leds_min": 0,
+                    "matrix_map": {
+                        "height": 0,
+                        "width": 0
+                    },
+                    "modes": [
+                        {
+                            "brightness": 255,
+                            "brightness_max": 255,
+                            "brightness_min": 0,
+                            "color_mode": 1,
+                            "colors_max": 0,
+                            "colors_min": 0,
+                            "direction": 0,
+                            "flags": 48,
+                            "name": "Direct",
+                            "speed": 0,
+                            "speed_max": 0,
+                            "speed_min": 0
+                        },
+                        {
+                            "brightness": 255,
+                            "brightness_max": 255,
+                            "brightness_min": 0,
+                            "color_mode": 2,
+                            "colors": [
+                                0
+                            ],
+                            "colors_max": 1,
+                            "colors_min": 1,
+                            "direction": 0,
+                            "flags": 336,
+                            "name": "Static",
+                            "speed": 0,
+                            "speed_max": 0,
+                            "speed_min": 0
+                        },
+                        {
+                            "brightness": 100,
+                            "brightness_max": 100,
+                            "brightness_min": 0,
+                            "color_mode": 2,
+                            "colors": [
+                                0
+                            ],
+                            "colors_max": 1,
+                            "colors_min": 1,
+                            "direction": 0,
+                            "flags": 465,
+                            "name": "Breathing",
+                            "speed": 4,
+                            "speed_max": 0,
+                            "speed_min": 9
+                        },
+                        {
+                            "brightness": 255,
+                            "brightness_max": 255,
+                            "brightness_min": 0,
+                            "color_mode": 2,
+                            "colors": [
+                                0
+                            ],
+                            "colors_max": 1,
+                            "colors_min": 1,
+                            "direction": 0,
+                            "flags": 465,
+                            "name": "Flashing",
+                            "speed": 4,
+                            "speed_max": 0,
+                            "speed_min": 9
+                        },
+                        {
+                            "brightness": 255,
+                            "brightness_max": 255,
+                            "brightness_min": 0,
+                            "color_mode": 0,
+                            "colors_max": 0,
+                            "colors_min": 0,
+                            "direction": 0,
+                            "flags": 273,
+                            "name": "Color Cycle",
+                            "speed": 4,
+                            "speed_max": 0,
+                            "speed_min": 9
+                        },
+                        {
+                            "brightness": 255,
+                            "brightness_max": 255,
+                            "brightness_min": 0,
+                            "color_mode": 2,
+                            "colors": [
+                                0
+                            ],
+                            "colors_max": 1,
+                            "colors_min": 1,
+                            "direction": 0,
+                            "flags": 465,
+                            "name": "Double Flash",
+                            "speed": 4,
+                            "speed_max": 0,
+                            "speed_min": 9
+                        },
+                        {
+                            "brightness": 255,
+                            "brightness_max": 255,
+                            "brightness_min": 0,
+                            "color_mode": 0,
+                            "colors_max": 0,
+                            "colors_min": 0,
+                            "direction": 0,
+                            "flags": 272,
+                            "name": "Random",
+                            "speed": 0,
+                            "speed_max": 0,
+                            "speed_min": 0
+                        }
+                    ],
+                    "name": "ARGB_V2_2",
+                    "type": 1
+                },
+                {
+                    "active_mode": -1,
+                    "display_name": "",
+                    "flags": 0,
+                    "leds_count": 1,
+                    "leds_max": 1,
+                    "leds_min": 1,
+                    "matrix_map": {
+                        "height": 0,
+                        "width": 0
+                    },
+                    "modes": [
+                        {
+                            "brightness": 255,
+                            "brightness_max": 255,
+                            "brightness_min": 0,
+                            "color_mode": 1,
+                            "colors_max": 0,
+                            "colors_min": 0,
+                            "direction": 0,
+                            "flags": 48,
+                            "name": "Direct",
+                            "speed": 0,
+                            "speed_max": 0,
+                            "speed_min": 0
+                        },
+                        {
+                            "brightness": 255,
+                            "brightness_max": 255,
+                            "brightness_min": 0,
+                            "color_mode": 2,
+                            "colors": [
+                                0
+                            ],
+                            "colors_max": 1,
+                            "colors_min": 1,
+                            "direction": 0,
+                            "flags": 336,
+                            "name": "Static",
+                            "speed": 0,
+                            "speed_max": 0,
+                            "speed_min": 0
+                        },
+                        {
+                            "brightness": 100,
+                            "brightness_max": 100,
+                            "brightness_min": 0,
+                            "color_mode": 2,
+                            "colors": [
+                                0
+                            ],
+                            "colors_max": 1,
+                            "colors_min": 1,
+                            "direction": 0,
+                            "flags": 465,
+                            "name": "Breathing",
+                            "speed": 4,
+                            "speed_max": 0,
+                            "speed_min": 9
+                        },
+                        {
+                            "brightness": 255,
+                            "brightness_max": 255,
+                            "brightness_min": 0,
+                            "color_mode": 2,
+                            "colors": [
+                                0
+                            ],
+                            "colors_max": 1,
+                            "colors_min": 1,
+                            "direction": 0,
+                            "flags": 465,
+                            "name": "Flashing",
+                            "speed": 4,
+                            "speed_max": 0,
+                            "speed_min": 9
+                        },
+                        {
+                            "brightness": 255,
+                            "brightness_max": 255,
+                            "brightness_min": 0,
+                            "color_mode": 0,
+                            "colors_max": 0,
+                            "colors_min": 0,
+                            "direction": 0,
+                            "flags": 273,
+                            "name": "Color Cycle",
+                            "speed": 4,
+                            "speed_max": 0,
+                            "speed_min": 9
+                        },
+                        {
+                            "brightness": 255,
+                            "brightness_max": 255,
+                            "brightness_min": 0,
+                            "color_mode": 2,
+                            "colors": [
+                                0
+                            ],
+                            "colors_max": 1,
+                            "colors_min": 1,
+                            "direction": 0,
+                            "flags": 465,
+                            "name": "Double Flash",
+                            "speed": 4,
+                            "speed_max": 0,
+                            "speed_min": 9
+                        },
+                        {
+                            "brightness": 255,
+                            "brightness_max": 255,
+                            "brightness_min": 0,
+                            "color_mode": 0,
+                            "colors_max": 0,
+                            "colors_min": 0,
+                            "direction": 0,
+                            "flags": 272,
+                            "name": "Random",
+                            "speed": 0,
+                            "speed_max": 0,
+                            "speed_min": 0
+                        }
+                    ],
+                    "name": "LED_C",
+                    "type": 0
+                }
+            ]
+        },
+        {
+            "active_mode": 0,
+            "colors": [
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808,
+                16711808
+            ],
+            "description": "Mountain Everest Keyboard",
+            "display_name": "",
+            "flags": 2,
+            "leds": [
+                {
+                    "name": "Key: Escape"
+                },
+                {
+                    "name": "Key: `"
+                },
+                {
+                    "name": "Key: Tab"
+                },
+                {
+                    "name": "Key: Caps Lock"
+                },
+                {
+                    "name": "Key: Left Shift"
+                },
+                {
+                    "name": "Key: Left Control"
+                },
+                {
+                    "name": "Key: 1"
+                },
+                {
+                    "name": "Key: Left Windows"
+                },
+                {
+                    "name": "Key: F1"
+                },
+                {
+                    "name": "Key: 2"
+                },
+                {
+                    "name": "Key: Q"
+                },
+                {
+                    "name": "Key: A"
+                },
+                {
+                    "name": "Key: Z"
+                },
+                {
+                    "name": "Key: Left Alt"
+                },
+                {
+                    "name": "Key: F2"
+                },
+                {
+                    "name": "Key: 3"
+                },
+                {
+                    "name": "Key: W"
+                },
+                {
+                    "name": "Key: S"
+                },
+                {
+                    "name": "Key: X"
+                },
+                {
+                    "name": "Key: F3"
+                },
+                {
+                    "name": "Key: 4"
+                },
+                {
+                    "name": "Key: E"
+                },
+                {
+                    "name": "Key: D"
+                },
+                {
+                    "name": "Key: C"
+                },
+                {
+                    "name": "Key: F4"
+                },
+                {
+                    "name": "Key: 5"
+                },
+                {
+                    "name": "Key: R"
+                },
+                {
+                    "name": "Key: F"
+                },
+                {
+                    "name": "Key: V"
+                },
+                {
+                    "name": "Key: 6"
+                },
+                {
+                    "name": "Key: F5"
+                },
+                {
+                    "name": "Key: 7"
+                },
+                {
+                    "name": "Key: T"
+                },
+                {
+                    "name": "Key: G"
+                },
+                {
+                    "name": "Key: B"
+                },
+                {
+                    "name": "Key: Space"
+                },
+                {
+                    "name": "Key: F6"
+                },
+                {
+                    "name": "Key: 8"
+                },
+                {
+                    "name": "Key: Y"
+                },
+                {
+                    "name": "Key: H"
+                },
+                {
+                    "name": "Key: F7"
+                },
+                {
+                    "name": "Key: 9"
+                },
+                {
+                    "name": "Key: U"
+                },
+                {
+                    "name": "Key: J"
+                },
+                {
+                    "name": "Key: N"
+                },
+                {
+                    "name": "Key: F8"
+                },
+                {
+                    "name": "Key: 0"
+                },
+                {
+                    "name": "Key: I"
+                },
+                {
+                    "name": "Key: K"
+                },
+                {
+                    "name": "Key: M"
+                },
+                {
+                    "name": "Key: O"
+                },
+                {
+                    "name": "Key: L"
+                },
+                {
+                    "name": "Key: ,"
+                },
+                {
+                    "name": "Key: F9"
+                },
+                {
+                    "name": "Key: -"
+                },
+                {
+                    "name": "Key: P"
+                },
+                {
+                    "name": "Key: ;"
+                },
+                {
+                    "name": "Key: ."
+                },
+                {
+                    "name": "Key: Right Alt"
+                },
+                {
+                    "name": "Key: F10"
+                },
+                {
+                    "name": "Key: ="
+                },
+                {
+                    "name": "Key: ["
+                },
+                {
+                    "name": "Key: '"
+                },
+                {
+                    "name": "Key: /"
+                },
+                {
+                    "name": "Key: Right Windows"
+                },
+                {
+                    "name": "Key: F11"
+                },
+                {
+                    "name": "Key: Backspace"
+                },
+                {
+                    "name": "Key: ]"
+                },
+                {
+                    "name": "Key: Right Shift"
+                },
+                {
+                    "name": "Key: Right Fn"
+                },
+                {
+                    "name": "Key: F12"
+                },
+                {
+                    "name": "Key: \\ (ANSI)"
+                },
+                {
+                    "name": "Key: Enter"
+                },
+                {
+                    "name": "Key: Right Control"
+                },
+                {
+                    "name": "Key: Print Screen"
+                },
+                {
+                    "name": "Key: Insert"
+                },
+                {
+                    "name": "Key: Delete"
+                },
+                {
+                    "name": "Key: Left Arrow"
+                },
+                {
+                    "name": "Key: Scroll Lock"
+                },
+                {
+                    "name": "Key: Home"
+                },
+                {
+                    "name": "Key: End"
+                },
+                {
+                    "name": "Key: Up Arrow"
+                },
+                {
+                    "name": "Key: Down Arrow"
+                },
+                {
+                    "name": "Key: Pause/Break"
+                },
+                {
+                    "name": "Key: Page Up"
+                },
+                {
+                    "name": "Key: Page Down"
+                },
+                {
+                    "name": "Key: Right Arrow"
+                },
+                {
+                    "name": "Key: Num Lock"
+                },
+                {
+                    "name": "Key: Number Pad 7"
+                },
+                {
+                    "name": "Key: Number Pad 4"
+                },
+                {
+                    "name": "Key: Number Pad 1"
+                },
+                {
+                    "name": "Key: Number Pad 0"
+                },
+                {
+                    "name": "Key: Number Pad /"
+                },
+                {
+                    "name": "Key: Number Pad 8"
+                },
+                {
+                    "name": "Key: Number Pad 5"
+                },
+                {
+                    "name": "Key: Number Pad 2"
+                },
+                {
+                    "name": "Key: Number Pad *"
+                },
+                {
+                    "name": "Key: Number Pad 9"
+                },
+                {
+                    "name": "Key: Number Pad 6"
+                },
+                {
+                    "name": "Key: Number Pad 3"
+                },
+                {
+                    "name": "Key: Number Pad ."
+                },
+                {
+                    "name": "Key: Number Pad -"
+                },
+                {
+                    "name": "Key: Number Pad +"
+                },
+                {
+                    "name": "Key: Number Pad Enter"
+                },
+                {
+                    "name": "Keyboard Edge LED:1"
+                },
+                {
+                    "name": "Keyboard Edge LED:2"
+                },
+                {
+                    "name": "Keyboard Edge LED:3"
+                },
+                {
+                    "name": "Keyboard Edge LED:4"
+                },
+                {
+                    "name": "Keyboard Edge LED:5"
+                },
+                {
+                    "name": "Keyboard Edge LED:6"
+                },
+                {
+                    "name": "Keyboard Edge LED:7"
+                },
+                {
+                    "name": "Keyboard Edge LED:8"
+                },
+                {
+                    "name": "Keyboard Edge LED:9"
+                },
+                {
+                    "name": "Keyboard Edge LED:10"
+                },
+                {
+                    "name": "Keyboard Edge LED:11"
+                },
+                {
+                    "name": "Keyboard Edge LED:12"
+                },
+                {
+                    "name": "Keyboard Edge LED:13"
+                },
+                {
+                    "name": "Keyboard Edge LED:14"
+                },
+                {
+                    "name": "Keyboard Edge LED:15"
+                },
+                {
+                    "name": "Keyboard Edge LED:16"
+                },
+                {
+                    "name": "Keyboard Edge LED:17"
+                },
+                {
+                    "name": "Keyboard Edge LED:18"
+                },
+                {
+                    "name": "Keyboard Edge LED:19"
+                },
+                {
+                    "name": "Keyboard Edge LED:20"
+                },
+                {
+                    "name": "Keyboard Edge LED:21"
+                },
+                {
+                    "name": "Keyboard Edge LED:22"
+                },
+                {
+                    "name": "Keyboard Edge LED:23"
+                },
+                {
+                    "name": "Keyboard Edge LED:24"
+                },
+                {
+                    "name": "Keyboard Edge LED:25"
+                },
+                {
+                    "name": "Keyboard Edge LED:26"
+                },
+                {
+                    "name": "Keyboard Edge LED:27"
+                },
+                {
+                    "name": "Keyboard Edge LED:28"
+                },
+                {
+                    "name": "Keyboard Edge LED:29"
+                },
+                {
+                    "name": "Keyboard Edge LED:30"
+                },
+                {
+                    "name": "Keyboard Edge LED:31"
+                },
+                {
+                    "name": "Keyboard Edge LED:32"
+                },
+                {
+                    "name": "Numpad Edge LED:1"
+                },
+                {
+                    "name": "Numpad Edge LED:2"
+                },
+                {
+                    "name": "Numpad Edge LED:3"
+                },
+                {
+                    "name": "Numpad Edge LED:4"
+                },
+                {
+                    "name": "Numpad Edge LED:5"
+                },
+                {
+                    "name": "Numpad Edge LED:6"
+                },
+                {
+                    "name": "Numpad Edge LED:7"
+                },
+                {
+                    "name": "Numpad Edge LED:8"
+                },
+                {
+                    "name": "Numpad Edge LED:9"
+                },
+                {
+                    "name": "Numpad Edge LED:10"
+                },
+                {
+                    "name": "Numpad Edge LED:11"
+                },
+                {
+                    "name": "Numpad Edge LED:12"
+                },
+                {
+                    "name": "Numpad Edge LED:13"
+                },
+                {
+                    "name": "Numpad Edge LED:14"
+                },
+                {
+                    "name": "Wheel Selector LED"
+                }
+            ],
+            "location": "HID: /dev/hidraw3",
+            "modes": [
+                {
+                    "brightness": 0,
+                    "brightness_max": 0,
+                    "brightness_min": 0,
+                    "color_mode": 1,
+                    "colors_max": 0,
+                    "colors_min": 0,
+                    "direction": 0,
+                    "flags": 32,
+                    "name": "Direct",
+                    "speed": 0,
+                    "speed_max": 0,
+                    "speed_min": 0
+                },
+                {
+                    "brightness": 100,
+                    "brightness_max": 100,
+                    "brightness_min": 0,
+                    "color_mode": 1,
+                    "colors_max": 0,
+                    "colors_min": 0,
+                    "direction": 0,
+                    "flags": 304,
+                    "name": "Custom",
+                    "speed": 0,
+                    "speed_max": 0,
+                    "speed_min": 0
+                },
+                {
+                    "brightness": 0,
+                    "brightness_max": 0,
+                    "brightness_min": 0,
+                    "color_mode": 0,
+                    "colors_max": 0,
+                    "colors_min": 0,
+                    "direction": 0,
+                    "flags": 256,
+                    "name": "Off",
+                    "speed": 0,
+                    "speed_max": 0,
+                    "speed_min": 0
+                },
+                {
+                    "brightness": 100,
+                    "brightness_max": 100,
+                    "brightness_min": 0,
+                    "color_mode": 2,
+                    "colors": [
+                        0
+                    ],
+                    "colors_max": 1,
+                    "colors_min": 1,
+                    "direction": 0,
+                    "flags": 336,
+                    "name": "Static",
+                    "speed": 0,
+                    "speed_max": 0,
+                    "speed_min": 0
+                },
+                {
+                    "brightness": 100,
+                    "brightness_max": 100,
+                    "brightness_min": 0,
+                    "color_mode": 3,
+                    "colors_max": 0,
+                    "colors_min": 0,
+                    "direction": 0,
+                    "flags": 407,
+                    "name": "Rainbow Wave",
+                    "speed": 3,
+                    "speed_max": 4,
+                    "speed_min": 0
+                },
+                {
+                    "brightness": 100,
+                    "brightness_max": 100,
+                    "brightness_min": 0,
+                    "color_mode": 2,
+                    "colors": [
+                        0,
+                        0
+                    ],
+                    "colors_max": 2,
+                    "colors_min": 1,
+                    "direction": 0,
+                    "flags": 343,
+                    "name": "ColorWave",
+                    "speed": 3,
+                    "speed_max": 4,
+                    "speed_min": 0
+                },
+                {
+                    "brightness": 100,
+                    "brightness_max": 100,
+                    "brightness_min": 0,
+                    "color_mode": 2,
+                    "colors": [
+                        0
+                    ],
+                    "colors_max": 1,
+                    "colors_min": 1,
+                    "direction": 0,
+                    "flags": 467,
+                    "name": "Tornado",
+                    "speed": 3,
+                    "speed_max": 4,
+                    "speed_min": 0
+                },
+                {
+                    "brightness": 100,
+                    "brightness_max": 100,
+                    "brightness_min": 0,
+                    "color_mode": 2,
+                    "colors": [
+                        0,
+                        0
+                    ],
+                    "colors_max": 2,
+                    "colors_min": 1,
+                    "direction": 0,
+                    "flags": 465,
+                    "name": "Breathing",
+                    "speed": 3,
+                    "speed_max": 4,
+                    "speed_min": 0
+                },
+                {
+                    "brightness": 100,
+                    "brightness_max": 100,
+                    "brightness_min": 0,
+                    "color_mode": 2,
+                    "colors": [
+                        0,
+                        0
+                    ],
+                    "colors_max": 2,
+                    "colors_min": 1,
+                    "direction": 0,
+                    "flags": 337,
+                    "name": "Reactive",
+                    "speed": 3,
+                    "speed_max": 4,
+                    "speed_min": 0
+                },
+                {
+                    "brightness": 100,
+                    "brightness_max": 100,
+                    "brightness_min": 0,
+                    "color_mode": 2,
+                    "colors": [
+                        0,
+                        0
+                    ],
+                    "colors_max": 2,
+                    "colors_min": 1,
+                    "direction": 0,
+                    "flags": 337,
+                    "name": "Matrix",
+                    "speed": 3,
+                    "speed_max": 4,
+                    "speed_min": 0
+                }
+            ],
+            "name": "Mountain Everest",
+            "serial": "",
+            "type": 5,
+            "vendor": "Mountain",
+            "version": "",
+            "zones": [
+                {
+                    "display_name": "",
+                    "flags": 0,
+                    "leds_count": 87,
+                    "leds_max": 87,
+                    "leds_min": 87,
+                    "matrix_map": {
+                        "height": 6,
+                        "map": [
+                            0,
+                            4294967295,
+                            8,
+                            14,
+                            19,
+                            24,
+                            4294967295,
+                            30,
+                            36,
+                            40,
+                            45,
+                            4294967295,
+                            53,
+                            59,
+                            65,
+                            70,
+                            74,
+                            78,
+                            83,
+                            1,
+                            6,
+                            9,
+                            15,
+                            20,
+                            25,
+                            29,
+                            31,
+                            37,
+                            41,
+                            46,
+                            4294967295,
+                            54,
+                            60,
+                            66,
+                            4294967295,
+                            75,
+                            79,
+                            84,
+                            2,
+                            4294967295,
+                            10,
+                            16,
+                            21,
+                            26,
+                            4294967295,
+                            32,
+                            38,
+                            42,
+                            47,
+                            50,
+                            55,
+                            61,
+                            67,
+                            71,
+                            76,
+                            80,
+                            85,
+                            3,
+                            4294967295,
+                            11,
+                            17,
+                            22,
+                            27,
+                            4294967295,
+                            33,
+                            39,
+                            43,
+                            48,
+                            51,
+                            56,
+                            62,
+                            4294967295,
+                            72,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4,
+                            4294967295,
+                            12,
+                            18,
+                            23,
+                            28,
+                            4294967295,
+                            34,
+                            4294967295,
+                            44,
+                            49,
+                            52,
+                            57,
+                            63,
+                            68,
+                            4294967295,
+                            4294967295,
+                            81,
+                            4294967295,
+                            5,
+                            7,
+                            13,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            35,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            58,
+                            64,
+                            69,
+                            73,
+                            77,
+                            82,
+                            86
+                        ],
+                        "width": 19
+                    },
+                    "name": "Keyboard",
+                    "type": 2
+                },
+                {
+                    "display_name": "",
+                    "flags": 0,
+                    "leds_count": 17,
+                    "leds_max": 17,
+                    "leds_min": 17,
+                    "matrix_map": {
+                        "height": 6,
+                        "map": [
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            0,
+                            5,
+                            9,
+                            14,
+                            1,
+                            6,
+                            10,
+                            15,
+                            2,
+                            7,
+                            11,
+                            4294967295,
+                            3,
+                            8,
+                            12,
+                            16,
+                            4,
+                            4294967295,
+                            13,
+                            4294967295
+                        ],
+                        "width": 4
+                    },
+                    "name": "Numpad",
+                    "type": 2
+                },
+                {
+                    "display_name": "",
+                    "flags": 0,
+                    "leds_count": 32,
+                    "leds_max": 32,
+                    "leds_min": 32,
+                    "matrix_map": {
+                        "height": 6,
+                        "map": [
+                            4294967295,
+                            4,
+                            6,
+                            8,
+                            10,
+                            12,
+                            14,
+                            16,
+                            18,
+                            20,
+                            22,
+                            24,
+                            26,
+                            4294967295,
+                            0,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            28,
+                            1,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            29,
+                            2,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            30,
+                            3,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            31,
+                            4294967295,
+                            5,
+                            7,
+                            9,
+                            11,
+                            13,
+                            15,
+                            17,
+                            19,
+                            21,
+                            23,
+                            25,
+                            27,
+                            4294967295
+                        ],
+                        "width": 14
+                    },
+                    "name": "Keyboard Edge",
+                    "type": 2
+                },
+                {
+                    "display_name": "",
+                    "flags": 0,
+                    "leds_count": 14,
+                    "leds_max": 14,
+                    "leds_min": 14,
+                    "matrix_map": {
+                        "height": 6,
+                        "map": [
+                            4294967295,
+                            4,
+                            6,
+                            8,
+                            4294967295,
+                            0,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            10,
+                            1,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            11,
+                            2,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            12,
+                            3,
+                            4294967295,
+                            4294967295,
+                            4294967295,
+                            13,
+                            4294967295,
+                            5,
+                            7,
+                            9,
+                            4294967295
+                        ],
+                        "width": 5
+                    },
+                    "name": "Numpad Edge",
+                    "type": 2
+                },
+                {
+                    "display_name": "",
+                    "flags": 0,
+                    "leds_count": 1,
+                    "leds_max": 1,
+                    "leds_min": 1,
+                    "matrix_map": {
+                        "height": 0,
+                        "width": 0
+                    },
+                    "name": "Wheel Selector",
+                    "type": 0
+                }
+            ]
+        }
+    ],
+    "profile_name": "lighting",
+    "profile_version": 6
+}

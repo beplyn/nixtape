@@ -1,9 +1,8 @@
-# Every colour scheme. Add or remove one here and NixOS (Stylix, boot, LEDs, Glance)
+# Every colour scheme. Add or remove one here and NixOS (Stylix, boot, Glance)
 # and the `theme` script follow.
 #
 # scheme:   base16 file in theme/schemes/, also the lutgen preset name
 # folder:   Papirus folder colour
-# leds:     OpenRGB colours, dark enough to avoid washing out to white
 # primary:  hex replacing base0D (blue) and base0E (accent); unset keeps the scheme's
 # contrast: optional Glance contrast-multiplier
 
@@ -11,165 +10,135 @@
 scheme = "catppuccin-mocha"
 folder = "violet"
 contrast = "1.2"
-leds = { keyboard = "8000ff", main = "1a0033" }
 
 [catppuccin-rosewater]
 scheme = "catppuccin-mocha"
 folder = "palebrown"
 primary = "f5e0dc"
-leds = { keyboard = "ab9c9a", main = "494342" }
 
 [catppuccin-flamingo]
 scheme = "catppuccin-mocha"
 folder = "pink"
 primary = "f2cdcd"
-leds = { keyboard = "a98f8f", main = "483d3d" }
 
 [catppuccin-pink]
 scheme = "catppuccin-mocha"
 folder = "pink"
 primary = "f5c2e7"
-leds = { keyboard = "ab87a1", main = "493a45" }
 
 [catppuccin-mauve]
 scheme = "catppuccin-mocha"
 folder = "violet"
 primary = "cba6f7"
-leds = { keyboard = "8c72aa", main = "3d324a" }
 
 [catppuccin-red]
 scheme = "catppuccin-mocha"
 folder = "red"
 primary = "f38ba8"
-leds = { keyboard = "aa6175", main = "482932" }
 
 [catppuccin-maroon]
 scheme = "catppuccin-mocha"
 folder = "red"
 primary = "eba0ac"
-leds = { keyboard = "a47078", main = "463033" }
 
 [catppuccin-peach]
 scheme = "catppuccin-mocha"
 folder = "orange"
 primary = "fab387"
-leds = { keyboard = "af7d5e", main = "4b3528" }
 
 [catppuccin-yellow]
 scheme = "catppuccin-mocha"
 folder = "yellow"
 primary = "f9e2af"
-leds = { keyboard = "ae9e7a", main = "4a4334" }
 
 [catppuccin-green]
 scheme = "catppuccin-mocha"
 folder = "green"
 primary = "a6e3a1"
-leds = { keyboard = "749e70", main = "314430" }
 
 [catppuccin-teal]
 scheme = "catppuccin-mocha"
 folder = "teal"
 primary = "94e2d5"
-leds = { keyboard = "679e95", main = "2c433f" }
 
 [catppuccin-sky]
 scheme = "catppuccin-mocha"
 folder = "cyan"
 primary = "89dceb"
-leds = { keyboard = "5f9aa4", main = "294246" }
 
 [catppuccin-sapphire]
 scheme = "catppuccin-mocha"
 folder = "blue"
 primary = "74c7ec"
-leds = { keyboard = "518ba5", main = "223b46" }
 
 [catppuccin-blue]
 scheme = "catppuccin-mocha"
 folder = "blue"
 primary = "89b4fa"
-leds = { keyboard = "5f7eaf", main = "29364b" }
 
 [catppuccin-lavender]
 scheme = "catppuccin-mocha"
 folder = "indigo"
 primary = "b4befe"
-leds = { keyboard = "7e85b1", main = "36394c" }
 
 [gruvbox]
 scheme = "gruvbox-dark-hard"
 folder = "pink"
 primary = "fe8019"
-leds = { keyboard = "b04a08", main = "b04a08" }
 
 [gruvbox-soft]
 scheme = "gruvbox-dark-soft"
 folder = "pink"
 primary = "fe8019"
-leds = { keyboard = "b04a08", main = "b04a08" }
 
 [rose-pine]
 scheme = "rose-pine"
 folder = "pink"
-leds = { keyboard = "d4507a", main = "5c1a2e" }
 
 [rose-pine-moon]
 scheme = "rose-pine-moon"
 folder = "pink"
-leds = { keyboard = "c94c75", main = "4d1e30" }
 
 [nord]
 scheme = "nord"
 folder = "nordic"
-leds = { keyboard = "0a2a9c", main = "0a2a9c" }
 
 [dracula]
 scheme = "dracula"
 folder = "magenta"
-leds = { keyboard = "9b5cf0", main = "2a1245" }
 
 [tokyo-night]
 scheme = "tokyo-night-dark"
 folder = "indigo"
-leds = { keyboard = "3d5fd6", main = "1a1040" }
 
 [everforest]
 scheme = "everforest-dark-hard"
 folder = "green"
-leds = { keyboard = "7fa04a", main = "1f3318" }
 
 [kanagawa]
 scheme = "kanagawa"
 folder = "blue"
-leds = { keyboard = "3f6fd0", main = "0d1a3a" }
 
 [onedark]
 scheme = "onedark"
 folder = "blue"
-leds = { keyboard = "3a8ee6", main = "0b2440" }
 
 [oxocarbon-dark]
 scheme = "oxocarbon-dark"
 folder = "magenta"
-leds = { keyboard = "d03d7a", main = "3d0a1f" }
 
 [monokai]
 scheme = "monokai"
 folder = "yellow"
-leds = { keyboard = "8fd11a", main = "1f2f0a" }
 
 [ayu-dark]
 scheme = "ayu-dark"
 folder = "orange"
-leds = { keyboard = "59c2ff", main = "1b3a4c" }
 
 [tomorrow-night]
 scheme = "tomorrow-night"
 folder = "cyan"
-leds = { keyboard = "8abeb7", main = "293937" }
 
 [material]
 scheme = "material"
 folder = "blue"
-leds = { keyboard = "82aaff", main = "273348" }
