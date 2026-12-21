@@ -858,11 +858,47 @@ let
     "forgejo.defaultTheme" = themeName;
   }
   # every app's, so gatus and glance can list the others
+  // glanceVars
   // lib.concatMapAttrs (n: a: lib.optionalAttrs (a ? host)
   {
     "${n}.host" = fqdn a;
     "${n}.port" = a.port;
   }) apps;
+
+  # Glance's monitor widgets from glance-tiles.nix, as YAML for the widgets list in manifests/glance.yaml
+  glanceTiles = import ./glance-tiles.nix;
+  glanceSite = n: t:
+    let
+      url = if t ? url then t.url vars else "https://${fqdn enabled.${n}}";
+      check =
+        if t ? url || t.public or false then url + (t.check or "/")
+        else "http://${t.svc or n}.${n}.svc${lib.optionalString (t ? port) ":${toString t.port}"}${t.check or "/"}";
+    in
+    "                  - title: ${t.title}\n"
+    + "                    url: \"${url}\"\n"
+    + "                    check-url: ${check}\n"
+    + lib.optionalString (t ? altStatus)
+      "                    alt-status-codes: [${lib.concatMapStringsSep ", " toString t.altStatus}]\n"
+    + "                    icon: ${t.icon}\n";
+  # disabled apps drop out
+  glanceShown = n: glanceTiles.tiles.${n} ? url || (enabled.${n} or { }) ? host;
+  glanceGroup = g: glanceMonitor g.title g.tiles;
+  glanceMonitor = title: names:
+    let shown = lib.filter glanceShown names;
+    in lib.optionalString (shown != [ ])
+      ("              - type: monitor\n                title: ${title}\n                cache: 1m\n                sites:\n"
+        + lib.concatMapStrings (n: glanceSite n glanceTiles.tiles.${n}) shown);
+  # apps with a host and no tile yet: named after themselves until glance-tiles.nix has them
+  glanceNew = lib.filter (n: n != "glance" && !(glanceTiles.tiles ? ${n})) (lib.attrNames proxied);
+  glanceVars =
+  {
+    "glance.pinned" = glanceMonitor "Pinned" glanceTiles.pinned;
+    "glance.new" = lib.optionalString (glanceNew != [ ])
+      ("              - type: monitor\n                title: New, not in glance-tiles.nix yet\n                cache: 1m\n                sites:\n"
+        + lib.concatMapStrings (n: glanceSite n { title = n; icon = "mdi:new-box"; }) glanceNew);
+  }
+  // lib.genAttrs' (lib.unique (map (g: g.page) glanceTiles.groups)) (page: lib.nameValuePair "glance.page.${page}"
+    (lib.concatMapStrings glanceGroup (lib.filter (g: g.page == page) glanceTiles.groups)));
 
   manifest = name: pkgs.writeText "${name}.yaml" (subst vars (builtins.readFile ./manifests/${name}.yaml));
   manifests = lib.unique (lib.concatLists (lib.mapAttrsToList (n: a: [ n ] ++ a.extra or [ ]) enabled));

@@ -17,6 +17,7 @@ data:
       assets-path: /app/assets
     # theme, generated per NixOS theme by modules/nixos/services/k3s/glance.nix
     $include: /app/state/theme.yml
+    # the app tiles come from glance-tiles.nix (@glance.*@)
     pages:
       - name: Home
         width: wide
@@ -47,34 +48,8 @@ data:
                   - title: Reddit
                     shortcut: "!r"
                     url: https://www.reddit.com/search?q={QUERY}
-              - type: monitor
-                title: Pinned
-                cache: 1m
-                sites:
-                  - title: Vaultwarden
-                    url: "https://@vaultwarden.host@"
-                    check-url: http://vaultwarden.vaultwarden.svc/alive
-                    icon: di:vaultwarden-light
-                  - title: Miniflux
-                    url: "https://@miniflux.host@"
-                    check-url: http://miniflux.miniflux.svc/healthcheck
-                    icon: di:miniflux-light
-                  - title: Paperless
-                    url: "https://@paperless.host@"
-                    check-url: https://@paperless.host@/
-                    icon: di:paperless-ngx
-                  - title: Jellyfin
-                    url: "https://@jellyfin.host@"
-                    check-url: http://jellyfin.jellyfin.svc/health
-                    icon: di:jellyfin
-                  - title: Forgejo
-                    url: "https://@forgejo.host@"
-                    check-url: http://forgejo.forgejo.svc/api/healthz
-                    icon: di:forgejo
-                  - title: Immich
-                    url: "https://@immich.host@"
-                    check-url: http://immich-server.immich.svc/api/server/ping
-                    icon: di:immich
+@glance.pinned@
+@glance.new@
           - size: small
             widgets:
               - type: rss
@@ -93,222 +68,19 @@ data:
         columns:
           - size: full
             widgets:
-              - type: monitor
-                title: Media & Books
-                cache: 1m
-                sites:
-                  - title: Jellyfin
-                    url: "https://@jellyfin.host@"
-                    check-url: http://jellyfin.jellyfin.svc/health
-                    icon: di:jellyfin
-                  - title: Immich
-                    url: "https://@immich.host@"
-                    check-url: http://immich-server.immich.svc/api/server/ping
-                    icon: di:immich
-                  - title: Jellyfin Vue
-                    url: "https://@jellyfin-vue.host@"
-                    check-url: http://jellyfin-vue.jellyfin-vue.svc/
-                    icon: di:jellyfin
-                  - title: Jellystat
-                    url: "https://@jellystat.host@"
-                    check-url: http://jellystat.jellystat.svc/
-                    icon: mdi:chart-bar
-                  - title: Audiobookshelf
-                    url: "https://@audiobookshelf.host@"
-                    check-url: http://audiobookshelf.audiobookshelf.svc/healthcheck
-                    icon: di:audiobookshelf
-                  - title: Komga
-                    url: "https://@komga.host@"
-                    check-url: http://komga.komga.svc/actuator/health
-                    icon: di:komga
-                  - title: Navidrome
-                    url: "https://@navidrome.host@"
-                    check-url: http://navidrome.navidrome.svc/ping
-                    icon: di:navidrome
-                  - title: Seerr
-                    url: "https://@seerr.host@"
-                    check-url: http://seerr.seerr.svc/api/v1/status
-                    icon: di:jellyseerr
-                  - title: MeTube
-                    url: "https://@metube.host@"
-                    check-url: http://metube.metube.svc/
-                    icon: di:metube
-                  - title: qBittorrent
-                    url: "https://@qbittorrent.host@"
-                    check-url: http://qbittorrent.qbittorrent.svc/api/v2/app/version
-                    icon: di:qbittorrent
-              - type: monitor
-                title: Automation (*arr)
-                cache: 1m
-                sites:
-                  - title: Prowlarr
-                    url: "https://@prowlarr.host@"
-                    check-url: http://prowlarr.prowlarr.svc/ping
-                    icon: di:prowlarr
-                  - title: Sonarr
-                    url: "https://@sonarr.host@"
-                    check-url: http://sonarr.sonarr.svc/ping
-                    icon: di:sonarr
-                  - title: Radarr
-                    url: "https://@radarr.host@"
-                    check-url: http://radarr.radarr.svc/ping
-                    icon: di:radarr
-                  - title: Bazarr
-                    url: "https://@bazarr.host@"
-                    check-url: http://bazarr.bazarr.svc/
-                    icon: di:bazarr
-                  - title: Lidarr
-                    url: "https://@lidarr.host@"
-                    check-url: http://lidarr.lidarr.svc/ping
-                    icon: di:lidarr
-          - size: full
-            widgets:
-              - type: monitor
-                title: Feeds & Search
-                cache: 1m
-                sites:
-                  - title: Miniflux
-                    url: "https://@miniflux.host@"
-                    check-url: http://miniflux.miniflux.svc/healthcheck
-                    icon: di:miniflux-light
-                  - title: SearXNG
-                    url: "https://@searxng.host@"
-                    check-url: http://searxng.searxng.svc/healthz
-                    icon: di:searxng
-                  - title: Linkding
-                    url: "https://@linkding.host@"
-                    check-url: http://linkding.linkding.svc/health
-                    icon: di:linkding
-                  - title: changedetection.io
-                    url: "https://@changedetection.host@"
-                    check-url: http://changedetection.changedetection.svc/
-                    icon: di:changedetection
-      - name: Apps
+@glance.page.Media@
+      - name: Life
         width: wide
         columns:
           - size: full
             widgets:
-              - type: monitor
-                title: Game servers
-                cache: 1m
-                sites:
-                  - title: Pelican Panel
-                    url: "https://@minecraft.host@"
-                    check-url: http://pelican.minecraft.svc/
-                    icon: mdi:minecraft
-              - type: monitor
-                title: Productivity & Notes
-                cache: 1m
-                sites:
-                  - title: Paperless
-                    url: "https://@paperless.host@"
-                    check-url: https://@paperless.host@/
-                    icon: di:paperless-ngx
-                  - title: SilverBullet
-                    url: "https://@silverbullet.host@"
-                    check-url: http://silverbullet.silverbullet.svc/
-                    icon: di:silverbullet.png
-                  - title: Vikunja
-                    url: "https://@vikunja.host@"
-                    check-url: http://vikunja.vikunja.svc/api/v1/info
-                    icon: di:vikunja
-                  - title: Actual
-                    url: "https://@actual.host@"
-                    check-url: http://actual.actual.svc/health
-                    icon: di:actual-budget
-                  - title: Mealie
-                    url: "https://@mealie.host@"
-                    check-url: http://mealie.mealie.svc/api/app/about
-                    icon: di:mealie
-                  - title: Excalidraw
-                    url: "https://@excalidraw.host@"
-                    check-url: http://excalidraw.excalidraw.svc/
-                    icon: di:excalidraw
-                  - title: wastebin
-                    url: "https://@wastebin.host@"
-                    check-url: http://wastebin.wastebin.svc/
-                    icon: mdi:trash-can-outline
-                  - title: Stirling-PDF
-                    url: "https://@stirling-pdf.host@"
-                    check-url: http://stirling-pdf.stirling-pdf.svc/
-                    icon: di:stirling-pdf
-                  - title: FileBrowser
-                    url: "https://@filebrowser.host@"
-                    check-url: http://filebrowser.filebrowser.svc/health
-                    icon: di:filebrowser
-                  - title: ConvertX
-                    url: "https://@convertx.host@"
-                    check-url: http://convertx.convertx.svc/
-                    icon: mdi:file-swap-outline
-                  - title: Recolor
-                    url: "https://@recolor.host@"
-                    check-url: http://recolor.recolor.svc/
-                    icon: mdi:palette-swatch-outline
-                  - title: Radicale
-                    url: "https://@radicale.host@"
-                    check-url: http://radicale.radicale.svc/
-                    icon: di:radicale
-                  - title: ownCloud
-                    url: "https://@ocis.host@"
-                    check-url: http://ocis.ocis.svc/healthz
-                    icon: di:owncloud
-              - type: monitor
-                title: Home & Tools
-                cache: 1m
-                sites:
-                  - title: Home Assistant
-                    url: "https://@home-assistant.host@"
-                    check-url: http://home-assistant.home-assistant.svc/manifest.json
-                    icon: di:home-assistant
-                  - title: Frigate
-                    url: "https://@frigate.host@"
-                    check-url: http://frigate.frigate.svc/api/version
-                    icon: di:frigate
-                  - title: IT-Tools
-                    url: "https://@it-tools.host@"
-                    check-url: http://it-tools.it-tools.svc/
-                    icon: di:it-tools
-                  - title: Chhoto URL
-                    url: "https://@chhoto.host@"
-                    check-url: http://chhoto.chhoto.svc/
-                    icon: mdi:link-variant
-                  - title: Homebox
-                    url: "https://@homebox.host@"
-                    check-url: http://homebox.homebox.svc/api/v1/status
-                    icon: mdi:package-variant-closed
-                  - title: Speedtest Tracker
-                    url: "https://@speedtest-tracker.host@"
-                    check-url: http://speedtest-tracker.speedtest-tracker.svc/
-                    icon: mdi:speedometer
-                  - title: Umami
-                    url: "https://@umami.host@"
-                    check-url: http://umami.umami.svc/api/heartbeat
-                    icon: mdi:chart-line
-                  - title: Dawarich
-                    url: "https://@dawarich.host@"
-                    # plain http gets force_ssl's redirect to an https nothing in the cluster serves
-                    check-url: https://@dawarich.host@/api/v1/health
-                    icon: mdi:map-marker-path
-                  - title: AirTrail
-                    url: "https://@airtrail.host@"
-                    check-url: http://airtrail.airtrail.svc/api/ping
-                    icon: mdi:airplane
-                  - title: Endurain
-                    url: "https://@endurain.host@"
-                    check-url: http://endurain.endurain.svc/api/v1/about
-                    icon: mdi:run
-                  - title: Koito
-                    url: "https://@koito.host@"
-                    check-url: http://koito.koito.svc/apis/web/v1/health
-                    icon: mdi:music-circle-outline
-                  - title: Wakapi
-                    url: "https://@wakapi.host@"
-                    check-url: http://wakapi.wakapi.svc/api/health
-                    icon: mdi:timer-outline
-                  - title: GoatCounter
-                    url: "https://@goatcounter.host@"
-                    check-url: https://@goatcounter.host@/status
-                    icon: mdi:chart-line
+@glance.page.Life@
+      - name: Files
+        width: wide
+        columns:
+          - size: full
+            widgets:
+@glance.page.Files@
       - name: System
         width: wide
         columns:
@@ -357,58 +129,7 @@ data:
                   </ul>
           - size: full
             widgets:
-              - type: monitor
-                title: Infra, Dev & Identity
-                cache: 1m
-                sites:
-                  - title: Forgejo
-                    url: "https://@forgejo.host@"
-                    check-url: http://forgejo.forgejo.svc/api/healthz
-                    icon: di:forgejo
-                  - title: n8n
-                    url: "https://@n8n.host@"
-                    check-url: http://n8n.n8n.svc/healthz
-                    icon: di:n8n
-                  - title: Pocket ID
-                    url: "https://@pocket-id.host@"
-                    check-url: http://pocket-id.pocket-id.svc/healthz
-                    # healthz answers 204, which glance otherwise flags
-                    alt-status-codes: [204]
-                    icon: di:pocket-id
-                  - title: Tinyauth
-                    url: "https://@tinyauth.host@"
-                    check-url: http://tinyauth.tinyauth.svc/api/healthz
-                    # the svg is near-black, so invert it on dark themes
-                    icon: auto-invert https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@main/svg/tinyauth.svg
-                  - title: ntfy
-                    url: "https://@ntfy.host@"
-                    check-url: http://ntfy.ntfy.svc/v1/health
-                    icon: di:ntfy
-                  - title: Atuin
-                    url: "https://@atuin.host@"
-                    check-url: http://atuin.atuin.svc/
-                    icon: di:atuin
-                  - title: Status
-                    url: "https://@gatus.host@"
-                    check-url: http://gatus.gatus.svc/health
-                    icon: di:gatus
-                  - title: Dozzle
-                    url: "https://@dozzle.host@"
-                    check-url: http://dozzle.dozzle.svc/healthcheck
-                    icon: di:dozzle
-                  - title: AdGuard Home
-                    url: "https://@adguard.host@"
-                    # its Service is on 3000, not 80
-                    check-url: http://adguard.adguard.svc:3000/
-                    icon: di:adguard-home
-                  - title: Beszel
-                    url: "https://@metrics.host@"
-                    check-url: https://@metrics.host@/
-                    icon: di:beszel
-                  - title: Scrutiny
-                    url: "https://@disks.host@"
-                    check-url: https://@disks.host@/
-                    icon: di:scrutiny
+@glance.page.System@
           - size: small
             widgets:
               - type: server-stats

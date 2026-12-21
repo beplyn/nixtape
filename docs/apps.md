@@ -35,7 +35,7 @@ plugin (no floating tag).
 
 | App               | Subdomain | Login                       | First time                                                                                  |
 |-------------------|-----------|-----------------------------|---------------------------------------------------------------------------------------------|
-| Glance            | `home`    | Tinyauth                    |                                                                                             |
+| Glance            | `home`    | Tinyauth                    | Tiles and their groups are in `k3s/glance-tiles.nix`; an app without one shows under "New" on Home |
 | Gatus             | `status`  | Tinyauth                    |                                                                                             |
 | SilverBullet      | `notes`   | Tinyauth                    | Pages are `.md` files in `/srv/tank/notes`                                                  |
 | Stirling PDF      | `pdf`     | Tinyauth                    |                                                                                             |
