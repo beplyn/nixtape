@@ -114,6 +114,8 @@ let
     netspd
     ripgrep
     tmux
+    # the WakaTime plugins (nvim, fish) send through it to Wakapi
+    wakatime-cli
     (yazi.override { extraPackages = [ glow lazygit ouch starship wl-clipboard ]; })
 
     _7zz

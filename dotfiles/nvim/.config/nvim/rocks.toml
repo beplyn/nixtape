@@ -119,6 +119,13 @@ branch = "main"
 rev = "5c7b0263797dfd1bd6202f2b219f3b53a80b2187"
 pin = true
 
+# coding time to Wakapi (docs/wakapi.md); wakatime-cli and ~/.wakatime.cfg come from Nix and
+# dotfiles/wakatime. Not lazy: it counts from the first buffer
+[plugins.vim-wakatime]
+git = "wakatime/vim-wakatime"
+rev = "12.0.0"
+pin = true
+
 [treesitter]
 auto_highlight = "all"
 auto_install = true

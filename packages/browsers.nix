@@ -28,6 +28,8 @@ let
     steamartworkhubessentials = "{bb53f7e1-a291-485a-88d7-2dca7b20c3a7}";
     material-icons-for-github = "{eac6e624-97fa-4f28-9d24-c06c9b8aa713}";
     vimium-ff = "{d7742d87-e61d-4b78-b8a1-b469842139fa}";
+    # browsing time to the self-hosted Wakapi (docs/wakapi.md)
+    wakatimes = "addons@wakatime.com";
   };
   # on the toolbar, the rest in the extensions menu
   pinned = [ "bitwarden-password-manager" "darkreader" "duckduckgo-for-firefox" ];

@@ -66,6 +66,7 @@
 /tmux/.config/tmux/theme.conf
 /tmux/.config/tmux/tmux.conf
 /vimium/.config/vimium/catppuccin.json
+/wakatime/.wakatime.cfg
 /wezterm/.config/wezterm/colors/stylix.toml
 /wezterm/.config/wezterm/wezterm.lua
 /x11/.Xresources
