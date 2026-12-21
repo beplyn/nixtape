@@ -55,6 +55,7 @@ re-renders the current one. Tokens:
 | `@scheme_base0D@`  | the scheme's own colour, before the primary replaces blue and purple |
 | `@host@`, `@home@` | the machine's name and your home directory                     |
 | `@kb_layout@`, `@laptop@`, `@mono@`, `@host_icon@` | from `theme/hosts.toml`         |
+| `@glow0@`…`@glow12@` | shades climbing from dark to mid while the hue turns from the accent to its neighbour about 60° round (OKLCh, never yellow-green; the cooler hue sits at the dark end); `@glowink0@`… is background or foreground, whichever reads on that step |
 | `@theme@`, `@scheme_name@`, `@scheme_author@` | the theme and its scheme             |
 
 A token `theme` doesn't know stays as it is. Scripts read the colours from

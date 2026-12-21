@@ -65,12 +65,16 @@ MIXES = {
     "emphasis": (60, "foreground", "#ffffff"),
 }
 
-# @glow0@ … @glow12@ (starship's bar): a deep accent, the accent, then the scheme colour whose
-# hue sits nearest GLOW_TURN degrees from it, blended in OKLab; @glowink<i>@ is background or
+# @glow0@ … @glow12@ (starship's bar): shades that climb from dark to mid lightness while the
+# hue turns between the accent and the scheme colour nearest GLOW_TURN degrees round from it
+# (OKLCh), chroma held as high as sRGB allows; @glowink<i>@ is background or
 # foreground, whichever reads better on that step
 GLOW_STEPS = 12
-GLOW_TURN = 110
+GLOW_TURN = 60
 GLOW_ENDS = ["red", "orange", "yellow", "green", "cyan", "blue", "purple"]
+# OKLCh hues that go muddy in the dark (yellow to green): never an end, never the dark one
+GLOW_MUD = (75, 155)
+GLOW_DARK, GLOW_LIGHT, GLOW_CHROMA = 0.30, 0.64, 0.13
 
 
 def oklab(c):
@@ -97,16 +101,22 @@ def from_oklab(lab):
     return tuple(round(min(max(x, 0), 1) * 255) for x in srgb)
 
 
-def gradient(stops, steps):
-    """steps + 1 colours, evenly along the stops in OKLab."""
-    labs = [oklab(c) for c in stops]
-    out = []
-    for i in range(steps + 1):
-        t = i / steps * (len(labs) - 1)
-        k = min(int(t), len(labs) - 2)
-        f = t - k
-        out.append(from_oklab(tuple(x + (y - x) * f for x, y in zip(labs[k], labs[k + 1]))))
-    return out
+def in_gamut(lab):
+    L, a, b = lab
+    l, m, s_ = ((L + 0.3963377774 * a + 0.2158037573 * b) ** 3,
+                (L - 0.1055613458 * a - 0.0638541728 * b) ** 3,
+                (L - 0.0894841775 * a - 1.2914855480 * b) ** 3)
+    lin = (4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s_,
+           -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s_,
+           -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s_)
+    return all(-1e-4 <= x <= 1 + 1e-4 for x in lin)
+
+
+def lch(L, c, h):
+    """the colour at that lightness and hue, chroma cut back until sRGB can show it."""
+    while c > 0 and not in_gamut((L, c * math.cos(math.radians(h)), c * math.sin(math.radians(h)))):
+        c -= 0.002
+    return from_oklab((L, c * math.cos(math.radians(h)), c * math.sin(math.radians(h))))
 
 
 def hue(c):
@@ -114,10 +124,30 @@ def hue(c):
     return math.degrees(math.atan2(b, a)) % 360
 
 
-def glow_stops(p):
-    turn = lambda n: abs((hue(p[n]) - hue(p["accent"]) + 180) % 360 - 180)
-    end = min(GLOW_ENDS, key=lambda n: abs(turn(n) - GLOW_TURN))
-    return [mix(40, p["accent"], p["background"]), p["accent"], p[end]]
+def turn(a, b):
+    """signed degrees from hue a to hue b, the short way."""
+    return (b - a + 180) % 360 - 180
+
+
+def glow(p, steps):
+    h0 = hue(p["accent"])
+    mud = lambda h: GLOW_MUD[0] <= h <= GLOW_MUD[1]
+    ends = [n for n in GLOW_ENDS if not mud(hue(p[n]))]
+    h1 = hue(p[min(ends, key=lambda n: abs(abs(turn(h0, hue(p[n]))) - GLOW_TURN))])
+    # the hue further from yellow takes the dark end: dark violet reads, dark orange is brown
+    if abs(turn(h1, 100)) > abs(turn(h0, 100)):
+        h0, h1 = h1, h0
+    span = turn(h0, h1)
+    # a light background flips the ramp, so the shades still sit apart from it
+    light = luminance(p["background"]) > 0.4
+    out = []
+    for i in range(steps + 1):
+        t = i / steps
+        L = GLOW_DARK + (GLOW_LIGHT - GLOW_DARK) * t
+        if light:
+            L = 1 - L + 0.1
+        out.append(lch(L, GLOW_CHROMA, h0 + span * t))
+    return out
 
 
 def luminance(c):
@@ -164,7 +194,7 @@ def palette(theme):
     p.update({k: p[v] for k, v in ALIASES.items()})
     for name, (pct, a, b) in MIXES.items():
         p[name] = mix(pct, p[a] if a in p else channels(a), p[b] if b in p else channels(b))
-    for i, c in enumerate(gradient(glow_stops(p), GLOW_STEPS)):
+    for i, c in enumerate(glow(p, GLOW_STEPS)):
         p[f"glow{i}"] = c
         p[f"glowink{i}"] = max((p["background"], p["foreground"]), key=lambda ink: contrast(ink, c))
     p.update(slots)
