@@ -9,6 +9,16 @@ let
   acmeToken = cfg.ddns.enable && config.proxy.enable && config.proxy.tls == "acme";
   inherit (config.proxy) domain;
   direct = map (h: "${h}.${domain}") cfg.dnsOnly;
+
+  # only the scripts, not the binaries: they call k3s's own kubectl and crictl, so versions match
+  completions = pkgs.runCommand "k3s-fish-completions" { }
+  ''
+    dir=$out/share/fish/vendor_completions.d
+    mkdir -p $dir
+    cp ${./completions.fish} $dir/k3s.fish
+    cp ${pkgs.kubectl}/share/fish/vendor_completions.d/kubectl.fish $dir/
+    cp ${pkgs.cri-tools}/share/fish/vendor_completions.d/crictl.fish $dir/
+  '';
 in
 {
   imports =
@@ -166,8 +176,8 @@ in
     };
 
     environment.variables.KUBECONFIG = "/etc/rancher/k3s/k3s.yaml";
-    # k3s already provides kubectl
-    environment.systemPackages = [ pkgs.kubeseal ];
+    # k3s already provides kubectl; fish offers k3s's commands on TAB, not paths
+    environment.systemPackages = [ pkgs.kubeseal completions ];
 
     # pods reach the API server on the host through cni0
     networking.firewall.trustedInterfaces = [ "cni0" ];
