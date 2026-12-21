@@ -85,6 +85,17 @@ runs `ya pkg install`.
 
 `package.toml` is a link into the repo, so `ya` writes its changes here.
 
+`yazi/.config/yazi/plugins/` holds the two that `ya` can't keep: dedukun's relative-motions and
+bookmarks still call `ya.mgr_emit`, gone since yazi 26; these copies call `ya.emit`. Back to
+`package.toml` once upstream catches up.
+
+| Key | Does |
+|-----|------|
+| `1`…`9` then a motion | vim counts: `3j`, `2l`, `5gg`; tabs are `[`/`]` or `3gt` |
+| `b` / `'` / `B` | save a bookmark / jump (`''` is the last folder) / delete one |
+| `g v` / `g D` | git's changed files / diff the selected with the hovered |
+| `g t` | the trash, Nautilus's too (`~/.local/share/Trash`): restore or empty |
+
 ## Adding a program
 
 1. Put its files under `dotfiles/<name>/` as they sit in `~`.

@@ -63,5 +63,20 @@ use = "Rolv-Apneseth/starship"
 rev = "db3526e"
 hash = "31bd1e023226858a6dbb683b54eff1ba"
 
+[[plugin.deps]]
+use = "yazi-rs/plugins:mime-ext"
+rev = "f703392"
+hash = "3bcc00df11efc3ae5d15f2dba860be7"
+
+[[plugin.deps]]
+use = "yazi-rs/plugins:vcs-files"
+rev = "f703392"
+hash = "4f2a05edce73aef2bceb2ee2c134c8f2"
+
+[[plugin.deps]]
+use = "yazi-rs/plugins:diff"
+rev = "f703392"
+hash = "14558d2829c0aa05e99c57de8f74d199"
+
 [flavor]
 deps = []

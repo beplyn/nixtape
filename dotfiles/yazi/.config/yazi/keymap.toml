@@ -59,6 +59,76 @@ on = "C"
 run = "plugin ouch tar.gz"
 
 [[mgr.prepend_keymap]]
+desc = "Move in relative steps"
+on = "1"
+run = "plugin relative-motions 1"
+
+[[mgr.prepend_keymap]]
+desc = "Move in relative steps"
+on = "2"
+run = "plugin relative-motions 2"
+
+[[mgr.prepend_keymap]]
+desc = "Move in relative steps"
+on = "3"
+run = "plugin relative-motions 3"
+
+[[mgr.prepend_keymap]]
+desc = "Move in relative steps"
+on = "4"
+run = "plugin relative-motions 4"
+
+[[mgr.prepend_keymap]]
+desc = "Move in relative steps"
+on = "5"
+run = "plugin relative-motions 5"
+
+[[mgr.prepend_keymap]]
+desc = "Move in relative steps"
+on = "6"
+run = "plugin relative-motions 6"
+
+[[mgr.prepend_keymap]]
+desc = "Move in relative steps"
+on = "7"
+run = "plugin relative-motions 7"
+
+[[mgr.prepend_keymap]]
+desc = "Move in relative steps"
+on = "8"
+run = "plugin relative-motions 8"
+
+[[mgr.prepend_keymap]]
+desc = "Move in relative steps"
+on = "9"
+run = "plugin relative-motions 9"
+
+[[mgr.prepend_keymap]]
+desc = "Bookmark this spot"
+on = "b"
+run = "plugin bookmarks save"
+
+[[mgr.prepend_keymap]]
+desc = "Jump to a bookmark ('' goes back)"
+on = "'"
+run = "plugin bookmarks jump"
+
+[[mgr.prepend_keymap]]
+desc = "Delete a bookmark"
+on = "B"
+run = "plugin bookmarks delete"
+
+[[mgr.prepend_keymap]]
+desc = "Git: changed files"
+on = ["g", "v"]
+run = "plugin vcs-files"
+
+[[mgr.prepend_keymap]]
+desc = "Diff the selected with the hovered file"
+on = ["g", "D"]
+run = "plugin diff"
+
+[[mgr.prepend_keymap]]
 desc = "Keybinds"
 on = "<C-/>"
 run = "help"

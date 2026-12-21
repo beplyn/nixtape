@@ -6,3 +6,6 @@
 *.sh.tmpl linguist-language=Shell linguist-detectable=true
 *.js.tmpl linguist-language=JavaScript linguist-detectable=true
 *.glsl.tmpl linguist-language=GLSL linguist-detectable=true
+
+# third-party yazi plugins, patched
+dotfiles/yazi/.config/yazi/plugins/** linguist-vendored

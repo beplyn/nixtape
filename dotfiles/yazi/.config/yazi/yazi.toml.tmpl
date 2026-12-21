@@ -72,6 +72,19 @@ group = "git"
 run = "git"
 url = "*/"
 
+# file types from the extension: big folders load faster
+[[plugin.prepend_fetchers]]
+group = "mime"
+prio = "high"
+run = "mime-ext.local"
+url = "local://*"
+
+[[plugin.prepend_fetchers]]
+group = "mime"
+prio = "high"
+run = "mime-ext.remote"
+url = "remote://*"
+
 [[plugin.prepend_previewers]]
 run = 'piper -- CLICOLOR_FORCE=1 glow -w=$w -s="@home@/.config/glow/stylix.json" "$1"'
 url = "*.md"
