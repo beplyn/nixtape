@@ -49,11 +49,15 @@ data:
         url: http://miniflux.miniflux.svc/healthcheck
         interval: 1m
         conditions: ["[STATUS] == 200"]
+      # Django 400s any Host but its own, which a < 500 check let through
       - name: Paperless
         group: apps
         url: http://paperless.paperless.svc/
+        headers:
+          Host: "@paperless.host@"
+          X-Forwarded-Proto: https
         interval: 1m
-        conditions: ["[STATUS] < 500"]
+        conditions: ["[STATUS] < 400"]
       - name: Jellyfin
         group: apps
         url: http://jellyfin.jellyfin.svc/health

@@ -61,7 +61,7 @@ data:
                     icon: di:miniflux-light
                   - title: Paperless
                     url: "https://@paperless.host@"
-                    check-url: http://paperless.paperless.svc/
+                    check-url: https://@paperless.host@/
                     icon: di:paperless-ngx
                   - title: Jellyfin
                     url: "https://@jellyfin.host@"
@@ -202,7 +202,7 @@ data:
                 sites:
                   - title: Paperless
                     url: "https://@paperless.host@"
-                    check-url: http://paperless.paperless.svc/
+                    check-url: https://@paperless.host@/
                     icon: di:paperless-ngx
                   - title: SilverBullet
                     url: "https://@silverbullet.host@"

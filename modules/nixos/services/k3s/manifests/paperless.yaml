@@ -146,10 +146,16 @@ spec:
           ports:
             - name: http
               containerPort: 8000
+          # Django turns away any Host but PAPERLESS_URL's (a 400), the pod IP a probe sends too
           readinessProbe:
             httpGet:
               path: /
               port: http
+              httpHeaders:
+                - name: Host
+                  value: "@paperless.host@"
+                - name: X-Forwarded-Proto
+                  value: https
             periodSeconds: 30
           volumeMounts:
             - name: data
