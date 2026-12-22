@@ -1,19 +1,18 @@
-# the prompt: one bar with shaded ░▒▓ fades for edges (the host in the accent fading into path, git and
-# toolchains on surface, split by thin rules so any of them can drop out), a mirrored fading bar with the
-# clock on the right, the arrow below. After Starship Studio's shading presets. Tonal: the bar is the
+# the prompt: chunks with shaded ░▒▓ fades for edges (the host in the accent fading into the path, then
+# git and toolchains each a chunk of their own, so any of them can drop out), a mirrored fading chunk with
+# the clock on the right, the arrow below. After Starship Studio's shading presets. Tonal: the bar is the
 # accent tinted into the background and the icons are lighter shades of it, so it's one colour family;
 # only the warnings (yellow, orange, red) step out of it. Every colour is a theme token
 "$schema" = 'https://starship.rs/config-schema.json'
 
 format = """
 [░▒▓](fg:accent)$hostname[▓▒░](fg:accent bg:surface)\
-$directory\
-([ │](bg:surface fg:muted)$git_branch$git_status)\
-([ │](bg:surface fg:muted)$nix_shell$rust$golang$python$nodejs$deno$lua$c)\
-[ ](bg:surface)[▓▒░](fg:surface)\
+$directory[ ](bg:surface)[▓▒░](fg:surface)\
+( [░▒▓](fg:surface)$git_branch${custom.branches}$git_state$git_status$git_metrics[ ](bg:surface)[▓▒░](fg:surface))\
+( [░▒▓](fg:surface)$nix_shell$rust$golang$python$nodejs$deno$lua$c[ ](bg:surface)[▓▒░](fg:surface))\
 $fill\
 $cmd_duration$status$jobs \
-[░▒▓](fg:surface)$time[░▒▓](fg:accent bg:surface)[󱑃 ](bg:accent fg:ink)[▓▒░](fg:accent)
+[░▒▓](fg:surface)$time[░▒▓](fg:accent bg:surface)[ 󱑃 ](bg:accent fg:ink)[▓▒░](fg:accent)
 $character"""
 add_newline = true
 palette = "theme"
@@ -60,18 +59,39 @@ truncation_symbol = "…"
 # changes yellow, trouble a lighter red, staged and sync in accent shades
 [git_status]
 style = "bg:surface fg:text"
-format = "([ $all_status$ahead_behind]($style))"
+format = "([ $all_status]($style))([ $ahead_behind]($style))"
 modified = "[!$count](bg:surface fg:yellow)"
 staged = "[+$count](bg:surface fg:lighter)"
 untracked = "[?$count](bg:surface fg:dim)"
 renamed = "[»$count](bg:surface fg:yellow)"
 deleted = "[✘$count](bg:surface fg:softred)"
 conflicted = "[=$count](bg:surface fg:softred bold)"
-stashed = "[≡](bg:surface fg:dim)"
+stashed = "[≡$count](bg:surface fg:dim)"
 ahead = "[⇡$count](bg:surface fg:light)"
 behind = "[⇣$count](bg:surface fg:light)"
 diverged = "[⇡$ahead_count⇣$behind_count](bg:surface fg:orange)"
 up_to_date = ""
+
+# local branches, when there's more than the one checked out
+[custom.branches]
+command = "git for-each-ref --format=. refs/heads | wc -l"
+when = 'test "$(git for-each-ref --format=. refs/heads | wc -l)" -gt 1'
+require_repo = true
+shell = ["sh"]
+style = "bg:surface fg:dim"
+format = "[ 󰘬$output]($style)"
+
+# a rebase, merge or bisect under way, with its step
+[git_state]
+style = "bg:surface fg:orange bold"
+format = "[ $state( $progress_current/$progress_total)]($style)"
+
+# lines added and removed since the last commit
+[git_metrics]
+disabled = false
+added_style = "bg:surface fg:lighter"
+deleted_style = "bg:surface fg:softred"
+format = "([ +$added]($added_style))([ -$deleted]($deleted_style))"
 
 # toolchains, inside a project only
 [nix_shell]
