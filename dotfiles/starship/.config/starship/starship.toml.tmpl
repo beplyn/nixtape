@@ -1,26 +1,27 @@
-# the prompt: floating pills on one line (host, path, git, toolchains; command time, exit code, clock on
-# the right), then the arrow. After Starship Studio's pill presets; every colour is a theme token, so it
-# follows the scheme: the host in the accent, path and git as badges (a coloured cap, the text on surface)
+# the prompt: one bar with shaded ░▒▓ fades for edges (the host in the accent fading into path, git and
+# toolchains on surface, split by thin rules so any of them can drop out), a mirrored fading bar with the
+# clock on the right, the arrow below. After Starship Studio's shading presets; every colour is a theme
+# token, so it follows the scheme
 "$schema" = 'https://starship.rs/config-schema.json'
 
 format = """
-[](fg:accent)$hostname[](fg:accent) \
-[](fg:cyan)[󰉋 ](bg:cyan fg:ink)$directory[](fg:surface)\
-( [](fg:green)[ ](bg:green fg:ink)$git_branch$git_status[](fg:surface))\
-( [](fg:mantle)$nix_shell$rust$golang$python$nodejs$deno$lua$c[](fg:mantle))\
+[░▒▓](fg:accent)$hostname[▓▒░](fg:accent bg:surface)\
+$directory\
+([ │](bg:surface fg:muted)$git_branch$git_status)\
+([ │](bg:surface fg:muted)$nix_shell$rust$golang$python$nodejs$deno$lua$c)\
+[ ](bg:surface)[▓▒░](fg:surface)\
 $fill\
-$cmd_duration$status$jobs\
- [](fg:surface)$time[](fg:surface)
+$cmd_duration$status$jobs \
+[░▒▓](fg:surface)$time[░▒▓](fg:accent bg:surface)[󱑃 ](bg:accent fg:ink)[▓▒░](fg:accent)
 $character"""
 add_newline = true
 palette = "theme"
 
 [palettes.theme]
 ink = "@background@"
-mantle = "@mantle@"
 surface = "@surface@"
 muted = "@muted@"
-subtext = "@subtext@"
+dim = "@subtext1@"
 text = "@foreground@"
 accent = "@accent@"
 cyan = "@cyan@"
@@ -29,21 +30,20 @@ yellow = "@yellow@"
 orange = "@orange@"
 red = "@red@"
 softred = "@maroon@"
-dim = "@subtext1@"
 
 # the head: this machine's icon (host_icon in theme/hosts.toml)
 [hostname]
 ssh_only = false
 style = "bg:accent fg:ink bold"
-format = "[@host_icon@ ]($style)"
+format = "[ @host_icon@ ]($style)"
 
 # the repo's root stands out; the path above it is dimmer
 [directory]
 style = "bg:surface fg:text"
-format = "[ $path]($style)[$read_only]($read_only_style)[ ]($style)"
+format = "[ [󰉋](bg:surface fg:cyan) $path]($style)[$read_only]($read_only_style)"
 repo_root_style = "bg:surface fg:text bold"
 before_repo_root_style = "bg:surface fg:dim"
-repo_root_format = "[ $before_root_path]($before_repo_root_style)[$repo_root]($repo_root_style)[$path]($style)[$read_only]($read_only_style)[ ]($style)"
+repo_root_format = "[ [󰉋](bg:surface fg:cyan) $before_root_path]($before_repo_root_style)[$repo_root]($repo_root_style)[$path]($style)[$read_only]($read_only_style)"
 read_only = " 󰌾"
 read_only_style = "bg:surface fg:softred"
 truncation_length = 3
@@ -51,83 +51,81 @@ truncation_symbol = "…/"
 home_symbol = "~"
 
 [git_branch]
-style = "bg:surface fg:text bold"
-format = "[ $branch]($style)"
+style = "bg:surface fg:green bold"
+format = "[  $branch]($style)"
 truncation_length = 28
 truncation_symbol = "…"
 
 # each count in a colour of its own: changes yellow, staged green, sync cyan, trouble a lighter red
 [git_status]
 style = "bg:surface fg:text"
-format = "([ $all_status$ahead_behind]($style))[ ]($style)"
-modified = "[!$count ](bg:surface fg:yellow)"
-staged = "[+$count ](bg:surface fg:green)"
-untracked = "[?$count ](bg:surface fg:dim)"
-renamed = "[»$count ](bg:surface fg:yellow)"
-deleted = "[✘$count ](bg:surface fg:softred)"
-conflicted = "[=$count ](bg:surface fg:softred bold)"
-stashed = "[≡ ](bg:surface fg:dim)"
+format = "([ $all_status$ahead_behind]($style))"
+modified = "[!$count](bg:surface fg:yellow)"
+staged = "[+$count](bg:surface fg:green)"
+untracked = "[?$count](bg:surface fg:dim)"
+renamed = "[»$count](bg:surface fg:yellow)"
+deleted = "[✘$count](bg:surface fg:softred)"
+conflicted = "[=$count](bg:surface fg:softred bold)"
+stashed = "[≡](bg:surface fg:dim)"
 ahead = "[⇡$count](bg:surface fg:cyan)"
 behind = "[⇣$count](bg:surface fg:cyan)"
 diverged = "[⇡$ahead_count⇣$behind_count](bg:surface fg:orange)"
 up_to_date = ""
 
-# toolchains share one quiet pill that appears only inside a project
+# toolchains, inside a project only, each in its own colour
 [nix_shell]
-format = "[  ]($style)"
-style = "bg:mantle fg:cyan"
+format = "[ ]($style)"
+style = "bg:surface fg:cyan"
 
 [rust]
-format = "[ $symbol$version ]($style)"
-style = "bg:mantle fg:orange"
+format = "[ $symbol$version]($style)"
+style = "bg:surface fg:orange"
 
 [golang]
-format = "[ $symbol$version ]($style)"
-style = "bg:mantle fg:cyan"
+format = "[ $symbol$version]($style)"
+style = "bg:surface fg:cyan"
 
 [python]
-format = "[ $symbol$version ]($style)"
-style = "bg:mantle fg:yellow"
+format = "[ $symbol$version]($style)"
+style = "bg:surface fg:yellow"
 
 [nodejs]
-format = "[ $symbol$version ]($style)"
-style = "bg:mantle fg:green"
+format = "[ $symbol$version]($style)"
+style = "bg:surface fg:green"
 
 [deno]
-format = "[ $symbol$version ]($style)"
-style = "bg:mantle fg:text"
+format = "[ $symbol$version]($style)"
+style = "bg:surface fg:text"
 
 [lua]
-format = "[ $symbol$version ]($style)"
-style = "bg:mantle fg:cyan"
+format = "[ $symbol$version]($style)"
+style = "bg:surface fg:cyan"
 
 [c]
-format = "[ $symbol$version ]($style)"
-style = "bg:mantle fg:subtext"
+format = "[ $symbol$version]($style)"
+style = "bg:surface fg:dim"
 
-# a faint rule leads the eye to the right side
 [fill]
-symbol = "─"
-style = "fg:surface"
+symbol = " "
 
 [cmd_duration]
 min_time = 2000
-format = " [󰔟 $duration](fg:yellow)"
+format = "[󰔟 $duration ](fg:yellow)"
 
 [status]
 disabled = false
 symbol = "✗ "
-format = " [$symbol$status](fg:red bold)"
+format = "[$symbol$status ](fg:red bold)"
 
 [jobs]
-format = " [$symbol$number](fg:accent)"
+format = "[$symbol$number ](fg:accent)"
 symbol = "✦ "
 
 [time]
 disabled = false
 time_format = "%H:%M"
-style = "bg:surface fg:dim"
-format = "[󱑃 $time]($style)"
+style = "bg:surface fg:text"
+format = "[ $time ]($style)"
 
 [character]
 success_symbol = "[❯](bold accent)"

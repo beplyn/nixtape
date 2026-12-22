@@ -74,19 +74,24 @@ is every directory in `dotfiles/`. Hyprland picks its monitors at runtime from
 
 ## Prompt
 
-Starship, started by `fish/.config/fish/conf.d/starship.fish`, its config the template
-`starship/.config/starship/starship.toml.tmpl`. Two lines: floating pills (the host, the path, git,
-toolchains inside a project), a faint rule to the command's time, exit code and the clock, then `❯`.
+Starship, started by `fish/.config/fish/conf.d/starship.fish`, which points `STARSHIP_CONFIG` at
+`starship/.config/starship/starship.toml` (rendered from its `.tmpl`). Without that, starship reads
+its default `~/.config/starship.toml`, which isn't there, and shows its built-in prompt.
 
-| Pill        | Colour                                                                  |
-|-------------|-------------------------------------------------------------------------|
-| host        | `accent`, with the machine's `host_icon` from `theme/hosts.toml`        |
-| path        | a `cyan` cap, the text on `surface`; the repo root bold, above it dimmer |
-| git         | a `green` cap; counts in `yellow` (changes), `green` (staged), `cyan` (ahead/behind), `maroon` (deleted, conflicts) |
-| toolchains  | `mantle`, each language in its own colour                                |
-| clock       | `surface`                                                               |
+Two lines: a bar with shaded `░▒▓` fades for edges, a mirrored one with the clock on the right, the
+command's time and exit code between them, then `❯`.
 
-Every colour is a theme token, so it follows `theme <name>`. After Starship Studio's pill presets.
+| Part        | Colour                                                                   |
+|-------------|--------------------------------------------------------------------------|
+| host        | `accent`, with the machine's `host_icon` from `theme/hosts.toml`         |
+| path        | on `surface`, a `cyan` folder; the repo root bold, above it dimmer       |
+| git         | a `green` branch; counts in `yellow` (changes), `green` (staged), `cyan` (ahead/behind), `maroon` (deleted, conflicts) |
+| toolchains  | inside a project, each language in its own colour                         |
+| clock       | `surface`, its icon on `accent`                                           |
+
+Path, git and toolchains share the bar, split by thin rules, so any of them can drop out without
+breaking it. Every colour is a theme token, so it follows `theme <name>`. After Starship Studio's
+shading presets.
 
 ## yazi plugins
 
