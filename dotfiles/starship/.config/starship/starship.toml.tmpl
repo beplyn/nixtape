@@ -1,7 +1,8 @@
 # the prompt: one bar with shaded ░▒▓ fades for edges (the host in the accent fading into path, git and
 # toolchains on surface, split by thin rules so any of them can drop out), a mirrored fading bar with the
-# clock on the right, the arrow below. After Starship Studio's shading presets; every colour is a theme
-# token, so it follows the scheme
+# clock on the right, the arrow below. After Starship Studio's shading presets. Tonal: the bar is the
+# accent tinted into the background and the icons are lighter shades of it, so it's one colour family;
+# only the warnings (yellow, orange, red) step out of it. Every colour is a theme token
 "$schema" = 'https://starship.rs/config-schema.json'
 
 format = """
@@ -19,13 +20,13 @@ palette = "theme"
 
 [palettes.theme]
 ink = "@background@"
-surface = "@surface@"
-muted = "@muted@"
-dim = "@subtext1@"
+surface = "@accenttint@"
+muted = "@accenttint2@"
+dim = "@accent50@"
 text = "@foreground@"
 accent = "@accent@"
-cyan = "@cyan@"
-green = "@green@"
+light = "@accent65@"
+lighter = "@accent80@"
 yellow = "@yellow@"
 orange = "@orange@"
 red = "@red@"
@@ -40,10 +41,10 @@ format = "[ @host_icon@ ]($style)"
 # the repo's root stands out; the path above it is dimmer
 [directory]
 style = "bg:surface fg:text"
-format = "[ [󰉋](bg:surface fg:cyan) $path]($style)[$read_only]($read_only_style)"
+format = "[ [󰉋](bg:surface fg:light) $path]($style)[$read_only]($read_only_style)"
 repo_root_style = "bg:surface fg:text bold"
 before_repo_root_style = "bg:surface fg:dim"
-repo_root_format = "[ [󰉋](bg:surface fg:cyan) $before_root_path]($before_repo_root_style)[$repo_root]($repo_root_style)[$path]($style)[$read_only]($read_only_style)"
+repo_root_format = "[ [󰉋](bg:surface fg:light) $before_root_path]($before_repo_root_style)[$repo_root]($repo_root_style)[$path]($style)[$read_only]($read_only_style)"
 read_only = " 󰌾"
 read_only_style = "bg:surface fg:softred"
 truncation_length = 3
@@ -51,31 +52,31 @@ truncation_symbol = "…/"
 home_symbol = "~"
 
 [git_branch]
-style = "bg:surface fg:green bold"
+style = "bg:surface fg:lighter bold"
 format = "[  $branch]($style)"
 truncation_length = 28
 truncation_symbol = "…"
 
-# each count in a colour of its own: changes yellow, staged green, sync cyan, trouble a lighter red
+# changes yellow, trouble a lighter red, staged and sync in accent shades
 [git_status]
 style = "bg:surface fg:text"
 format = "([ $all_status$ahead_behind]($style))"
 modified = "[!$count](bg:surface fg:yellow)"
-staged = "[+$count](bg:surface fg:green)"
+staged = "[+$count](bg:surface fg:lighter)"
 untracked = "[?$count](bg:surface fg:dim)"
 renamed = "[»$count](bg:surface fg:yellow)"
 deleted = "[✘$count](bg:surface fg:softred)"
 conflicted = "[=$count](bg:surface fg:softred bold)"
 stashed = "[≡](bg:surface fg:dim)"
-ahead = "[⇡$count](bg:surface fg:cyan)"
-behind = "[⇣$count](bg:surface fg:cyan)"
+ahead = "[⇡$count](bg:surface fg:light)"
+behind = "[⇣$count](bg:surface fg:light)"
 diverged = "[⇡$ahead_count⇣$behind_count](bg:surface fg:orange)"
 up_to_date = ""
 
-# toolchains, inside a project only, each in its own colour
+# toolchains, inside a project only
 [nix_shell]
 format = "[ ]($style)"
-style = "bg:surface fg:cyan"
+style = "bg:surface fg:light"
 
 [rust]
 format = "[ $symbol$version]($style)"
@@ -83,7 +84,7 @@ style = "bg:surface fg:orange"
 
 [golang]
 format = "[ $symbol$version]($style)"
-style = "bg:surface fg:cyan"
+style = "bg:surface fg:light"
 
 [python]
 format = "[ $symbol$version]($style)"
@@ -91,7 +92,7 @@ style = "bg:surface fg:yellow"
 
 [nodejs]
 format = "[ $symbol$version]($style)"
-style = "bg:surface fg:green"
+style = "bg:surface fg:lighter"
 
 [deno]
 format = "[ $symbol$version]($style)"
@@ -99,7 +100,7 @@ style = "bg:surface fg:text"
 
 [lua]
 format = "[ $symbol$version]($style)"
-style = "bg:surface fg:cyan"
+style = "bg:surface fg:light"
 
 [c]
 format = "[ $symbol$version]($style)"
@@ -130,4 +131,4 @@ format = "[ $time ]($style)"
 [character]
 success_symbol = "[❯](bold accent)"
 error_symbol = "[❯](bold red)"
-vimcmd_symbol = "[❮](bold green)"
+vimcmd_symbol = "[❮](bold lighter)"
