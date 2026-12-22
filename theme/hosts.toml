@@ -23,5 +23,5 @@ packages = ["all"]
 host_icon = "󱀒"
 
 [hoststop.stow]
-packages = ["atuin", "bat", "bin", "btop", "eza", "fastfetch", "fish", "gdu", "git", "gnupg", "jj",
+packages = ["atuin", "bash", "bat", "bin", "btop", "eza", "fastfetch", "fish", "gdu", "git", "gnupg", "jj",
             "k9s", "lazygit", "netspd", "ripgrep", "ssh", "starship", "theme", "tmux", "yazi"]

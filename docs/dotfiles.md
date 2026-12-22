@@ -74,8 +74,8 @@ is every directory in `dotfiles/`. Hyprland picks its monitors at runtime from
 
 ## Prompt
 
-Starship, started by `fish/.config/fish/conf.d/starship.fish`, which points `STARSHIP_CONFIG` at
-`starship/.config/starship/starship.toml` (rendered from its `.tmpl`). Without that, starship reads
+Starship, started by `fish/.config/fish/conf.d/starship.fish` and, for bash, `bash/.bashrc`; both
+point `STARSHIP_CONFIG` at `starship/.config/starship/starship.toml` (rendered from its `.tmpl`). Without that, starship reads
 its default `~/.config/starship.toml`, which isn't there, and shows its built-in prompt.
 
 Two lines: a bar with shaded `░▒▓` fades for edges, a mirrored one with the clock on the right, the
