@@ -62,6 +62,9 @@ MIXES = {
     "accent50": (50, "accent", "foreground"),
     "accent30": (30, "accent", "foreground"),
     "accentdark": (80, "accent", "#000000"),
+    # the accent tinted into the background, for bars (starship)
+    "accenttint": (24, "accent", "background"),
+    "accenttint2": (45, "accent", "background"),
     "emphasis": (60, "foreground", "#ffffff"),
 }
 
