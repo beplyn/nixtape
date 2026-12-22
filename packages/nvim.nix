@@ -28,6 +28,9 @@ let
 
     # language servers (lua/plugins/lspconfig.lua)
     clang-tools
+    # clangd's guess for a file with no compile_commands.json is `clang <file>`; it asks this
+    # one for libc's headers
+    clang
     haskell-language-server
     ghc
     # neotest-haskell, for Stack projects

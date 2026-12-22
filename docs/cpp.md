@@ -18,7 +18,9 @@ project brings its own compilers and libraries through a dev shell; nothing here
 Start Neovim from inside the project (after direnv loaded the shell): the shell's `clangd`,
 `cmake` and compilers then come before the editor's own. clangd needs
 `compile_commands.json`: set `CMAKE_EXPORT_COMPILE_COMMANDS=ON`, and if the build folder isn't
-`build/`, point a `.clangd` at it (`CompileFlags: CompilationDatabase: build/debug`).
+`build/`, point a `.clangd` at it (`CompileFlags: CompilationDatabase: build/debug`). A lone
+file without one is read as `clang <file>`, from the editor's own `clang`, so `<stdlib.h>` and
+friends still resolve.
 
 ## Cheat sheet
 
