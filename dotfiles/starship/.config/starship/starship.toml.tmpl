@@ -6,12 +6,12 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
 format = """
-[░▒▓](fg:accent)$hostname[▓▒░](fg:accent bg:surface)\
+[░▒▓](fg:accent)$username$hostname[▓▒░](fg:accent bg:surface)\
 $directory[ ](bg:surface)[▓▒░](fg:surface)\
-( [░▒▓](fg:surface)$git_branch${custom.branches}$git_state$git_status$git_metrics[ ](bg:surface)[▓▒░](fg:surface))\
-( [░▒▓](fg:surface)$nix_shell$rust$golang$python$nodejs$deno$lua$c[ ](bg:surface)[▓▒░](fg:surface))\
+( [░▒▓](fg:surface)$git_branch$git_commit${custom.branches}$git_state$git_status$git_metrics[ ](bg:surface)[▓▒░](fg:surface))\
+( [░▒▓](fg:surface)$container$direnv$nix_shell$package$rust$golang$python$nodejs$deno$lua$c[ ](bg:surface)[▓▒░](fg:surface))\
 $fill\
-$cmd_duration$status$jobs \
+$kubernetes$sudo$shlvl$memory_usage$battery$cmd_duration$status$jobs \
 [░▒▓](fg:surface)$time[░▒▓](fg:accent bg:surface)[ 󱑃 ](bg:accent fg:ink)[▓▒░](fg:accent)
 $character"""
 add_newline = true
@@ -30,6 +30,12 @@ yellow = "@yellow@"
 orange = "@orange@"
 red = "@red@"
 softred = "@maroon@"
+
+# who, in the head before the host, only over SSH or as root
+[username]
+style_user = "bg:accent fg:ink bold"
+style_root = "bg:accent fg:ink bold"
+format = "[ $user]($style)"
 
 # the head: this machine's icon (host_icon in theme/hosts.toml)
 [hostname]
@@ -51,6 +57,8 @@ truncation_symbol = "…/"
 home_symbol = "~"
 
 [git_branch]
+# detached, git_commit shows the hash instead
+only_attached = true
 style = "bg:surface fg:lighter bold"
 format = "[  $branch]($style)"
 truncation_length = 28
@@ -72,6 +80,13 @@ behind = "[⇣$count](bg:surface fg:light)"
 diverged = "[⇡$ahead_count⇣$behind_count](bg:surface fg:orange)"
 up_to_date = ""
 
+# the commit when HEAD is on none of the branches (jj, a checkout), and its tag
+[git_commit]
+tag_disabled = false
+tag_symbol = " 󰓹 "
+style = "bg:surface fg:light"
+format = "[ $hash$tag]($style)"
+
 # local branches, when there's more than the one checked out
 [custom.branches]
 command = "git for-each-ref --format=. refs/heads | wc -l"
@@ -92,6 +107,26 @@ disabled = false
 added_style = "bg:surface fg:lighter"
 deleted_style = "bg:surface fg:softred"
 format = "([ +$added]($added_style))([ -$deleted]($deleted_style))"
+
+# toolchains and the project around them, inside a project only: a toolbox or other container, the
+# .envrc's state when direnv hasn't loaded it, the project's own version
+[container]
+style = "bg:surface fg:light"
+format = "[ 󰆧 $name]($style)"
+
+[direnv]
+disabled = false
+style = "bg:surface fg:orange"
+format = "[ 󱁿$loaded$allowed]($style)"
+loaded_msg = ""
+unloaded_msg = " not loaded"
+allowed_msg = ""
+not_allowed_msg = " not allowed"
+denied_msg = " denied"
+
+[package]
+style = "bg:surface fg:dim"
+format = "[ 󰏗 $version]($style)"
 
 # toolchains, inside a project only
 [nix_shell]
@@ -128,6 +163,38 @@ style = "bg:surface fg:dim"
 
 [fill]
 symbol = " "
+
+# the rest of the right side shows only when it matters: the cluster in a folder of manifests,
+# sudo still unlocked, a nested shell, memory or battery running low
+[kubernetes]
+disabled = false
+detect_folders = ["manifests", "k8s", "charts"]
+detect_files = ["kustomization.yaml", "Chart.yaml"]
+format = "[󱃾 $context( \\($namespace\\))](fg:light) "
+
+[sudo]
+disabled = false
+format = "[󰆥 ](fg:orange)"
+
+[shlvl]
+disabled = false
+threshold = 2
+format = "[ $shlvl ](fg:dim)"
+
+[memory_usage]
+disabled = false
+threshold = 80
+format = "[󰍛 $ram_pct ](fg:yellow)"
+
+[battery]
+format = "[$symbol$percentage ]($style)"
+full_symbol = "󰁹"
+charging_symbol = "󰂄"
+discharging_symbol = "󰁾"
+
+[[battery.display]]
+threshold = 30
+style = "fg:red"
 
 [cmd_duration]
 min_time = 2000
