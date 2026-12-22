@@ -73,18 +73,19 @@ is every directory in `dotfiles/`. Hyprland picks its monitors at runtime from
 
 ## Prompt
 
-Starship, set up by `fish/.config/fish/conf.d/starship.fish`, which picks a config from
-`starship/.config/starship/` by terminal width and switches when the window is resized:
+Starship, started by `fish/.config/fish/conf.d/starship.fish`, its config the template
+`starship/.config/starship/starship.toml.tmpl`. Two lines: floating pills (the host, the path, git,
+toolchains inside a project), a faint rule to the command's time, exit code and the clock, then `❯`.
 
-| Columns   | Config          | Shows                                                         |
-|-----------|-----------------|---------------------------------------------------------------|
-| 100 and up | `starship.toml` | two lines: host, path, git, nix shell, toolchains; duration, exit code, jobs, clock |
-| 60 to 99  | `medium.toml`   | two lines, fish-style path (`~/P/.c/nixtape`), no toolchains  |
-| under 60  | `narrow.toml`   | one line: host, last directory, branch                        |
+| Pill        | Colour                                                                  |
+|-------------|-------------------------------------------------------------------------|
+| host        | `accent`, with the machine's `host_icon` from `theme/hosts.toml`        |
+| path        | a `cyan` cap, the text on `surface`; the repo root bold, above it dimmer |
+| git         | a `green` cap; counts in `yellow` (changes), `green` (staged), `cyan` (ahead/behind), `maroon` (deleted, conflicts) |
+| toolchains  | `mantle`, each language in its own colour                                |
+| clock       | `surface`                                                               |
 
-Each is a template of its own (starship has no includes), so a module change goes in all three.
-The head icon is `host_icon` in `theme/hosts.toml`. Finished prompts collapse to `❯` and the time
-(fish's transient prompt).
+Every colour is a theme token, so it follows `theme <name>`. After Starship Studio's pill presets.
 
 ## yazi plugins
 

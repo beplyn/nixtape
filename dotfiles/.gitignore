@@ -62,8 +62,6 @@
 /satty/.config/satty/config.toml
 /session/.config/shell/env.sh
 /ssh/.ssh/config
-/starship/.config/starship/medium.toml
-/starship/.config/starship/narrow.toml
 /starship/.config/starship/starship.toml
 /theme/.config/theme/colors.sh
 /tmux/.config/tmux/theme.conf
