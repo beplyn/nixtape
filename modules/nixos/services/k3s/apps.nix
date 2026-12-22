@@ -47,6 +47,7 @@ let
   # dnsOnly: unproxied subdomain (ddns)
   # anubis: scraper wall on "/" (default on; false for websockets or app clients)
   # errorPages: cats pages for upstream errors (default on; false when clients parse them)
+  # analytics: GoatCounter's script in its HTML pages (default on, with goatcounter enabled)
   # apps with phone or CLI clients skip tinyauth and log in themselves
   apps =
   {
@@ -778,6 +779,8 @@ let
       port = 30164;
       dirs = [ (app "${st.state}/goatcounter") ];
       anubis = false;
+      # its own pages aren't counted
+      analytics = false;
     };
     # lutgen-style palette recolor for photos, GIFs and SVGs
     recolor =
@@ -1105,7 +1108,10 @@ in
       authSkip = a.authSkip or [ ];
       authSkipToken = a.authSkipToken or false;
       anubis = a.anubis or true;
+      analytics = a.analytics or true;
     }) proxied;
+
+    proxy.analytics = lib.mkIf (enabled ? goatcounter) "https://${fqdn enabled.goatcounter}";
 
     proxy.authRequest = lib.mkIf (enabled ? tinyauth) "http://127.0.0.1:${toString apps.tinyauth.port}/api/auth/nginx";
 

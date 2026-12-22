@@ -105,6 +105,25 @@ let
   (upstream host extra)
   // lib.optionalAttrs host.anubis { proxyPass = "http://unix:${anubisSocket name}"; };
 
+  # GoatCounter in every HTML page: count.js from proxy.analytics, after a same-origin script
+  # (so a "script-src 'self'" CSP still runs it) that puts the host in front of each path
+  analyticsConfig = pkgs.writeText "goatcounter-path.js"
+    "window.goatcounter = { path: function (p) { return location.host + p; } };\n";
+  analytics = host: lib.optionalString (cfg.analytics != null && host.analytics) ''
+    # uncompressed, or sub_filter can't read it; nginx gzips it again
+    proxy_set_header Accept-Encoding "";
+    sub_filter_once on;
+    sub_filter '</head>' '<script src="/_goatcounter.js"></script><script data-goatcounter="${cfg.analytics}/count" async src="${cfg.analytics}/count.js"></script></head>';
+  '';
+  analyticsLocations = host: lib.optionalAttrs (cfg.analytics != null && host.analytics)
+  {
+    "= /_goatcounter.js" =
+    {
+      alias = analyticsConfig;
+      extraConfig = "default_type application/javascript;";
+    };
+  };
+
   noRemoteUser = ''
     proxy_set_header Remote-User "";
     proxy_set_header Remote-Email "";
@@ -129,7 +148,7 @@ let
           error_page 401 403 =302 $auth_location;
           proxy_set_header Remote-User $auth_user;
           proxy_set_header Remote-Email $auth_email;
-        '') + lib.optionalString (!host.forwardedFor) ''
+        '') + analytics host + lib.optionalString (!host.forwardedFor) ''
           proxy_set_header Host $host;
           proxy_set_header X-Real-IP $remote_addr;
           proxy_set_header X-Forwarded-Proto $scheme;
@@ -160,6 +179,7 @@ let
       }
       # apps with their own clients log in themselves; still no Remote-User from here
       // lib.genAttrs (lib.optionals host.auth host.authSkip) (_: upstream host noRemoteUser)
+      // analyticsLocations host
       // errorLocations;
       extraConfig = lib.optionalString cfg.cloudflareOnly ''
         # skipped Cloudflare and isn't on the LAN
@@ -258,6 +278,14 @@ in
       description = "Also keep AAAA records updated.";
     };
 
+    analytics = lib.mkOption
+    {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "https://stats.example.com";
+      description = "GoatCounter's URL, whose script goes into every host's HTML pages (unless the host turns analytics off).";
+    };
+
     authRequest = lib.mkOption
     {
       type = lib.types.nullOr lib.types.str;
@@ -336,6 +364,12 @@ in
             type = lib.types.bool;
             default = false;
             description = "Put Anubis in front of \"/\" to block AI scrapers; authSkip paths skip it.";
+          };
+          analytics = lib.mkOption
+          {
+            type = lib.types.bool;
+            default = true;
+            description = "Count page views with proxy.analytics, when it is set.";
           };
           authSkipToken = lib.mkOption
           {
