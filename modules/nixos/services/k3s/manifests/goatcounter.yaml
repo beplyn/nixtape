@@ -43,6 +43,9 @@ spec:
             # no mail: password resets go to the log
             - name: GOATCOUNTER_SMTP
               value: "stdout"
+            # the default is <user>@<hostname>, and uid @uid@ has no user in the image (a panic)
+            - name: GOATCOUNTER_EMAIL_FROM
+              value: "goatcounter@@domain@"
             - name: TMPDIR
               value: /tmp
             - name: TZ
