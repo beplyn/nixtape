@@ -68,6 +68,8 @@ plugin (no floating tag).
 | IT-Tools          | `tools`    | Tinyauth                    |                                                                                             |
 | Dozzle            | `logs`     | Tinyauth                    | Live k3s pod logs across all namespaces                                                     |
 | Headlamp          | `kube`      | Tinyauth                    | Acts as its ServiceAccount: reads everything but Secrets, can restart, scale and delete pods (`manifests/headlamp.yaml`) |
+| NetAlertX         | `devices`  | Tinyauth                    | Scans `lan.subnet` every few minutes. For new-device alerts: Settings → Publishers → ntfy (`https://ntfy.<domain>`, topic `alerts`, an access token from ntfy) |
+| UpSnap            | `wake`     | Tinyauth, own               | First visit creates the admin. Add each machine's MAC; turn on Wake-on-LAN in its BIOS |
 | Prowlarr          | `prowlarr` | Tinyauth (`/api/` key)      | Add indexers; sync to `http://sonarr.sonarr.svc` and `http://radarr.radarr.svc`             |
 | Sonarr            | `sonarr`   | Tinyauth (`/api/` key)      | Root folders: `/video/series` and `/video/animes`; qBittorrent at `http://qbittorrent.qbittorrent.svc` |
 | Radarr            | `radarr`   | Tinyauth (`/api/` key)      | Root folder: `/video/movies`; qBittorrent at `http://qbittorrent.qbittorrent.svc`           |

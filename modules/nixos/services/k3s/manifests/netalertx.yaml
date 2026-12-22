@@ -1,0 +1,104 @@
+# @x@ placeholders are filled in by apps.nix
+# LAN device inventory: ARP-scans the subnet, alerts on new devices (set ntfy in its
+# Publishers settings). On the host network to see the LAN; its entrypoint starts as
+# root to chown /data and /tmp, then drops to uid @uid@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: netalertx
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: netalertx
+  namespace: netalertx
+  labels:
+    app: netalertx
+spec:
+  replicas: 1
+  # host ports can't be held twice
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: netalertx
+  template:
+    metadata:
+      labels:
+        app: netalertx
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      containers:
+        - name: netalertx
+          image: ghcr.io/netalertx/netalertx:latest
+          env:
+            - name: PUID
+              value: "@uid@"
+            - name: PGID
+              value: "@uid@"
+            - name: PORT
+              value: "20211"
+            - name: GRAPHQL_PORT
+              value: "20212"
+            - name: APP_CONF_OVERRIDE
+              value: '{"SCAN_SUBNETS":"[''@lanSubnet@ --interface=@lanInterface@'']"}'
+          ports:
+            - name: http
+              containerPort: 20211
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 30
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+            - name: localtime
+              mountPath: /etc/localtime
+              readOnly: true
+          securityContext:
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+              # NET_RAW for the scans; no NET_ADMIN, which on the host network is the host's
+              add: ["NET_RAW", "CHOWN", "SETUID", "SETGID"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 20m
+              memory: 128Mi
+            limits:
+              memory: 1Gi
+      volumes:
+        - name: data
+          hostPath:
+            path: "@state@/netalertx"
+            type: Directory
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 256Mi
+        - name: localtime
+          hostPath:
+            path: /etc/localtime
+            type: File
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: netalertx
+  namespace: netalertx
+spec:
+  type: NodePort
+  selector:
+    app: netalertx
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: @netalertx.port@

@@ -1,0 +1,96 @@
+# @x@ placeholders are filled in by apps.nix
+# Wake-on-LAN dashboard: wakes, pings and (with a shutdown command) stops machines.
+# On the host network, as magic packets are LAN broadcasts; first visit creates the admin
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: upsnap
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: upsnap
+  namespace: upsnap
+  labels:
+    app: upsnap
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: upsnap
+  template:
+    metadata:
+      labels:
+        app: upsnap
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      containers:
+        - name: upsnap
+          image: ghcr.io/seriousm4x/upsnap:5
+          env:
+            # Beszel has 8090
+            - name: UPSNAP_HTTP_LISTEN
+              value: "0.0.0.0:8094"
+            # unprivileged ICMP sockets (the host's ping_group_range allows every gid)
+            - name: UPSNAP_PING_PRIVILEGED
+              value: "false"
+            - name: UPSNAP_SCAN_RANGE
+              value: "@lanSubnet@"
+            - name: TZ
+              value: "@tz@"
+          ports:
+            - name: http
+              containerPort: 8094
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 30
+          volumeMounts:
+            - name: data
+              mountPath: /app/pb_data
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: @uid@
+            runAsGroup: @uid@
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 256Mi
+      volumes:
+        - name: data
+          hostPath:
+            path: "@state@/upsnap"
+            type: Directory
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: upsnap
+  namespace: upsnap
+spec:
+  type: NodePort
+  selector:
+    app: upsnap
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: @upsnap.port@

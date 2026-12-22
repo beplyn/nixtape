@@ -1,4 +1,4 @@
-{ pkgs, domain, lan, wgKeys, ... }:
+{ config, pkgs, domain, lan, wgKeys, ... }:
 
 {
   imports =
@@ -96,6 +96,8 @@
     "koito"
     "goatcounter"
     "headlamp"
+    "netalertx"
+    "upsnap"
   ];
   k3s.lanAddress = lan.address;
   # Wings, mc-router and the Minecraft sync; the Panel itself is the minecraft app
@@ -108,6 +110,30 @@
   k3s.imageUpdate.enable = true;
   # Beszel and Scrutiny on the host, at metrics. and disks.
   monitoring.enable = true;
+
+  # the LAN's DHCP (AdGuard, range in vars.toml), Unbound under AdGuard, chrony, netboot.xyz (docs/networking.md)
+  lanServices =
+  {
+    dhcp.enable = true;
+    unbound.enable = true;
+    ntp.enable = true;
+    netboot.enable = true;
+  };
+  # bans attackers seen in nginx's and sshd's logs
+  crowdsec.enable = true;
+  # daily encrypted copy off the machine; rebuild asks for the repository (docs/backups.md)
+  offsite =
+  {
+    enable = true;
+    paths =
+    [
+      config.k3s.backup.target
+      "${config.k3s.storage.bulk}/photos"
+      "${config.k3s.storage.bulk}/documents"
+      "${config.k3s.storage.bulk}/notes"
+      "${config.k3s.storage.bulk}/sync"
+    ];
+  };
 
   # wg0 server: desktops dial in on 51820, ssh to hoststop at 10.100.0.1
   wireguard =

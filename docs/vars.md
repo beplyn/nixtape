@@ -12,6 +12,7 @@ directly; change a value, commit it, and the next `rebuild` (or auto-rebuild) us
 | `lan.address`         | hoststop's static address (the other hosts use DHCP)               |
 | `lan.gateway`         | the router: gateway and DNS for hoststop                           |
 | `lan.subnet`          | the LAN, let straight in past Cloudflare                           |
+| `lan.dhcp_range`      | first and last host number AdGuard's DHCP leases (`[50, 150]`)      |
 | `accounts.leetcode`   | your LeetCode username, for the dashboard streak tile              |
 | `accounts.typemonkey` | your Monkeytype username, for the dashboard streak tile            |
 | `wireguard.<host>`    | each host's wg0 public key; `scripts/wireguard/peer.sh` sets it    |

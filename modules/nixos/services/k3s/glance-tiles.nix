@@ -18,7 +18,7 @@
     { page = "Files"; title = "Reading & Web"; tiles = [ "miniflux" "linkding" "searxng" "changedetection" ]; }
     { page = "Files"; title = "Tools"; tiles = [ "it-tools" "stirling-pdf" "convertx" "recolor" "excalidraw" "wastebin" "chhoto" ]; }
     { page = "Files"; title = "Games"; tiles = [ "minecraft" ]; }
-    { page = "System"; title = "Identity & Network"; tiles = [ "pocket-id" "tinyauth" "vaultwarden" "adguard" ]; }
+    { page = "System"; title = "Identity & Network"; tiles = [ "pocket-id" "tinyauth" "vaultwarden" "adguard" "netalertx" "upsnap" ]; }
     { page = "System"; title = "Dev"; tiles = [ "forgejo" "n8n" "atuin" "headlamp" ]; }
     { page = "System"; title = "Monitoring"; tiles = [ "gatus" "beszel" "scrutiny" "dozzle" "ntfy" "speedtest-tracker" "umami" "goatcounter" ]; }
   ];
@@ -84,6 +84,8 @@
     vaultwarden = { title = "Vaultwarden"; check = "/alive"; icon = "di:vaultwarden-light"; };
     # its Service is on 3000, not 80
     adguard = { title = "AdGuard Home"; port = 3000; icon = "di:adguard-home"; };
+    netalertx = { title = "NetAlertX"; icon = "di:netalertx"; };
+    upsnap = { title = "UpSnap"; check = "/api/health"; icon = "di:upsnap"; };
     forgejo = { title = "Forgejo"; check = "/api/healthz"; icon = "di:forgejo"; };
     n8n = { title = "n8n"; check = "/healthz"; icon = "di:n8n"; };
     atuin = { title = "Atuin"; icon = "di:atuin"; };

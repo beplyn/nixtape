@@ -7,6 +7,7 @@
   email,
   themeName,
   themeTable,
+  lan,
   ...
 }:
 
@@ -124,7 +125,7 @@ let
       lan =
       {
         tcp = [ 53 853 ];
-        udp = [ 53 853 ];
+        udp = [ 53 853 ] ++ lib.optional config.lanServices.dhcp.enable 67;
       };
       auth = true;
     };
@@ -510,6 +511,22 @@ let
       port = 30165;
       auth = true;
     };
+    # LAN devices, new ones alerted; hostNetwork for the ARP scans
+    netalertx =
+    {
+      host = "devices";
+      port = 30166;
+      dirs = [ (app "${st.state}/netalertx") ];
+      auth = true;
+    };
+    # Wake-on-LAN buttons for the desktops; hostNetwork for the broadcasts
+    upsnap =
+    {
+      host = "wake";
+      port = 30167;
+      dirs = [ (app "${st.state}/upsnap") ];
+      auth = true;
+    };
     prowlarr =
     {
       host = "prowlarr";
@@ -849,6 +866,14 @@ let
     gpu = cfg.gpuResource;
     # AdGuard's rewrites list, as YAML
     "adguard.rewrites" = lib.concatStrings rewrites;
+    # Unbound on the host (AdGuard shares its network), else the DoH resolvers that are also its fallback
+    "adguard.upstreams" = lib.concatMapStrings (u: "\n        - ${u}")
+      (if config.lanServices.unbound.enable then [ "127.0.0.1:${toString config.lanServices.unbound.port}" ]
+       else [ "https://one.one.one.one/dns-query" "https://dns.quad9.net/dns-query" ]);
+    "adguard.dhcp" = config.lanServices.dhcp.yaml;
+    # what NetAlertX and UpSnap scan
+    lanSubnet = lan.subnet;
+    lanInterface = config.lanServices.dhcp.interface;
     # AdGuard's DoT/DoQ cert: NixOS ACME's directory, read by nginx's group (see the adguard manifest)
     certdir = "/var/lib/acme/${config.proxy.domain}";
     nginxgid = config.ids.gids.nginx;
@@ -1115,7 +1140,7 @@ in
 
     proxy.authRequest = lib.mkIf (enabled ? tinyauth) "http://127.0.0.1:${toString apps.tinyauth.port}/api/auth/nginx";
 
-    # hostPorts bypass INPUT anyway; listed so the firewall shows what is open
+    # hostPorts bypass INPUT, but host-network pods (adguard) need these open
     networking.firewall.allowedTCPPorts = lanPorts "tcp";
     networking.firewall.allowedUDPPorts = lanPorts "udp";
 
