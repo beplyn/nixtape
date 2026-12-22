@@ -11,7 +11,7 @@ $directory[ ](bg:surface)[▓▒░](fg:surface)\
 ( [░▒▓](fg:surface)$git_branch$git_commit${custom.branches}$git_state$git_status$git_metrics[ ](bg:surface)[▓▒░](fg:surface))\
 ( [░▒▓](fg:surface)$container$direnv$nix_shell$package$rust$golang$python$nodejs$deno$lua$c[ ](bg:surface)[▓▒░](fg:surface))\
 $fill\
-$kubernetes$sudo$shlvl$memory_usage$battery$cmd_duration$status$jobs \
+$kubernetes$sudo$shell$shlvl$memory_usage$battery$cmd_duration$status$jobs \
 [░▒▓](fg:surface)$time[░▒▓](fg:accent bg:surface)[ 󱑃 ](bg:accent fg:ink)[▓▒░](fg:accent)
 $character"""
 add_newline = true
@@ -175,6 +175,21 @@ format = "[󱃾 $context( \\($namespace\\))](fg:light) "
 [sudo]
 disabled = false
 format = "[󰆥 ](fg:orange)"
+
+# the shell, unless it's fish (the usual one); an empty indicator hides it
+[shell]
+disabled = false
+fish_indicator = ""
+bash_indicator = " bash"
+zsh_indicator = " zsh"
+nu_indicator = " nu"
+powershell_indicator = "󰨊 pwsh"
+elvish_indicator = "elvish"
+xonsh_indicator = "xonsh"
+ion_indicator = "ion"
+cmd_indicator = "cmd"
+unknown_indicator = "? shell"
+format = "([$indicator ](fg:dim))"
 
 [shlvl]
 disabled = false
