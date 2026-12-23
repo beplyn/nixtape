@@ -64,8 +64,9 @@ spec:
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
-              # NET_RAW for the scans; no NET_ADMIN, which on the host network is the host's
-              add: ["NET_RAW", "CHOWN", "SETUID", "SETGID"]
+              # its python carries NET_RAW and NET_ADMIN as file capabilities and won't exec
+              # without both (NET_ADMIN on the host network is the host's)
+              add: ["NET_RAW", "NET_ADMIN", "NET_BIND_SERVICE", "CHOWN", "SETUID", "SETGID"]
             seccompProfile:
               type: RuntimeDefault
           resources:

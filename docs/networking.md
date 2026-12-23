@@ -43,8 +43,9 @@ Turned on in `hosts/hoststop/default.nix` under `lanServices`:
 
 ## CrowdSec (`modules/nixos/services/crowdsec.nix`)
 
-Reads nginx's access logs and sshd's journal, bans attackers in iptables for 4 h, and pulls the
-community blocklist. Private ranges (LAN, wg0, pods) are never banned.
+Reads nginx's access logs and sshd's journal and bans attackers in iptables for 4 h. Private
+ranges (LAN, wg0, pods) are never banned. The community blocklist is off: its registration runs
+in `crowdsec-setup`, which the engine reruns every minute, so one failed registration looped.
 
 | I want to…              | Run                                              |
 |-------------------------|--------------------------------------------------|

@@ -4,8 +4,8 @@
   ...
 }:
 
-# CrowdSec reads nginx's and sshd's logs and bans attackers in the firewall; the community
-# blocklist comes along. LAN, WireGuard and pod addresses are never banned (docs/networking.md)
+# CrowdSec reads nginx's and sshd's logs and bans attackers in the firewall. LAN, WireGuard
+# and pod addresses are never banned (docs/networking.md)
 let
   cfg = config.crowdsec;
   # Wings has 8080
@@ -37,12 +37,9 @@ in
       };
       settings =
       {
-        config.api.server =
-        {
-          listen_uri = api;
-          # registers once, for the community blocklist
-          online_client.credentials_path = "/var/lib/crowdsec/online_api_credentials.yaml";
-        };
+        # no community blocklist: its registration runs in crowdsec-setup, which the engine reruns
+        # every 60 s, and a failed one (429) kept it failing and the API rate-limiting
+        config.api.server.listen_uri = api;
         acquisitions =
         [
           {
