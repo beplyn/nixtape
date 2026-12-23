@@ -10,7 +10,6 @@
     ./k3s
     ./lan.nix
     ./monitoring
-    ./offsite.nix
     ./pelican
     ./wireguard.nix
   ];

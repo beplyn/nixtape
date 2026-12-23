@@ -1,4 +1,4 @@
-{ config, pkgs, domain, lan, wgKeys, ... }:
+{ pkgs, domain, lan, wgKeys, ... }:
 
 {
   imports =
@@ -121,19 +121,6 @@
   };
   # bans attackers seen in nginx's and sshd's logs
   crowdsec.enable = true;
-  # daily encrypted copy off the machine; rebuild asks for the repository (docs/backups.md)
-  offsite =
-  {
-    enable = true;
-    paths =
-    [
-      config.k3s.backup.target
-      "${config.k3s.storage.bulk}/photos"
-      "${config.k3s.storage.bulk}/documents"
-      "${config.k3s.storage.bulk}/notes"
-      "${config.k3s.storage.bulk}/sync"
-    ];
-  };
 
   # wg0 server: desktops dial in on 51820, ssh to hoststop at 10.100.0.1
   wireguard =
