@@ -65,6 +65,9 @@ spec:
           volumeMounts:
             - name: auth
               mountPath: /out
+            # mosquitto_passwd -U writes its temporary copy here
+            - name: tmp
+              mountPath: /tmp
           securityContext:
             runAsNonRoot: true
             runAsUser: @uid@
@@ -121,6 +124,8 @@ spec:
         - name: auth
           emptyDir:
             medium: Memory
+        - name: tmp
+          emptyDir: {}
         - name: data
           hostPath:
             path: "@state@/mosquitto"
