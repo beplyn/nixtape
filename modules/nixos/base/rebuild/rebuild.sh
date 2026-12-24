@@ -2,7 +2,8 @@
 # rebuild [--host HOST] [--local] [--update] [THEME]: switch this machine to the flake.
 # THEME is shared through the signed "theme" tag; --local neither reads nor sets it.
 # --host builds another machine's system without switching to it. --update bumps the flake
-# inputs and Neovim's plugins, and commits what changed ("updated: flake, nvim rocks").
+# inputs and Neovim's plugins, and commits what changed ("updated: flake (nixpkgs, nur), nvim rocks",
+# each input's old and new date in the body).
 
 # the checkout /etc/nixos links to; DOTFILES overrides it
 flake="${DOTFILES:-$(readlink -f /etc/nixos)}"
@@ -153,11 +154,35 @@ git -C "$flake" add --intent-to-add -- "${nixDirs[@]}"
 nhArgs=("$flake" --hostname "$host-$theme" --override-input bootwall "path:$bootdir")
 $update && nhArgs+=(--update)
 
-# --update after a good build: commits just flake.lock and rocks.toml, whatever else is staged
+# the flake's own inputs whose lock moved since HEAD, one per line:
+# "name<TAB>old date<TAB>new date"; path inputs (bootwall) are left out
+changed_inputs() {
+  git -C "$flake" show HEAD:flake.lock 2>/dev/null \
+    | jq -r --slurpfile new "$flake/flake.lock" '
+        def at(lock; name): lock.nodes.root.inputs[name] as $id
+          | if ($id | type) == "string" then lock.nodes[$id].locked // {} else {} end;
+        def show: .lastModified // 0 | strftime("%Y.%m.%d");
+        . as $old | $new[0] as $cur
+        | $cur.nodes.root.inputs | keys[]
+        | . as $name
+        | at($old; $name) as $o | at($cur; $name) as $n
+        | select($o != $n and ($n.type // "") != "path")
+        | "\($name)\t\($o | show)\t\($n | show)"' || true
+}
+
+# --update after a good build: commits just flake.lock and rocks.toml, whatever else is staged.
+# The subject names the inputs that moved, the body their old and new dates
 commit_updates() {
-  local paths=() parts=()
+  local paths=() parts=() inputs body=""
   if ! git -C "$flake" diff --quiet HEAD -- flake.lock; then
-    paths+=(flake.lock); parts+=(flake)
+    paths+=(flake.lock)
+    inputs=$(changed_inputs)
+    if [ -n "$inputs" ]; then
+      parts+=("flake ($(cut -f1 <<< "$inputs" | paste -sd, | sed 's/,/, /g'))")
+      body=$(awk -F'\t' '{ printf "%s: %s -> %s\n", $1, $2, $3 }' <<< "$inputs")
+    else
+      parts+=(flake)
+    fi
   fi
   if ! git -C "$flake" diff --quiet HEAD -- dotfiles/nvim/.config/nvim/rocks.toml; then
     paths+=(dotfiles/nvim/.config/nvim/rocks.toml); parts+=("nvim rocks")
@@ -168,7 +193,7 @@ commit_updates() {
   fi
   local msg
   msg="updated: ${parts[0]}${parts[1]:+, ${parts[1]}}"
-  if git -C "$flake" commit -q -m "$msg" -- "${paths[@]}"; then
+  if git -C "$flake" commit -q -m "$msg" ${body:+-m "$body"} -- "${paths[@]}"; then
     info "committed \"$msg\"; push it when you're ready"
   else
     warn "couldn't commit ${paths[*]}; commit them yourself"
