@@ -14,6 +14,9 @@ in
     }
   ];
 
+  # resolvconf lists only 127.0.0.1 once it's there; keep the router after it, for DNS while AdGuard is down
+  networking.resolvconf.extraConfig = "resolv_conf_local_only=NO";
+
   # static ip; no interface-name so it binds to whichever wired NIC is present
   networking.networkmanager.ensureProfiles.profiles.wired =
   {
