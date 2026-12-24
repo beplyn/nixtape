@@ -24,8 +24,9 @@ in
     efiSupport = true;
     # falls back when the firmware has no such mode
     gfxmodeEfi = lib.mkIf (primary != null) "${toString screen.width}x${toString screen.height},auto";
-    # older generations: nixos-rebuild --rollback
-    configurationLimit = 10;
+    # older generations: nixos-rebuild --rollback. 5, as every theme change makes a new ~80 MB
+    # initrd (Plymouth's palette is in it) and 10 of them filled chonktop's 1 GB /boot
+    configurationLimit = 5;
     # other installed OSes (Windows, other distros), found at rebuild time
     useOSProber = true;
     # anything with an EFI loader, found at boot time (USB sticks too)
