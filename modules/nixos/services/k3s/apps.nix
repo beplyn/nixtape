@@ -125,7 +125,7 @@ let
       lan =
       {
         tcp = [ 53 853 ];
-        udp = [ 53 853 ] ++ lib.optional config.lanServices.dhcp.enable 67;
+        udp = [ 53 853 ];
       };
       auth = true;
     };
@@ -838,7 +838,7 @@ let
 
   # AdGuard rewrites: the apex and every proxied name, dnsOnly ones too ("*.mc" covers <label>.mc)
   rewrites = lib.optionals (cfg.lanAddress != null)
-    (map (d: "\n        - domain: \"${d}\"\n          answer: ${cfg.lanAddress}")
+    (map (d: "\n        - domain: \"${d}\"\n          answer: ${cfg.lanAddress}\n          enabled: true")
       ([ config.proxy.domain ]
         ++ map (h: "${h}.${config.proxy.domain}")
           (lib.unique (lib.filter (h: h != "@") (lib.attrNames config.proxy.hosts) ++ cfg.dnsOnly))));
@@ -870,10 +870,9 @@ let
     "adguard.upstreams" = lib.concatMapStrings (u: "\n        - ${u}")
       (if config.lanServices.unbound.enable then [ "127.0.0.1:${toString config.lanServices.unbound.port}" ]
        else [ "https://one.one.one.one/dns-query" "https://dns.quad9.net/dns-query" ]);
-    "adguard.dhcp" = config.lanServices.dhcp.yaml;
     # what NetAlertX and UpSnap scan
     lanSubnet = lan.subnet;
-    lanInterface = config.lanServices.dhcp.interface;
+    lanInterface = config.lanServices.interface;
     # AdGuard's DoT/DoQ cert: NixOS ACME's directory, read by nginx's group (see the adguard manifest)
     certdir = "/var/lib/acme/${config.proxy.domain}";
     nginxgid = config.ids.gids.nginx;

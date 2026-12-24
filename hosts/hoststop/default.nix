@@ -111,14 +111,8 @@
   # Beszel and Scrutiny on the host, at metrics. and disks.
   monitoring.enable = true;
 
-  # the LAN's DHCP (AdGuard, range in vars.toml), Unbound under AdGuard, chrony, netboot.xyz (docs/networking.md)
-  lanServices =
-  {
-    dhcp.enable = true;
-    unbound.enable = true;
-    ntp.enable = true;
-    netboot.enable = true;
-  };
+  # Unbound under AdGuard; the router keeps DHCP (docs/networking.md)
+  lanServices.unbound.enable = true;
   # bans attackers seen in nginx's and sshd's logs
   crowdsec.enable = true;
 

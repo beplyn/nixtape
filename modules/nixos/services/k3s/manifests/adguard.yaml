@@ -1,6 +1,6 @@
 # @x@ placeholders are filled in by apps.nix; HASH_PLACEHOLDER gets ADMIN_HASH at start
-# ad and tracker blocking LAN DNS on port 53, and the LAN's DHCP with lanServices.dhcp
-# (hands itself out as DNS). On the host network: DHCP broadcasts don't reach pods.
+# ad and tracker blocking LAN DNS on port 53, set it as the router's DHCP DNS.
+# On the host network: Unbound answers on the host's loopback, and clients show by their own address
 # Lists and upstreams live here; the config is read-only, so UI changes last until a restart
 apiVersion: v1
 kind: Namespace
@@ -32,6 +32,11 @@ data:
       bootstrap_dns:
         - 1.1.1.1
         - 9.9.9.9
+    # every proxied name to hoststop's LAN address; under dns: (the old place) they're ignored
+    filtering:
+      protection_enabled: true
+      filtering_enabled: true
+      rewrites_enabled: true
       rewrites:@adguard.rewrites@
     # encrypted DNS on 853, with the wildcard cert nginx uses (NixOS ACME, mounted below)
     tls:
@@ -43,9 +48,6 @@ data:
       port_dns_over_quic: 853
       certificate_path: /opt/adguardhome/certs/fullchain.pem
       private_key_path: /opt/adguardhome/certs/key.pem
-    # static leases are set in the UI and kept in work/data/leases.json
-    dhcp:
-      @adguard.dhcp@
     filters:
       - enabled: true
         id: 1001
@@ -87,30 +89,12 @@ spec:
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
-      # DHCP answers broadcasts, which only the host's interface sees
       hostNetwork: true
       dnsPolicy: ClusterFirstWithHostNet
       # the cert's key is group nginx, root-only otherwise; read it as that group
       securityContext:
         supplementalGroups: [@nginxgid@]
       initContainers:
-        # DHCP's raw sockets need NET_RAW, which the image's binary doesn't carry as a file
-        # capability (only NET_BIND_SERVICE); a copy with both lets it stay uid @uid@
-        - name: caps
-          image: adguard/adguardhome:latest
-          command: ["sh", "-c", "cp /opt/adguardhome/AdGuardHome /caps/ && setcap cap_net_bind_service,cap_net_raw=+ep /caps/AdGuardHome"]
-          volumeMounts:
-            - name: caps
-              mountPath: /caps
-          securityContext:
-            runAsUser: 0
-            allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
-            capabilities:
-              drop: ["ALL"]
-              add: ["SETFCAP"]
-            seccompProfile:
-              type: RuntimeDefault
         # the bcrypt hash comes from the Secret, so it's written in at start
         - name: render
           image: busybox:1
@@ -140,7 +124,6 @@ spec:
       containers:
         - name: adguard
           image: adguard/adguardhome:latest
-          command: ["/caps/AdGuardHome"]
           args: ["-c", "/opt/adguardhome/conf/AdGuardHome.yaml", "-w", "/opt/adguardhome/work", "--no-check-update"]
           env:
             - name: TZ
@@ -159,9 +142,6 @@ spec:
             - name: dns-quic
               containerPort: 853
               protocol: UDP
-            - name: dhcp
-              containerPort: 67
-              protocol: UDP
             - name: http
               containerPort: 3000
           readinessProbe:
@@ -177,19 +157,16 @@ spec:
             - name: certs
               mountPath: /opt/adguardhome/certs
               readOnly: true
-            - name: caps
-              mountPath: /caps
-              readOnly: true
           securityContext:
             runAsNonRoot: true
             runAsUser: @uid@
             runAsGroup: @uid@
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
-            # the copy carries both as file capabilities; exec fails without them
+            # the binary carries NET_BIND_SERVICE as a file capability; exec fails without it
             capabilities:
               drop: ["ALL"]
-              add: ["NET_BIND_SERVICE", "NET_RAW"]
+              add: ["NET_BIND_SERVICE"]
             seccompProfile:
               type: RuntimeDefault
           resources:
@@ -205,8 +182,6 @@ spec:
         - name: conf
           emptyDir: {}
         - name: tmp
-          emptyDir: {}
-        - name: caps
           emptyDir: {}
         - name: certs
           hostPath:

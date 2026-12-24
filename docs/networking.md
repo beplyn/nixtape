@@ -19,27 +19,16 @@ name to hoststop's LAN address, so at home:
 - Apps are reached directly, faster, and without the 100 MB Cloudflare upload limit.
 - Git over SSH works: `git clone git@git.<domain>:<user>/<repo>.git`.
 
-With `lanServices.dhcp` on, AdGuard is also the LAN's DHCP server and hands itself out as DNS, so a
-new app works at home as soon as it's added to `apps.nix`. Without it, set the router's DHCP DNS
-server to hoststop's LAN address.
+To use it, set the router's DHCP DNS server to hoststop's LAN address. Then a new app works at home
+as soon as it's added to `apps.nix`. The rewrites sit under `filtering:` in the manifest, each with
+`enabled: true`; under `dns:` AdGuard ignores them and hands out the public address, which the
+router doesn't loop back.
 
-## LAN services (`modules/nixos/services/lan.nix`)
+## Unbound (`modules/nixos/services/lan.nix`)
 
-Turned on in `hosts/hoststop/default.nix` under `lanServices`:
-
-| Option    | What                                                                                 |
-|-----------|--------------------------------------------------------------------------------------|
-| `dhcp`    | AdGuard's DHCP on facter's wired NIC: `lan.dhcp_range` (`.50`–`.150`), 24 h leases, `<device>.lan` names |
-| `unbound` | Recursive resolver on `127.0.0.1:5335`, AdGuard's upstream; Cloudflare and Quad9 DoH become the fallback |
-| `ntp`     | chrony serves time to the LAN; DHCP option 42 points devices at it                    |
-| `netboot` | Pixiecore answers PXE boots with netboot.xyz, beside AdGuard's DHCP (proxyDHCP)      |
-
-- AdGuard runs on the host network for DHCP's broadcasts. Its config is rewritten on each start, so
-  DHCP settings live in the manifest; **static leases** are set in the UI (Settings → DHCP) and kept.
-- A pod restart is about 30 s without DHCP; devices keep their address, only a joining one waits.
-- Turn the router's DHCP off when this goes live: AdGuard won't serve next to another server.
-  Back out by turning it on again and setting `dhcp.enable = false`.
-- Give machines fixed addresses outside `.50`–`.150` (static leases, or set on the device).
+`lanServices.unbound` runs a recursive resolver on `127.0.0.1:5335` as AdGuard's upstream, so lookups
+go to the authoritative servers; Cloudflare and Quad9 DoH are the fallback. AdGuard runs on the host
+network to reach it. The router keeps DHCP and time.
 
 ## CrowdSec (`modules/nixos/services/crowdsec.nix`)
 
@@ -73,9 +62,6 @@ Add a peer with `scripts/wireguard/peer.sh` (see its usage line) and rebuild hos
 | 80, 443      | TCP      | Web apps                                         | `modules/nixos/services/proxy.nix`     |
 | 51820        | UDP      | WireGuard                                        | `modules/nixos/services/wireguard.nix` |
 | 53, 853      | TCP, UDP | AdGuard DNS, DoT and DoQ, LAN only               | `lan.tcp` / `lan.udp` in `apps.nix`    |
-| 67           | UDP      | AdGuard DHCP                                     | `lan.udp` in `apps.nix`                |
-| 123          | UDP      | chrony (NTP)                                     | `lan.nix`                              |
-| 69, 4011, 8079 | UDP, TCP | Pixiecore (TFTP, proxyDHCP, HTTP)              | `lan.nix`                              |
 | 25565        | TCP, UDP | Minecraft (mc-router)                            | `modules/nixos/services/pelican`       |
 | 22           | TCP      | Forgejo over SSH, LAN only                       | `lan.tcp` in `apps.nix`                |
 | 6881         | TCP, UDP | qBittorrent peers (forward on the router)        | `lan.*` / router                       |

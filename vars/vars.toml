@@ -9,8 +9,6 @@ repo = "https://git.beplyn.dev/beplyn/nixtape.git"
 address = "192.168.2.200"
 gateway = "192.168.2.1"
 subnet = "192.168.2.0/24"
-# AdGuard's dynamic leases, host numbers in the subnet (static ones go outside it)
-dhcp_range = [50, 150]
 
 # public profile names for the dashboard streak tiles
 [accounts]
