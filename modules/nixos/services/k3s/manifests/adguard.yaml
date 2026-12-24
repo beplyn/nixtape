@@ -32,6 +32,10 @@ data:
       bootstrap_dns:
         - 1.1.1.1
         - 9.9.9.9
+      # optimistic: an expired entry is answered at once and refreshed behind it, so names in
+      # use never wait on the upstream; 64 MB instead of 4
+      cache_size: 67108864
+      cache_optimistic: true
     # every proxied name to hoststop's LAN address; under dns: (the old place) they're ignored
     filtering:
       protection_enabled: true

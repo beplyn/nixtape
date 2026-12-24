@@ -54,8 +54,14 @@ in
         interface = [ "127.0.0.1" ];
         inherit (cfg.unbound) port;
         access-control = [ "127.0.0.0/8 allow" ];
+        # popular entries (and DNSSEC keys) refreshed before they expire
         prefetch = true;
+        prefetch-key = true;
+        # a day of stale answers when the authoritative servers don't answer
         serve-expired = true;
+        serve-expired-ttl = 86400;
+        msg-cache-size = "64m";
+        rrset-cache-size = "128m";
       };
     };
   };
