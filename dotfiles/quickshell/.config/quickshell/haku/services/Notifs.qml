@@ -8,10 +8,18 @@ import Quickshell.Services.Notifications
 Singleton {
     id: root
 
-    property bool dnd: false
+    // kept across reloads (a rebuild re-renders the config), with the notifications themselves
+    PersistentProperties {
+        id: kept
+        reloadableId: "notifs"
+        property bool dnd: false
+        property var arrived: ({})
+    }
+
+    property alias dnd: kept.dnd
     readonly property bool centerOpen: Panels.current === "notifications"
     property var popupIds: []
-    property var arrived: ({})
+    property alias arrived: kept.arrived
     property real now: Date.now()
 
     // Relative timestamp, like swaync's relative-timestamps.
@@ -81,12 +89,14 @@ Singleton {
         onNotification: n => {
             const id = n.id
             n.tracked = true
+            n.closed.connect(() => root.hidePopup(id))
+            // carried over a reload: back in the center as it was, no sound or popup
+            if (n.lastGeneration) return
             if (!root.centerOpen) Sounds.notification(n)
             root.now = Date.now()
             root.arrived = Object.assign({}, root.arrived, { [id]: root.now })
             if (!root.dnd && !root.centerOpen && !root.popupIds.includes(id))
                 root.popupIds = root.popupIds.concat([id])
-            n.closed.connect(() => root.hidePopup(id))
         }
     }
 
