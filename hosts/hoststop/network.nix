@@ -27,7 +27,9 @@ in
     {
       method = "manual";
       address1 = "${address}/${prefix},${gateway}";
-      dns = "${gateway};";
+      # its own AdGuard first, for the LAN answers to its names (git. for auto-rebuild); the router
+      # when AdGuard is down
+      dns = "127.0.0.1;${gateway};";
     };
     ipv6.method = "auto";
   };
