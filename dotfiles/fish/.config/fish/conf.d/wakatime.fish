@@ -1,7 +1,7 @@
 # shell time to Wakapi (docs/wakapi.md): a heartbeat per command, the program as entity,
 # the git repo as project
 status is-interactive; or exit
-command -q wakatime-cli; and test -r ~/.config/wakatime/api-key; or exit
+command -q wakatime-cli; and test -s ~/.config/wakatime/api-key; or exit
 
 function __wakatime_heartbeat --on-event fish_postexec
     set -l program (string split -f1 ' ' -- (string trim -- $argv[1]))

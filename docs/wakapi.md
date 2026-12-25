@@ -24,9 +24,10 @@ browser add-on) to it; the stats, per language, project and editor, are on its d
 4. In the browser, open the WakaTime add-on's options: API URL `https://coding.<domain>/api`, the same as `wakatime-cli`,
    and the same key. The add-on keeps its own settings, so this is once per browser profile.
 
-The fish hook stays off until the key file exists. Neovim asks for a key if it's missing: give it
-nothing and make the file instead, or it writes the key into the rendered `~/.wakatime.cfg`
-(gitignored, so it never reaches the repo, but `theme` overwrites it).
+The fish hook stays off until the key file has something in it. Neovim asks for a key when the
+file is missing **or empty**, and an answer there goes into the rendered `~/.wakatime.cfg`
+(gitignored), which the next `theme` or `rebuild` overwrites, so it asks again. Put the key in
+the file instead; `wakatime-cli --today` tells you it works.
 
 ## README badge
 
