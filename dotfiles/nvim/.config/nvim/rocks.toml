@@ -49,7 +49,7 @@ rustaceanvim = "9.2.4"
 neotest = { version = "5.20.0", cmd = "Neotest" }
 neotest-haskell = "4.1.1"
 neotest-zig = "1.4.0"
-neotest-golang = "2.9.0"
+neotest-golang = "2.10.0"
 nvim-dap = { version = "0.10.0", cmd = ["DapToggleBreakpoint", "DapContinue", "DapStepOver", "DapStepInto", "DapStepOut", "DapTerminate"] }
 nvim-dap-ui = { version = "4.0.0", cmd = ["DapToggleBreakpoint", "DapContinue", "DapStepOver", "DapStepInto", "DapStepOut", "DapTerminate"] }
 # after start-up, not on its commands: lua/plugins/overseer.lua must run before
