@@ -19,6 +19,7 @@ around. The [front page](../README.md) has the overview and the colour schemes.
 | [disks.md](disks.md)                         | Disk layout and first-time formatting                    |
 | [backups.md](backups.md)                     | btrbk snapshots and the k3s state backup                 |
 | [apps.md](apps.md)                           | Every k3s app, its login, and first-time setup           |
+| [renovate.md](renovate.md)                   | Image updates as signed commits from Renovate            |
 | [logins.md](logins.md)                       | Tinyauth passkey and first-time admin setup              |
 | [pocket-id.md](pocket-id.md)                 | Pocket ID OIDC clients, made by `k3s-oidc-sync`         |
 | [wakapi.md](wakapi.md)                       | Coding time to Wakapi from nvim, fish and the browser    |

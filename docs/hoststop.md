@@ -20,6 +20,7 @@ Home server. Apps run on k3s behind nginx and Cloudflare. Config: `hosts/hoststo
 | Disks and formatting        | [disks.md](disks.md)                  |
 | Backups                     | [backups.md](backups.md)              |
 | Apps and their first login  | [apps.md](apps.md)                    |
+| Image updates (Renovate)    | [renovate.md](renovate.md)            |
 | Tinyauth and Pocket ID      | [logins.md](logins.md), [pocket-id.md](pocket-id.md) |
 | LAN, DNS and WireGuard      | [networking.md](networking.md)        |
 | Minecraft                   | [minecraft.md](minecraft.md)          |

@@ -1,0 +1,80 @@
+// Renovate on hoststop (docs/renovate.md): bumps the k3s manifests' pinned images.
+// It pushes signed commits straight to master, which auto-rebuild deploys.
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["config:recommended"],
+  enabledManagers: ["kubernetes"],
+  kubernetes: {
+    managerFilePatterns: ["/^modules/nixos/services/k3s/manifests/.+\\.yaml$/"],
+  },
+  pinDigests: true,
+  // the dashboard issue lists everything pending, with a box to run each now
+  dependencyDashboard: true,
+  prHourlyLimit: 0,
+  prConcurrentLimit: 10,
+  // a release waits this long before it's offered; ghcr has no release dates, so those don't wait
+  minimumReleaseAge: "3 days",
+  minimumReleaseAgeBehaviour: "timestamp-optional",
+  // merged by Renovate itself (its signed commit lands on master), no PR; there's no CI to wait for
+  automergeType: "branch",
+  ignoreTests: true,
+  // a PR can always fast-forward: majors merge with "Fast-forward only" in Forgejo, keeping the signature
+  rebaseWhen: "behind-base-branch",
+  // deploys at night, like the old 03:00 image update
+  automergeSchedule: ["* 2-5 * * *"],
+  commitMessagePrefix: "renovate:",
+  commitMessageAction: "update",
+  commitMessageTopic: "{{depName}}",
+  packageRules: [
+    {
+      // false until its first PRs look right; then true deploys these without asking
+      matchUpdateTypes: ["minor", "patch", "digest", "pin", "pinDigest"],
+      automerge: false,
+    },
+    {
+      // majors always wait for you, with release notes in the PR
+      matchUpdateTypes: ["major"],
+      automerge: false,
+    },
+    {
+      // their data needs migrating across a major
+      matchPackageNames: [
+        "postgres",
+        "postgis/postgis",
+        "mariadb",
+        "redis",
+        "valkey/valkey",
+        "ghcr.io/immich-app/postgres",
+      ],
+      matchUpdateTypes: ["major"],
+      enabled: false,
+    },
+    {
+      // the vector extensions upgrade by hand (docs/apps.md)
+      matchPackageNames: ["ghcr.io/immich-app/postgres"],
+      matchUpdateTypes: ["minor", "patch"],
+      enabled: false,
+    },
+    {
+      // server and machine learning must match
+      matchPackageNames: ["ghcr.io/immich-app/immich-*"],
+      groupName: "immich",
+    },
+    {
+      // the scripts on it may break on a new Python, so its minors wait like majors
+      matchPackageNames: ["python"],
+      matchUpdateTypes: ["minor"],
+      automerge: false,
+    },
+    {
+      // the image still carries 8.x tags from an old versioning; Lidarr itself is below that
+      matchPackageNames: ["lscr.io/linuxserver/lidarr"],
+      allowedVersions: "<8",
+    },
+    {
+      // 1.2.3-1: the image's own build number after the version
+      matchPackageNames: ["ghcr.io/atuinsh/atuin", "qbittorrentofficial/qbittorrent-nox"],
+      versioning: "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(-(?<build>\\d+))?$",
+    },
+  ],
+}

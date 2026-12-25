@@ -8,6 +8,7 @@ Nothing secret goes in git; the plain values (domain, email, LAN, public keys) a
 | Host secrets (WireGuard key, and more)  | Paths declared in `rebuild.secrets`, root-only         | `rebuild` asks                 |
 | App passwords and tokens                | k3s `Secret` objects in each app's namespace           | `secrets.sh` (automatic)       |
 | OIDC client ID and secret               | k3s `Secret` `<app>-oidc` in each app's namespace      | `k3s-oidc-sync` (automatic)    |
+| Renovate's Forgejo token and GPG key    | k3s `Secret` `renovate` in `renovate`                  | `k3s-renovate-sync` (automatic) ([renovate.md](renovate.md)) |
 | Pelican Panel API token                 | `/var/lib/pelican/api-token`                           | You, by hand                   |
 | Wings node config                       | `/etc/pelican/config.yml`                              | You, from the Panel            |
 

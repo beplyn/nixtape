@@ -1,0 +1,113 @@
+# Renovate: bumps the pinned images in the repo's manifests (docs/renovate.md). No web UI;
+# it works through Forgejo as the renovate user, whose token and GPG key k3s-renovate-sync
+# puts in the renovate Secret. The job waits for that Secret.
+# Run now: k3s kubectl -n renovate create job --from=cronjob/renovate renovate-now
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: renovate
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: renovate
+  namespace: renovate
+spec:
+  # hourly: dashboard ticks and rebases don't wait long; merges keep to renovate.json5's schedule
+  schedule: "17 * * * *"
+  timeZone: "@tz@"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 3600
+      template:
+        metadata:
+          labels:
+            app: renovate
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          containers:
+            - name: renovate
+              image: ghcr.io/renovatebot/renovate:45.53.0@sha256:f547723781f99f299128c8797ac3fb903648c98892f0e69e34c04c6c73a4b872
+              env:
+                - name: RENOVATE_PLATFORM
+                  value: "forgejo"
+                # in the cluster: no anubis or Cloudflare in the way
+                - name: RENOVATE_ENDPOINT
+                  value: "http://forgejo.forgejo.svc/api/v1/"
+                # clones from the endpoint too, not from ROOT_URL
+                - name: RENOVATE_GIT_URL
+                  value: "endpoint"
+                - name: RENOVATE_REPOSITORIES
+                  value: "@renovate.repo@"
+                - name: RENOVATE_REQUIRE_CONFIG
+                  value: "required"
+                - name: RENOVATE_ONBOARDING
+                  value: "false"
+                # its signed commits are what auto-rebuild accepts
+                - name: RENOVATE_GIT_AUTHOR
+                  value: "Renovate <@renovate.email@>"
+                - name: RENOVATE_GIT_PRIVATE_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: renovate
+                      key: GPG_KEY
+                - name: RENOVATE_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: renovate
+                      key: TOKEN
+                # optional: release notes from GitHub in PRs, without its rate limit
+                - name: RENOVATE_GITHUB_COM_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: renovate
+                      key: GITHUB_TOKEN
+                      optional: true
+                - name: RENOVATE_TIMEZONE
+                  value: "@tz@"
+                - name: RENOVATE_BASE_DIR
+                  value: "/cache/work"
+                - name: RENOVATE_CACHE_DIR
+                  value: "/cache/cache"
+                - name: RENOVATE_REPOSITORY_CACHE
+                  value: "enabled"
+                - name: HOME
+                  value: "/tmp"
+                - name: LOG_LEVEL
+                  value: "info"
+                - name: TZ
+                  value: "@tz@"
+              volumeMounts:
+                - name: cache
+                  mountPath: /cache
+                - name: tmp
+                  mountPath: /tmp
+              securityContext:
+                runAsNonRoot: true
+                runAsUser: @uid@
+                runAsGroup: @uid@
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+                seccompProfile:
+                  type: RuntimeDefault
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 256Mi
+                limits:
+                  memory: 2Gi
+          volumes:
+            - name: cache
+              hostPath:
+                path: "@cache@/renovate"
+                type: Directory
+            - name: tmp
+              emptyDir: {}

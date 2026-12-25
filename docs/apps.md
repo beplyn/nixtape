@@ -10,19 +10,16 @@ app's k3s AddOn and its manifest link, which stops it. Its namespace stays, so d
 
 ## Updates
 
-Each manifest names a tag that follows a major version (`forgejo:17-rootless`, `n8n:2`), or
-`latest`/`stable` when the image has no such tag. Every day at 03:00, `k3s-image-update`
-(`k3s.imageUpdate.enable`) pulls each running image's tag again. It restarts the workloads that
-run an older digest, then prunes the old images. A new major is still a tag change you push.
-A failed pull or restart alerts on ntfy; the other apps still update.
+Each manifest pins its image to a version and digest (`postgres:18.7-alpine@sha256:…`). Renovate
+bumps those pins in git, and auto-rebuild deploys them; see [renovate.md](renovate.md). A few images
+have no version tags, so they stay on `latest`, `v2` or `unstable` with a digest: SilverBullet,
+SearXNG, Excalidraw and Jellyfin Vue. Renovate moves their digests.
 
-| I want to…            | Run                                                  |
-|-----------------------|------------------------------------------------------|
-| Update now            | `sudo systemctl start k3s-image-update`              |
-| See what it updated   | `journalctl -u k3s-image-update`                     |
+`k3s-image-update` (`k3s.imageUpdate.enable`, off on hoststop) is the older way: it re-pulls each
+running tag at 03:00 and restarts what moved. It skips images pinned by digest.
 
-Pinned on purpose: Immich's Postgres (its vector extensions upgrade by hand) and the Intel GPU
-plugin (no floating tag).
+Pinned on purpose: Immich's Postgres (its vector extensions upgrade by hand), and every database's
+major version.
 
 ## Login types
 

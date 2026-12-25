@@ -8,6 +8,8 @@
   themeName,
   themeTable,
   lan,
+  repo,
+  forgejoHost,
   ...
 }:
 
@@ -796,6 +798,16 @@ let
       # its own pages aren't counted
       analytics = false;
     };
+    # bumps the manifests' pinned images, as Forgejo's renovate user (docs/renovate.md)
+    renovate =
+    {
+      dirs =
+      [
+        (app "${st.cache}/renovate")
+        (app "${st.cache}/renovate/work")
+        (app "${st.cache}/renovate/cache")
+      ];
+    };
     # palette recolor for photos, GIFs and SVGs
     recolor =
     {
@@ -850,6 +862,10 @@ let
     + "              value: \"wheel,${n}\"\n")
     (lib.attrNames (lib.filterAttrs (_: a: a.auth or false && a ? host) enabled));
 
+  # owner/name of the repo hosts rebuild from, on this Forgejo
+  renovateRepo = lib.removeSuffix ".git" (lib.last (lib.splitString "${forgejoHost}/" repo));
+  renovateEmail = "renovate@noreply.${forgejoHost}";
+
   vars =
   {
     domain = config.proxy.domain;
@@ -885,6 +901,8 @@ let
     "forgejo.logo" = forgejoLogo;
     "forgejo.uiThemes" = lib.concatStringsSep "," (lib.attrNames themeTable);
     "forgejo.defaultTheme" = themeName;
+    "renovate.repo" = renovateRepo;
+    "renovate.email" = renovateEmail;
   }
   # every app's, so gatus and glance can list the others
   // glanceVars
@@ -1070,6 +1088,10 @@ in
         message = "k3s.lanAddress sends LAN clients to nginx directly: set proxy.lanSubnets so it lets them in";
       }
       {
+        assertion = !(enabled ? renovate) || enabled ? forgejo && forgejoHost == fqdn apps.forgejo;
+        message = "renovate works through this Forgejo: add forgejo to k3s.apps, with the repo (vars.toml) on it";
+      }
+      {
         assertion = !(enabled ? tinyauth) || enabled ? pocket-id;
         message = "tinyauth logs in through Pocket ID: add pocket-id to k3s.apps";
       }
@@ -1193,6 +1215,31 @@ in
         UMask = "0077";
         TimeoutStartSec = "15min";
         ExecStart = "${pkgs.bash}/bin/bash ${./oidc-sync.sh} ${oidcSpec} ${toString apps.pocket-id.port}";
+      };
+    };
+
+    # the renovate Forgejo user, its token and signing key (renovate-sync.sh)
+    systemd.services.k3s-renovate-sync = lib.mkIf (enabled ? renovate)
+    {
+      wantedBy = [ "multi-user.target" ];
+      wants = [ "k3s.service" ];
+      after = [ "k3s.service" "k3s-app-secrets.service" ];
+      path = [ config.services.k3s.package pkgs.curl pkgs.jq pkgs.gnupg pkgs.coreutils pkgs.gawk ];
+      unitConfig.OnFailure = cfg.onFailure;
+      serviceConfig =
+      {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        UMask = "0077";
+        TimeoutStartSec = "15min";
+        ExecStart = lib.escapeShellArgs
+        [
+          "${pkgs.bash}/bin/bash"
+          ./renovate-sync.sh
+          (toString apps.forgejo.port)
+          renovateRepo
+          renovateEmail
+        ];
       };
     };
 

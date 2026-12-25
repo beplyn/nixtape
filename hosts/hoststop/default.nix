@@ -92,6 +92,7 @@
     "headlamp"
     "netalertx"
     "upsnap"
+    "renovate"
   ];
   k3s.lanAddress = lan.address;
   # Wings, mc-router, Minecraft sync; the Panel is the minecraft app
@@ -100,8 +101,8 @@
   k3s.backup.enable = true;
   # free Steam games into ASF, every 6 hours
   k3s.asfFree.enable = true;
-  # images re-pulled at 03:00, moved apps restarted (docs/apps.md)
-  k3s.imageUpdate.enable = true;
+  # off: images are pinned by digest and Renovate bumps them in git (docs/renovate.md)
+  k3s.imageUpdate.enable = false;
   # Beszel and Scrutiny at metrics. and disks.
   monitoring.enable = true;
 
