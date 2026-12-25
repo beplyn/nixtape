@@ -139,7 +139,8 @@ let
       {
         # logged out: redirect to login. Remote-* are overwritten (cleared without auth),
         # so clients can't fake them
-        # no forwardedFor: recommended headers would add X-Forwarded-For back
+        # no forwardedFor: recommended headers would add X-Forwarded-For back; it and
+        # X-Forwarded-Server are cleared by name, so gixy sees the drop is meant
         "/" = (front name host ((if !host.auth then noRemoteUser else ''
           auth_request /tinyauth;
           auth_request_set $auth_location $upstream_http_x_tinyauth_location;
@@ -153,9 +154,12 @@ let
           proxy_set_header X-Real-IP $remote_addr;
           proxy_set_header X-Forwarded-Proto $scheme;
           proxy_set_header X-Forwarded-Host $host;
+          proxy_set_header X-Forwarded-For "";
+          proxy_set_header X-Forwarded-Server "";
         ''))
         // lib.optionalAttrs (!host.forwardedFor) { recommendedProxySettings = false; };
-        # tinyauth rejects X-Forwarded-Host/-Uri: no recommendedProxySettings
+        # tinyauth rejects X-Forwarded-Host/-Uri: no recommendedProxySettings. The http-level
+        # headers it doesn't get are named here (nginx's default Host, the rest unsent) for gixy
         "= /tinyauth" = lib.mkIf host.auth
         {
           proxyPass = cfg.authRequest;
@@ -170,6 +174,9 @@ let
             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
             proxy_set_header X-Forwarded-Host "";
             proxy_set_header X-Forwarded-Uri "";
+            proxy_set_header Host $proxy_host;
+            proxy_set_header X-Forwarded-Proto "";
+            proxy_set_header X-Forwarded-Server "";
           ''
           # API token or basic auth: the app checks it, no Remote-* from here
           + lib.optionalString host.authSkipToken ''
