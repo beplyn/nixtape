@@ -1,5 +1,10 @@
--- debuggers from Nix: lldb-dap for C, C++, Rust and Zig; delve for Go
+-- debuggers from Nix: lldb-dap for C, C++, Rust and Zig; delve for Go; java-debug through
+-- jdtls for Java (nvim-jdtls finds the main classes when you continue)
 local dap = require("dap")
+
+if pcall(vim.cmd.packadd, "nvim-jdtls") then
+  require("jdtls").setup_dap({ hotcodereplace = "auto" })
+end
 
 dap.adapters.lldb = { type = "executable", command = "lldb-dap", name = "lldb" }
 dap.adapters.delve = {

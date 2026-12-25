@@ -55,6 +55,11 @@ vim.lsp.config("lua_ls", {
 -- csharp-ls crashes on a lone .cs file: it starts only below a .sln, .slnx or .csproj
 vim.lsp.config("csharp_ls", { workspace_required = true })
 
+-- jdtls: java-debug (NVIM_JAVA_DEBUG, packages/nvim.nix) as a bundle, for nvim-jdtls's debugging
+vim.lsp.config("jdtls", {
+  init_options = { bundles = vim.env.NVIM_JAVA_DEBUG and { vim.env.NVIM_JAVA_DEBUG } or {} },
+})
+
 local servers = {
   "clangd",
   "hls",
@@ -63,6 +68,10 @@ local servers = {
   "bashls",
   "csharp_ls",
   "gopls",
+  -- golangci-lint's findings as diagnostics; it reads a project's .golangci.yml
+  "golangci_lint_ls",
+  "jdtls",
+  "kotlin_language_server",
   "marksman",
   "nixd",
   "lua_ls",
@@ -105,7 +114,7 @@ if model and port then
   vim.lsp.config("lsp_ai", {
     -- lspconfig ships an empty list
     filetypes = {
-      "c", "cpp", "cs", "rust", "zig", "go", "haskell", "nix", "lua", "python", "sh", "bash",
+      "c", "cpp", "cs", "rust", "zig", "go", "java", "kotlin", "haskell", "nix", "lua", "python", "sh", "bash",
       "fish", "javascript", "typescript", "css", "html", "json", "toml", "yaml", "markdown",
     },
     init_options = {

@@ -50,6 +50,7 @@ rustaceanvim = "9.2.4"
 neotest = { version = "5.20.0", cmd = "Neotest" }
 neotest-haskell = "4.1.1"
 neotest-zig = "1.4.0"
+neotest-golang = "2.9.0"
 nvim-dap = { version = "0.10.0", cmd = ["DapToggleBreakpoint", "DapContinue", "DapStepOver", "DapStepInto", "DapStepOut", "DapTerminate"] }
 nvim-dap-ui = { version = "4.0.0", cmd = ["DapToggleBreakpoint", "DapContinue", "DapStepOver", "DapStepInto", "DapStepOut", "DapTerminate"] }
 # just after start-up rather than on its commands: its setup (lua/plugins/overseer.lua) has to
@@ -98,6 +99,14 @@ git = "smjonas/inc-rename.nvim"
 rev = "ddff8bd3eccedf043bd73f5bf89cf90d2d6d8105"
 pin = true
 cmd = "IncRename"
+
+# Java debugging through jdtls; `opt`: lua/plugins/dap.lua packadds it when nvim-dap loads.
+# luarocks.org's rock (0.2.0) is from 2022
+[plugins.nvim-jdtls]
+git = "mfussenegger/nvim-jdtls"
+rev = "6e9d953f0b82bccdb834cfde0e893f3119c22592"
+pin = true
+opt = true
 
 [plugins.neotest-gtest]
 git = "alfaix/neotest-gtest"

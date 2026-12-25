@@ -144,6 +144,12 @@ let
 
     # toolchains
     gcc gnumake cmake ninja gdb clang-tools ghc cabal-install cargo rustc zig go dotnet-sdk_10
+    jdk gradle maven kotlin
+    # C and C++: bear writes compile_commands.json for a Makefile project (`bear -- make`)
+    meson pkg-config bear valgrind
+    # vcpkg (docs/cpp.md); its autotools ports (libsodium, …) need these from the system
+    vcpkg autoconf autoconf-archive automake libtool gnum4
+    golangci-lint gotools
 
     telegram-desktop
     protonmail-desktop
@@ -241,6 +247,16 @@ in
       # Stylix turns on qt5ct but looks its style up under "qt5ct", not "qtct", and gets none;
       # Kvantum is what dotfiles/qt configures
       qt.style = lib.mkForce "kvantum";
+    })
+    (lib.mkIf (!headless && !config.userPackagesLean)
+    {
+      environment.variables =
+      {
+        # vcpkg's wrapper sets it only for itself; the CMake toolchain file is found through it
+        VCPKG_ROOT = "${pkgs.vcpkg}/share/vcpkg";
+        # aclocal on Nix finds only automake's own macros; vcpkg's autotools ports need these
+        ACLOCAL_PATH = "${pkgs.autoconf-archive}/share/aclocal:${pkgs.libtool}/share/aclocal";
+      };
     })
   ];
 }

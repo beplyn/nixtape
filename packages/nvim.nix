@@ -48,6 +48,14 @@ let
     bash-language-server
     csharp-ls'
     gopls
+    golangci-lint
+    golangci-lint-langserver
+    gotools
+    # Java (jdtls runs on the JDK) and Kotlin; ktlint formats Kotlin
+    jdt-language-server
+    jdk
+    kotlin-language-server
+    ktlint
     marksman
     nixd
     neocmakelsp
@@ -76,6 +84,9 @@ let
   {
     env = (old.env or { }) // { RUSTFLAGS = "--cap-lints warn"; };
   });
+
+  # java-debug, the jdtls bundle nvim-jdtls debugs Java through (lua/plugins/dap.lua)
+  javaDebug = "${pkgs.vscode-extensions.vscjava.vscode-java-debug}/share/vscode/extensions/vscjava.vscode-java-debug/server";
 in
 pkgs.symlinkJoin
 {
@@ -89,6 +100,7 @@ pkgs.symlinkJoin
       --set NVIM_CORD_SERVER ${cord} \
       --set NVIM_RUSTFMT ${rustfmt}/bin/rustfmt \
       --set NVIM_SQLITE ${pkgs.sqlite.out}/lib/libsqlite3.so \
+      --set NVIM_JAVA_DEBUG "$(echo ${javaDebug}/com.microsoft.java.debug.plugin-*.jar)" \
       ${lib.optionalString llm.enable ''
         --set NVIM_LSP_AI_MODEL ${lib.escapeShellArg llm.completionModel} \
         --set NVIM_OLLAMA_PORT ${toString ollamaPort}

@@ -1,6 +1,6 @@
 -- Braces on their own line wherever the formatter can do it: clang-format reads ~/.clang-format
 -- (Allman; a project's own wins), rustfmt and shfmt are told. Go and Zig keep their tools'
--- style (the languages require it); Haskell and fish have no braces.
+-- style (the languages require it), and so does Kotlin (ktlint); Haskell and fish have no braces.
 require("conform").setup({
   formatters_by_ft = {
     c = { "clang-format" },
@@ -13,6 +13,7 @@ require("conform").setup({
     sh = { "shfmt" },
     bash = { "shfmt" },
     fish = { "fish_indent" },
+    kotlin = { "ktlint" },
   },
   formatters = {
     -- outside ~ (a USB stick, /tmp) no .clang-format is found above the file: use ~'s anyway

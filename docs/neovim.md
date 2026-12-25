@@ -74,6 +74,7 @@ Saving formats the file with braces on their own line (Allman) where the formatt
 | Rust                          | nightly rustfmt (`brace_style` is unstable), from `NVIM_RUSTFMT` |
 | shell                         | `shfmt -i 2 -fn`                                         |
 | fish                          | `fish_indent`                                            |
+| Kotlin                        | `ktlint`, in Kotlin's own style                          |
 | Go, Zig, Haskell, Markdown    | the language server, in the language's own style         |
 | CMake                         | neocmakelsp                                              |
 | Nix, Lua, QML                 | not formatted: no formatter does Allman braces for them  |
@@ -82,8 +83,9 @@ Saving formats the file with braces on their own line (Allman) where the formatt
 
 `lldb-dap` for C, C++ and Zig (it asks for the built program), Rust through rustaceanvim
 (`<leader>dr` picks a cargo target and builds it), `dlv` for Go (this file,
-or this package's tests). `<leader>db` sets a breakpoint, `<leader>dc` starts; the panels open
-and close with the session.
+or this package's tests), and Java through jdtls's java-debug bundle (nvim-jdtls lists the
+project's main classes; code changes apply on save while it runs). Kotlin has no debugger set up.
+`<leader>db` sets a breakpoint, `<leader>dc` starts; the panels open and close with the session.
 
 ## From Nix
 
@@ -93,6 +95,7 @@ The wrapper puts the tools after your PATH, so a dev shell's own toolchain wins,
 |---------------------|----------------------------------------------------------------|
 | `NVIM_CORD_SERVER`  | cord.nvim's server, built by Nix                               |
 | `NVIM_SQLITE`       | libsqlite3 for the snacks picker's frecency and history        |
+| `NVIM_JAVA_DEBUG`   | java-debug's jar, the bundle jdtls loads for debugging Java    |
 | `NVIM_RUSTFMT`      | nightly rustfmt, for the formatting above; plain `rustfmt` on PATH is stable |
 | `NVIM_LSP_AI_MODEL` | lsp-ai's completion model; only where `llm.enable`             |
 | `NVIM_OLLAMA_PORT`  | Ollama's port for lsp-ai; only where `llm.enable`              |
@@ -119,6 +122,9 @@ The wrapper puts the tools after your PATH, so a dev shell's own toolchain wins,
   checkout. `lua/check.lua` reports a checkout that isn't at its `rev`.
 - **A treesitter query that doesn't fit its parser** gives that file Vim's syntax highlighting
   instead of an error (`lua/plugins/treesitter.lua`); `rebuild` names the language.
+- **jdtls** starts below a `pom.xml`, `build.gradle(.kts)` or `.git`, with one workspace per
+  project folder name in `~/.cache/jdtls`; the first start indexes the JDK and takes a while.
+  nvim-jdtls is `opt` in `rocks.toml`: `lua/plugins/dap.lua` loads it with nvim-dap.
 - **Rust** is rustaceanvim's, not lspconfig's `rust_analyzer`: it starts rust-analyzer itself,
   also on a lone `.rs` file, and is neotest's Rust adapter.
 - **`lua/check.lua`** is the start-up check `rebuild` runs: `nvim --headless -c "lua require('check')"`
