@@ -88,7 +88,8 @@ let
   [
     # stow links dotfiles, `theme` renders them
     stow
-    python3
+    # just its out: NixOS would add its docs, which fail to build (Sphinx) in 3.14.11
+    (symlinkJoin { name = "python3-${python3.version}"; paths = [ python3 ]; })
     assets
 
     atuin

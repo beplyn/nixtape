@@ -82,6 +82,19 @@ let
     env = (old.env or { }) // { RUSTFLAGS = "--cap-lints warn"; };
   });
 
+  # sqlx-postgres 0.7.4 leaves recv_expect's type to inference; Rust 1.100 infers `!`
+  # (rust-lang/rust#148922), which has no Decode. Pin `()`; drop once nixpkgs' lsp-ai builds
+  lsp-ai = pkgs.lsp-ai.overrideAttrs (old:
+  {
+    nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.perl ];
+    postPatch = (old.postPatch or "") + ''
+      for crate in "$NIX_BUILD_TOP"/*-vendor/source-registry-*/sqlx-postgres-0.7.4; do
+        perl -0pi -e 's/recv_expect\((MessageFormat::(?:ReadyForQuery|CommandComplete|ParseComplete))\)(\s*)\.await\?;/recv_expect::<()>($1)$2.await?;/g' \
+          "$crate/src/copy.rs" "$crate/src/connection/executor.rs"
+      done
+    '';
+  });
+
   # java-debug bundle for nvim-jdtls (lua/plugins/dap.lua)
   javaDebug = "${pkgs.vscode-extensions.vscjava.vscode-java-debug}/share/vscode/extensions/vscjava.vscode-java-debug/server";
 in

@@ -107,22 +107,6 @@ in
       };
     };
 
-    # browser UI on localhost, sign-in on, web search via SearXNG
-    services.open-webui =
-    {
-      enable = true;
-      host = "127.0.0.1";
-      port = 8080;
-      environment =
-      {
-        OLLAMA_API_BASE_URL = "http://127.0.0.1:${toString config.services.ollama.port}";
-        WEBUI_AUTH = "True";
-        ENABLE_WEB_SEARCH = "True";
-        WEB_SEARCH_ENGINE = "searxng";
-        SEARXNG_QUERY_URL = "http://127.0.0.1:${toString cfg.searxPort}/search?q=<query>";
-      };
-    };
-
     # SearXNG for agent web search, localhost, JSON
     services.searx =
     {
