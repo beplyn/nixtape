@@ -3,19 +3,19 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// The launcher's dictionary, typed after ">": "define <word>" reads an English
-// dictionary (dictionaryapi.dev, no key). The word is only sent once typing pauses.
+// Launcher dictionary: ">define <word>" via dictionaryapi.dev (no key), sent once typing
+// pauses.
 Singleton {
     id: root
 
     property bool active: false
     property string query: ""
-    property string result: ""    // the definitions, plain text
-    property string summary: ""   // the first one, for the list
+    property string result: ""
+    property string summary: ""   // first definition, for the list
     property string note: ""      // phonetics and parts of speech
     readonly property bool busy: fetch.running || wait.running
 
-    // ">define …" -> asks once the word settles; anything else clears
+    // ">define …" asks once settled; anything else clears
     function ask(rest) {
         const m = rest.match(/^(?:define|def|dict)\s+(.+)$/i)
         active = m !== null

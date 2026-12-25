@@ -5,15 +5,14 @@ import Quickshell.Io
 import qs.services
 import qs.widgets
 
-// The network in full, a page inside the dashboard (from the network card): the
-// speed both ways with their graphs, and the link: addresses, gateway, DNS, how
-// much went through since boot. Nothing here leaves the machine to find out.
+// Network page (from the network card): speed graphs both ways, and the link:
+// addresses, gateway, DNS, traffic since boot. Nothing leaves the machine.
 ColumnLayout {
     id: root
 
     spacing: Theme.gapMd
 
-    // from `ip route get`: the way out, its interface and our address on it
+    // from `ip route get`: the route out, its interface and our address
     property var route: ({})
     property int linkSpeed: 0
     property string dns: ""
@@ -34,7 +33,7 @@ ColumnLayout {
 
     Process {
         id: routeProc
-        // a lookup in the routing table; 1.1.1.1 is only the question, nothing is sent
+        // routing table lookup; 1.1.1.1 is only the question, nothing is sent
         command: ["ip", "-j", "route", "get", "1.1.1.1"]
         stdout: StdioCollector {
             onStreamFinished: {
@@ -81,7 +80,6 @@ ColumnLayout {
         font.pointSize: Theme.popupFontSize - 1
     }
 
-    // --- header ----------------------------------------------------------------
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.gapMd
@@ -132,7 +130,6 @@ ColumnLayout {
         }
     }
 
-    // --- graphs, each on its own scale ---------------------------------------------
     Repeater {
         model: [
             { name: "Download", values: Stats.downHistory, color: Theme.blue },
@@ -177,7 +174,6 @@ ColumnLayout {
         }
     }
 
-    // --- the link --------------------------------------------------------------------
     GridLayout {
         Layout.fillWidth: true
         columns: 6

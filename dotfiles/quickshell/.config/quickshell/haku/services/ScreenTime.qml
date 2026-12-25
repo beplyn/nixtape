@@ -5,9 +5,8 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 
-// Screen time: which app had focus, a ten-second tick at a time, per day. Time
-// while idle (two minutes without input, unless something inhibits idle, like a
-// video) doesn't count. Two weeks are kept on disk.
+// Screen time: the focused app per ten-second tick, per day. Idle time (two minutes
+// without input, unless idle is inhibited, e.g. video) doesn't count. Two weeks kept.
 Singleton {
     id: root
 
@@ -22,7 +21,7 @@ Singleton {
     // [{ app, seconds }], most first
     readonly property var todayTop: Object.entries(todayApps).map(([app, seconds]) => ({ app, seconds }))
         .sort((a, b) => b.seconds - a.seconds)
-    // the last seven days, oldest first: [{ date, total }]
+    // last seven days, oldest first: [{ date, total }]
     readonly property var week: {
         const out = []
         for (let i = 6; i >= 0; i--) {
@@ -39,7 +38,7 @@ Singleton {
         return Math.floor(m / 60) + "h " + (m % 60) + "m"
     }
 
-    // a friendlier name for an app id: its desktop entry's, else the id
+    // desktop entry name, else the id
     function name(app) {
         return DesktopEntries.heuristicLookup(app)?.name ?? app
     }
@@ -75,7 +74,7 @@ Singleton {
         }
     }
 
-    // to disk every minute, two weeks kept
+    // saved every minute
     Timer {
         interval: 60000
         running: root.loaded

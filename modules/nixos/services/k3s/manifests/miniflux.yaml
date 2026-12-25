@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # own login as @username@ (ADMIN_PASSWORD in the Secret). Pocket ID once oidc-sync
 # has made miniflux-oidc, linked under Settings
 apiVersion: v1

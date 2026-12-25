@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # tinyauth plus Mealie's own login. First login changeme@example.com / MyPassword,
 # then change both (email to @email@). Pocket ID once oidc-sync has made mealie-oidc
 apiVersion: v1

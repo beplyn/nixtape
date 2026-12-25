@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// stay awake: holds a logind idle inhibitor, so hypridle never locks or blanks
+// stay awake: a logind idle inhibitor, so hypridle never locks or blanks
 Singleton {
     id: root
 
@@ -16,7 +16,7 @@ Singleton {
     Process {
         running: root.active
         command: [Theme.bin.systemdInhibit, "--what=idle", "--who=Quickshell", "--why=Stay awake", "--mode=block", Theme.bin.sleep, "infinity"]
-        // the lock went away by itself (e.g. killed): show it
+        // the lock vanished on its own (killed): show it
         onExited: root.active = false
     }
 

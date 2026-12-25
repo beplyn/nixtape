@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# oidc-sync.sh SPEC PORT: makes Pocket ID's clients and groups match SPEC (apps.nix' oidc), and
-# writes each app's <app>-oidc Secret. A working secret is never rotated; a lost one is replaced.
+# oidc-sync.sh SPEC PORT: syncs Pocket ID's clients and groups to SPEC (apps.nix' oidc) and
+# writes each <app>-oidc Secret. Working secrets are never rotated; lost ones are replaced.
 set -euo pipefail
-# command substitutions stop on errors too
 shopt -s inherit_errexit
 spec="$1"
 base="http://127.0.0.1:$2/api"
@@ -15,12 +14,12 @@ for _ in $(seq 60); do
 done
 kubectl get --raw /readyz >/dev/null
 
-# keys and secrets go through files, never argv where ps can see them
+# keys and secrets via files, never argv (ps)
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
-# the seal-oidc Secrets this replaces: without their SealedSecret owner, pruning the old
-# manifests leaves them be, so apps keep the client they have
+# the seal-oidc Secrets this replaces: without their SealedSecret owner pruning skips
+# them, so apps keep their client
 for app in $(jq -r '.apps[].app' "$spec"); do
   if kubectl -n "$app" get secret "$app-oidc" -o jsonpath='{.metadata.ownerReferences[*].kind}' 2>/dev/null \
     | grep -qw SealedSecret; then
@@ -29,7 +28,7 @@ for app in $(jq -r '.apps[].app' "$spec"); do
   fi
 done
 
-# STATIC_API_KEY is an admin with no user, made by k3s-app-secrets
+# STATIC_API_KEY: a userless admin from k3s-app-secrets
 for _ in $(seq 60); do
   key="$(kubectl -n pocket-id get secret pocket-id -o jsonpath='{.data.STATIC_API_KEY}' 2>/dev/null | base64 -d)" || true
   if [ -n "$key" ]; then
@@ -44,14 +43,14 @@ if [ ! -s "$tmp/hdr" ] || ! curl -fsS -g -o /dev/null -H @"$tmp/hdr" "$base/oidc
   exit 1
 fi
 
-# api METHOD PATH [-]: the response on stdout; "-" sends stdin as the JSON body
+# api METHOD PATH [-]: response on stdout; "-" sends stdin as JSON
 api() {
   local body=()
   [ "${3:-}" != - ] || body=(-H 'Content-Type: application/json' --data-binary @-)
   curl -sS -g --fail-with-body -X "$1" -H @"$tmp/hdr" "${body[@]}" "$base$2"
 }
 
-# all PATH's pages, as one JSON array
+# all of PATH's pages as one array
 list() {
   local page=1 pages
   while :; do
@@ -63,7 +62,7 @@ list() {
   done | jq -s .
 }
 
-# group NAME: its id, made if missing
+# group NAME: its id, created if missing
 group() {
   local id
   id="$(jq -r --arg n "$1" '.[] | select(.name == $n) | .id' "$tmp/groups.json")"
@@ -80,7 +79,7 @@ for g in $(jq -r '.groups[]' "$spec"); do
   group "$g" >/dev/null
 done
 
-# the admin's own account in wheel, so tinyauth lets them through
+# the admin's account in wheel, for tinyauth
 admin="$(jq -r .admin "$spec")"
 uid="$(api GET "/users?search=$admin" | jq -r --arg u "$admin" '.data[] | select(.username == $u) | .id')"
 if [ -n "$uid" ]; then
@@ -98,7 +97,7 @@ failed=()
 list /oidc/clients > "$tmp/clients.json"
 while read -r want; do
   app="$(jq -r .app <<< "$want")"
-  # one app's failure doesn't stop the rest ("if !" would turn set -e off in there)
+  # one failure doesn't stop the rest ("if !" would disable set -e inside)
   set +e
   (
     set -e
@@ -109,7 +108,7 @@ while read -r want; do
     if [ -n "$have" ] && jq -e --arg id "$have" 'any(.[]; .id == $id)' "$tmp/clients.json" >/dev/null; then
       id="$have"
     else
-      # one made by hand before this: its id or a callback gives it away
+      # made by hand earlier: matched by id or callback
       id="$(jq -r --argjson w "$want" '
         [.[] | select(.id == $w.app or any(.callbackURLs[]?; IN($w.callbacks[])))][0].id // empty
       ' "$tmp/clients.json")"
@@ -127,7 +126,7 @@ while read -r want; do
       printf '%s' "$id" > "$tmp/CLIENT_ID"
     fi
 
-    # callbacks and the group restriction as apps.nix has them (no callbacks: left to the UI)
+    # callbacks and group restriction as in apps.nix (no callbacks: left to the UI)
     api GET "/oidc/clients/$id" > "$tmp/client.json"
     jq --argjson w "$want" '
       (if $w.callbacks != [] then .callbackURLs = $w.callbacks else . end)
@@ -147,7 +146,7 @@ while read -r want; do
       fi
     fi
 
-    # a new or adopted client, or a Secret without its key: issue one and hand it over
+    # new or adopted client, or a Secret without its key: issue one
     if [ ! -e "$tmp/CLIENT_ID" ] && ! jq -e .public <<< "$want" >/dev/null \
       && [ -z "$(kubectl -n "$app" get secret "$app-oidc" -o jsonpath='{.data.CLIENT_SECRET}')" ]; then
       printf '%s' "$id" > "$tmp/CLIENT_ID"
@@ -155,7 +154,7 @@ while read -r want; do
     [ -e "$tmp/CLIENT_ID" ] || exit 0
     files=(--from-file="$tmp/CLIENT_ID")
     if ! jq -e .public <<< "$want" >/dev/null; then
-      # old secrets stay valid: an app set up by hand keeps working
+      # old secrets stay valid, so hand-configured apps keep working
       if [ ! -s "$tmp/CLIENT_SECRET" ]; then
         openssl rand -hex 32 | tr -d '\n' > "$tmp/CLIENT_SECRET"
         jq -Rn '{secret: input}' < "$tmp/CLIENT_SECRET" | api POST "/oidc/clients/$id/secrets" - >/dev/null
@@ -164,7 +163,7 @@ while read -r want; do
     fi
     kubectl -n "$app" delete secret "$app-oidc" --ignore-not-found >/dev/null
     kubectl -n "$app" create secret generic "$app-oidc" "${files[@]}" >/dev/null
-    # env and init containers read it at start
+    # read by env and init containers at start
     kubectl -n "$app" rollout restart deployment >/dev/null 2>&1 || true
     echo "$app: $app-oidc written, pods restarted" >&2
   )

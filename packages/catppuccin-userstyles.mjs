@@ -1,5 +1,5 @@
-// Catppuccin's userstyles compiled in another palette, as Stylus style objects (sections, no
-// source), for `theme` to write into Stylus's storage. Every flavour is the given palette.
+// Catppuccin's userstyles compiled in another palette as Stylus style objects, for `theme`
+// to write into Stylus's storage. Every flavour gets the given palette.
 //   catppuccin-userstyles < {"flavor": "mocha"|"latte", "colors": {"base": "#rrggbb", …}}
 // prints [{name, homepage, hosts, sections}]; a style that fails to compile is left out.
 import { readFileSync, readdirSync, existsSync } from "node:fs";
@@ -41,7 +41,7 @@ const LIMITS = [[0, 1], [0, 1], [0, 75], [0, 360], [0, 2], [0, 2]];
 function filter(hex) {
   const want = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
   const loss = p => apply(p).reduce((s, x, i) => s + (x - want[i]) ** 2, 0);
-  // a fixed seed per colour: the same palette gives the same filters every run
+  // fixed seed per colour: same palette, same filters
   let seed = parseInt(hex.slice(1), 16) || 1;
   const rand = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
   let best = null, bestLoss = Infinity;
@@ -93,14 +93,14 @@ function meta(source) {
   return { name: get("name"), homepage: get("homepageURL"), vars };
 }
 
-// top-level @-moz-document blocks of compiled CSS -> Stylus sections; @imports less hoisted
-// to the top are kept, in a section that matches wherever the style does
+// top-level @-moz-document blocks -> Stylus sections; un-hoisted @imports kept in a
+// section matching wherever the style does
 function sections(css) {
   const out = [];
   const imports = [];
   let i = 0;
   const skip = () => {
-    // past a comment or a string at i, if there is one
+    // skip a comment or string at i
     if (css.startsWith("/*", i)) { i = css.indexOf("*/", i + 2) + 2 || css.length; return true; }
     if (css[i] === '"' || css[i] === "'") {
       const q = css[i++];
@@ -137,7 +137,7 @@ function sections(css) {
     const rx = /(url-prefix|url|domain|regexp)\(\s*(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'|([^)]*?))\s*\)/gi;
     for (const [, fn, dq, sq, bare] of prelude.matchAll(rx)) {
       const quoted = dq ?? sq;
-      // as Stylus's own LESS path: a quoted value has its doubled backslashes undone
+      // like Stylus's LESS path: undo doubled backslashes in quoted values
       (sec[FROM_CSS[fn.toLowerCase()]] ??= []).push(quoted != null ? quoted.replace(/\\\\/g, "\\") : bare);
     }
     if (sec.code) out.push(sec);
@@ -153,7 +153,7 @@ function sections(css) {
   return out;
 }
 
-// the sites a style covers, as host names, so the generic style can stay off them
+// a style's hosts, so the generic style stays off them
 function hosts(secs) {
   const out = new Set();
   for (const s of secs) {

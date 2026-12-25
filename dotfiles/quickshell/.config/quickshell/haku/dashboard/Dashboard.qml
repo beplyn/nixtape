@@ -11,7 +11,7 @@ import qs.widgets
 //   Calendar  the month beside the picked day's agenda
 //   Focus     timers, todos and notes · streaks and screen time
 //   System    the machine, network and disks, failed units · every process
-// Opens from the island (click or pull down), Super+d, and Super+Shift+d on Focus.
+// Opens from the island (click or pull), Super+d, Super+Shift+d on Focus.
 Panel {
     id: root
 
@@ -19,12 +19,12 @@ Panel {
     align: Qt.AlignHCenter
     exclusiveKeys: true
     cardWidth: 1120
-    // one size for every tab, so switching doesn't resize the drawer
+    // one size for all tabs, so switching doesn't resize
     fixedHeight: 740
     spacing: Theme.gapMd
 
-    // 0 home, 1 calendar, 2 focus, 3 system; kept until quickshell restarts.
-    // Elsewhere asks for one through Panels.dashboardMode.
+    // 0 home, 1 calendar, 2 focus, 3 system; kept until restart.
+    // Others ask through Panels.dashboardMode.
     property int mode: 0
     readonly property var modes: [
         { name: "Home", icon: Icons.dashboard },
@@ -32,7 +32,7 @@ Panel {
         { name: "Focus", icon: Icons.timer },
         { name: "System", icon: Icons.performance }
     ]
-    // an inner page over the tabs (the weather or one stat in full); "" for none
+    // inner page (weather or a stat); "" for none
     property string detail: ""
     readonly property var stats: [
         { kind: "cpu", name: "CPU", icon: Icons.cpu },
@@ -68,7 +68,7 @@ Panel {
 
     // h / l (or Tab) switch tabs while nothing has the keys
     onKeyPressed: event => {
-        // an inner page: Esc, Backspace or h goes back to the tab under it
+        // inner page: Esc, Backspace or h goes back
         if (root.detail !== "" && (event.key === Qt.Key_Escape || event.key === Qt.Key_Backspace || event.key === Qt.Key_H)) {
             root.detail = ""
             event.accepted = true
@@ -82,7 +82,7 @@ Panel {
         event.accepted = true
     }
 
-    // processes are sampled only while the System tab is on screen
+    // processes sampled only while System shows
     Binding {
         target: Procs
         property: "active"
@@ -91,7 +91,7 @@ Panel {
 
     property bool sessionOpen: false
 
-    // the tabs under their header, or one inner page over the whole card
+    // tabs under the header, or an inner page over the card
     Item {
         Layout.fillWidth: true
         Layout.fillHeight: true
@@ -106,7 +106,6 @@ Panel {
                 NumberAnimation { duration: Theme.fast }
             }
 
-            // --- header ---------------------------------------------------------------
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Theme.gapMd
@@ -158,7 +157,7 @@ Panel {
 
                 Item { Layout.fillWidth: true }
 
-                // the tabs: a pill each, the highlight slides to the one in use
+                // a pill per tab, sliding highlight
                 Rectangle {
                     id: tabs
                     readonly property real slot: 124
@@ -211,8 +210,7 @@ Panel {
 
                 Item { Layout.fillWidth: true }
 
-                // lock, and power: power slides out the session's choices first, so a
-                // stray click can't shut down
+                // power slides out the choices first, so a stray click can't shut down
                 RowLayout {
                     Layout.preferredWidth: 300
                     spacing: Theme.gapXs
@@ -264,9 +262,7 @@ Panel {
                 }
             }
 
-            // --- the tabs: one page each, side by side, sliding to the one in use ----------
-            // The card keeps one size (fixedHeight); a page fills it, and scrolls if it
-            // grows past it (a long Bluetooth list, say).
+            // --- tabs: side by side, sliding; fixed height, a page scrolls past it ---
             Item {
                 id: pages
                 Layout.fillWidth: true
@@ -348,7 +344,7 @@ Panel {
                                 Layout.fillHeight: true
                                 cellSize: 64
                                 today: clock.date
-                                // back to the current month whenever the dashboard opens
+                                // back to the current month on open
                                 resetOn: root.open
                             }
                         }
@@ -415,7 +411,7 @@ Panel {
                     }
                     RowLayout {
                         Layout.fillWidth: true
-                        // the streak grid whole: the row above gives way, not this
+                        // streak grid whole: the row above gives way
                         Layout.minimumHeight: implicitHeight
                         spacing: Theme.gapMd
 
@@ -488,7 +484,7 @@ Panel {
             id: detailPage
             anchors.fill: parent
             readonly property bool shown: root.detail !== ""
-            // the last one, kept while it fades out
+            // last one, kept while fading
             property string kind: ""
             Connections {
                 target: root
@@ -509,7 +505,6 @@ Panel {
                     Layout.fillWidth: true
                     spacing: Theme.gapSm
 
-                    // back to the tab
                     Rectangle {
                         implicitWidth: backRow.implicitWidth + Theme.padMd * 2
                         implicitHeight: 34
@@ -543,7 +538,7 @@ Panel {
 
                     Item { Layout.fillWidth: true }
 
-                    // between the stats, while one is open
+                    // between stats while one is open
                     Rectangle {
                         visible: root.stats.some(t => t.kind === detailPage.kind)
                         implicitWidth: statRow.implicitWidth + 8

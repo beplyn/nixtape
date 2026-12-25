@@ -5,10 +5,9 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.services
 
-// Mod+Tab: this monitor's nine workspaces with live windows to scale, each tile
-// over the wallpaper with its apps' icons in a pill, each window badged with its
-// app. Click to go, drag a window to move it; hjkl/arrows/wheel pick, 1-9 jump,
-// Enter goes, Esc or Mod+Tab closes
+// Mod+Tab: this monitor's nine workspaces with live, scaled windows over the wallpaper.
+// Click to go, drag a window to move it; hjkl/arrows/wheel pick, 1-9 jump, Enter goes,
+// Esc or Mod+Tab closes
 PanelWindow {
     id: root
 
@@ -16,22 +15,19 @@ PanelWindow {
     readonly property int columns: 3
     readonly property int count: 9
 
-    // this screen's Hyprland monitor; hyprsplit gives monitor i the ids
-    // (i-1)*9+1 .. i*9
+    // this screen's monitor; hyprsplit gives monitor i ids (i-1)*9+1 .. i*9
     readonly property var monitor: screen ? Hyprland.monitorFor(screen) : null
-    // by id, not monitor.activeWorkspace: Quickshell keys workspaces by name, and
-    // hyprsplit names every monitor's 1-9 alike (Wm.workspacesOn)
+    // by id, not activeWorkspace: hyprsplit names every monitor's 1-9 alike (Wm.workspacesOn)
     readonly property int active: Math.max(1, Wm.activeWorkspaceId(monitor))
     readonly property int base: Math.floor((active - 1) / count) * count
 
-    // the tile the keys move; starts on the active workspace
+    // keyboard tile, starting on the active workspace
     property int selected: 0
 
-    // windows from `j/clients` in logical pixels, refreshed on every window event
+    // `j/clients` in logical pixels, refreshed on window events
     readonly property var windows: Hyprland.toplevels.values
-        // special workspaces (the scratchpad) have negative ids. The id from the
-        // client list, not t.workspace: Quickshell files windows by workspace name,
-        // which hyprsplit repeats on every monitor (Wm.windowsOn)
+        // special workspaces have negative ids. The client list's id, not t.workspace, which
+        // is by name and repeats across monitors (Wm.windowsOn)
         .filter(t => (t.lastIpcObject?.workspace?.id ?? 0) > 0 && t.lastIpcObject?.at !== undefined)
         .map(t => {
             const ipc = t.lastIpcObject
@@ -60,7 +56,7 @@ PanelWindow {
         }
     }
 
-    // the wallpaper behind every tile, read again on each open
+    // wallpaper behind every tile, reread on open
     property int wallStamp: 0
     readonly property string wallpaper: "file://" + Theme.wallpapers + "/current.jpg?" + wallStamp
 
@@ -76,8 +72,7 @@ PanelWindow {
         return a.startsWith("0x") ? a : "0x" + a
     }
 
-    // always by id: Hyprland.workspaces' objects are keyed by name, so the one
-    // with this id may be another monitor's workspace of the same name
+    // by id: Hyprland.workspaces is keyed by name, shared across monitors
     function go(index) {
         const id = base + index + 1
         Hyprland.dispatch(`hl.dsp.focus({ workspace = "${id}", on_current_monitor = true })`)
@@ -89,7 +84,7 @@ PanelWindow {
         Panels.close()
     }
 
-    // the window alone; focus stays where it is
+    // the window alone; focus stays
     function moveWindow(addr, id) {
         Hyprland.dispatch(`hl.dsp.window.move({ workspace = ${id}, follow = false, window = "address:${addr}" })`)
     }
@@ -158,7 +153,7 @@ PanelWindow {
             onClicked: Panels.close()
         }
 
-        // the wheel walks the tiles like Tab, over them too
+        // wheel walks the tiles like Tab
         WheelHandler {
             target: null
             onWheel: e => root.pick((root.selected + (e.angleDelta.y < 0 ? 1 : root.count - 1)) % root.count)
@@ -167,7 +162,7 @@ PanelWindow {
         GridLayout {
             id: grid
 
-            // the largest tiles, at the monitor's aspect, that fit 85% of it
+            // largest tiles at the monitor's aspect within 85% of it
             readonly property real aspect: root.width / Math.max(1, root.height)
             readonly property int rows: Math.ceil(root.count / root.columns)
             readonly property int spacing: Theme.gap * 3
@@ -195,10 +190,10 @@ PanelWindow {
                     readonly property bool dropTarget: drag.containsDrag && drag.drag.source?.workspace !== workspace
                     readonly property var windows: root.windows
                         .filter(w => w.workspace === workspace)
-                        // tiled first, floating on top; the focused one last
+                        // tiled, then floating, focused last
                         .sort((a, b) => (a.floating - b.floating) || (a.focused - b.focused))
                     readonly property bool picked: index === root.selected
-                    // the window under the pointer, named at the bottom
+                    // window under the pointer, named at the bottom
                     property var hovered: null
                     // its apps, once each, for the header pill
                     readonly property var apps: windows.map(w => w.appId).filter((a, i, all) => a !== "" && all.indexOf(a) === i)
@@ -238,7 +233,7 @@ PanelWindow {
                         : Theme.cardBorder
                     clip: true
 
-                    // the picked one lifts above its neighbours
+                    // picked tile lifts
                     z: picked ? 1 : 0
                     opacity: shown ? 1 : 0
                     scale: !shown ? 0.88 : picked ? 1.035 : 1
@@ -261,7 +256,7 @@ PanelWindow {
                         ColorAnimation { duration: Theme.fast }
                     }
 
-                    // the screen it stands for: the wallpaper, dimmed
+                    // the screen it stands for: dimmed wallpaper
                     Image {
                         anchors.fill: parent
                         source: root.open ? root.wallpaper : ""
@@ -309,7 +304,7 @@ PanelWindow {
                             width: Math.max(8, modelData.width * grid.ratio)
                             height: Math.max(8, modelData.height * grid.ratio)
                             z: grab.drag.active ? 10 : 0
-                            // picked up, it lifts off the tile
+                            // lifts while dragged
                             scale: grab.drag.active ? 1.08 : 1
                             opacity: grab.drag.active ? 0.9 : 1
                             Behavior on scale {
@@ -321,7 +316,7 @@ PanelWindow {
                             Drag.hotSpot.x: width / 2
                             Drag.hotSpot.y: height / 2
 
-                            // out of the tile's clip while it travels
+                            // out of the tile's clip while dragged
                             states: State {
                                 when: grab.drag.active
                                 ParentChange {
@@ -352,7 +347,7 @@ PanelWindow {
                                     constraintSize: Qt.size(width, height)
                                 }
 
-                                // its app, badged in the corner
+                                // app badge in the corner
                                 Rectangle {
                                     visible: shot.hasContent && parent.width > 60 && parent.height > 40
                                     anchors.left: parent.left
@@ -375,7 +370,7 @@ PanelWindow {
                                     }
                                 }
 
-                                // until (or unless) the capture has a frame
+                                // until the capture has a frame
                                 Image {
                                     anchors.centerIn: parent
                                     visible: !shot.hasContent
@@ -410,7 +405,7 @@ PanelWindow {
                         }
                     }
 
-                    // the number and the apps on it
+                    // number and apps
                     Rectangle {
                         anchors.left: parent.left
                         anchors.top: parent.top
@@ -457,7 +452,7 @@ PanelWindow {
                         }
                     }
 
-                    // nothing here: the number, faint, in the middle
+                    // empty: faint number in the middle
                     Text {
                         anchors.centerIn: parent
                         visible: tile.windows.length === 0
@@ -468,7 +463,7 @@ PanelWindow {
                         font.bold: true
                     }
 
-                    // the hovered window's title
+                    // hovered window's title
                     Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.bottom: parent.bottom
@@ -520,7 +515,7 @@ PanelWindow {
             }
         }
 
-        // the keys, under the grid
+        // keys, under the grid
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: grid.bottom

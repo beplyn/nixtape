@@ -1,12 +1,12 @@
-# delete nix leftovers, old journal logs, temp files, coredumps and stale caches, make the
-# current system the boot default, then sum up what was freed
+# delete nix leftovers, old journals, temp files, coredumps and stale caches, make the
+# current system the boot default, then report what was freed
 total=0
 summary=()
 
-# bytes used on / (the nix store lives there)
+# bytes used on / (holds the store)
 used() { df --output=used -B1 / | tail -n 1; }
 
-# a step's freed bytes for the summary, added to the total
+# add a step's freed bytes to the total
 row() {
   local n=$2
   if (( n < 0 )); then n=0; fi
@@ -14,10 +14,9 @@ row() {
   summary+=("$(printf '%-11s %12s' "$1" "$(numfmt --to=iec-i --suffix=B "$n")")")
 }
 
-# what is running now
 step() { printf ':: %s\n' "$1"; }
 
-# delete the paths (as root after --sudo), print the bytes they held
+# delete the paths (as root with --sudo), print the bytes they held
 drop() {
   local bytes=0 run=()
   if [[ ${1:-} == --sudo ]]; then run=(sudo); shift; fi
@@ -31,11 +30,11 @@ free_before=$(df --output=avail -B1 / | tail -n 1)
 
 step nix
 before=$(used)
-# every profile's generations past 14 days, then the store; gcroots (dev shells, result links) stay
+# generations older than 14 days, then the store; gcroots (dev shells, results) stay
 nh clean all --keep-since 14d --no-gcroots > /dev/null
 row nix $((before - $(used)))
 
-# drops the deleted generations from the boot menu
+# drop deleted generations from the boot menu
 step boot
 sudo /run/current-system/bin/switch-to-configuration boot
 
@@ -47,8 +46,8 @@ jafter=$(sudo du -sb /var/log/journal 2>/dev/null | cut -f1) || true
 row journal $(( ${jbefore:-0} - ${jafter:-0} ))
 
 step temp
-# everything in /tmp and /var/tmp, any owner or age, but what is in use: open by a
-# process (fd or cwd), holding a socket (tmux, X11, kdeconnect) or a service's PrivateTmp
+# all of /tmp and /var/tmp except what's in use: open by a process (fd or cwd), a
+# socket (tmux, X11, kdeconnect) or a service's PrivateTmp
 declare -A busy=()
 while IFS= read -r p; do
   if [[ -n $p ]]; then busy[$p]=1; fi
@@ -72,7 +71,7 @@ mapfile -d '' thumbs < <(find "$HOME/.cache/thumbnails" -mindepth 1 -maxdepth 1 
 row thumbnails "$(drop "${thumbs[@]}")"
 
 step cache
-# cache entries untouched for a month, regenerated on demand
+# cache entries untouched for a month
 mapfile -d '' cache < <(find "$HOME/.cache" -mindepth 1 -maxdepth 1 -mtime +30 -print0 2>/dev/null)
 row cache "$(drop "${cache[@]}")"
 

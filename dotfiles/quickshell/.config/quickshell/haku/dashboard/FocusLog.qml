@@ -4,8 +4,7 @@ import QtQuick.Layouts
 import Quickshell
 import qs.services
 
-// Under the timers: what was finished today (pomodoros and timed minutes), and the
-// last seven days as bars, so the timers pane says how the week went.
+// Today's finished pomodoros and timed minutes, and the last seven days as bars.
 ColumnLayout {
     id: root
 
@@ -51,7 +50,7 @@ ColumnLayout {
             font.pointSize: Theme.popupFontSize - 2
         }
     }
-    // a bar a day, today in the accent; fills the height it's given
+    // a bar per day, today in the accent
     RowLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true

@@ -4,42 +4,37 @@ import Quickshell
 import Quickshell.Wayland
 import qs.services
 
-// A drawer. Opened, it drops out of the bar's bottom edge, under the module that
-// opened it (or where `align` says, from a bind), in the bar's own colour and with
-// concave corners where it meets the bar, so the two read as one surface; closed,
-// it draws back up into the bar. Outside clicks or Esc close it. F (with nothing
-// typing) puts Vimium-style hints on everything clickable in it (Hints).
+// A drawer: drops out of the bar under the module that opened it (or at `align`),
+// in the bar's colour with concave corners so both read as one surface. Outside
+// clicks or Esc close it; F puts Vimium-style hints on its clickables (Hints).
 PanelWindow {
     id: root
 
-    // Key in Panels.current.
+    // key in Panels.current
     required property string name
-    // Where the drawer hangs when a bind (not a bar module) opens it:
-    // Qt.AlignLeft, AlignHCenter or AlignRight.
+    // where it hangs when a bind opens it: Qt.AlignLeft, AlignHCenter or AlignRight
     property int align: Qt.AlignRight
     property int cardWidth: 400
-    // take every key while open (menus opened from a bind, with no click first)
+    // take every key while open (bind-opened menus, no click first)
     property bool exclusiveKeys: false
-    // keys the card gets while open and nothing inside took them
+    // keys the card gets that nothing inside took
     signal keyPressed(var event)
-    // F starts hints and j/k/d/u/gg/G scroll, unless the panel took the key in
-    // keyPressed; false turns both off
+    // F hints and j/k/d/u/gg/G scroll unless keyPressed took the key; false disables
     property bool hintable: true
     property alias spacing: body.spacing
     default property alias content: body.data
 
     readonly property bool open: Panels.current === name
-    // 0 when closed (drawn up into the bar), 1 when open (the full card)
+    // 0 closed, 1 open
     property real progress: 0
 
-    // a set height (the dashboard): the body fills it instead of sizing the card
+    // fixed height (dashboard): the body fills it
     property int fixedHeight: 0
     readonly property int cardHeight: Math.min(fixedHeight > 0 ? fixedHeight : body.implicitHeight + Theme.pad * 2,
         root.height - Theme.gap * 2 - Theme.barHeight)
 
-    // one animation for both directions: opening springs out, closing settles in
-    // target and easing are set here, not bound: a binding would still hold the
-    // old target when the restart runs, and the morph would go nowhere
+    // one animation both ways; target and easing set here, not bound, or the restart
+    // would still see the old target
     NumberAnimation {
         id: morph
         target: root
@@ -55,8 +50,7 @@ PanelWindow {
         settle.restart()
     }
 
-    // a finished morph always lands on its end state, so a panel can't be left
-    // half open
+    // a finished morph lands on its end state, never half open
     Timer {
         id: settle
         interval: Theme.slow + 80
@@ -64,7 +58,7 @@ PanelWindow {
     }
 
     screen: Panels.screen
-    // mapped while open or still settling, so closed panels take no clicks
+    // mapped while open or settling, so closed panels take no clicks
     visible: root.open || root.progress > 0.02
     anchors {
         top: true
@@ -72,7 +66,7 @@ PanelWindow {
         left: true
         right: true
     }
-    // measure from the screen's top edge, not below the bar's reserved space
+    // from the screen top, not below the bar's reserved space
     exclusionMode: ExclusionMode.Ignore
     exclusiveZone: 0
     color: "transparent"
@@ -80,18 +74,16 @@ PanelWindow {
     WlrLayershell.namespace: "haku-" + name
     // over the bar, so the card can grow across it
     WlrLayershell.layer: WlrLayer.Overlay
-    // not exclusive, or the bar goes dead while a panel is open
-    // on demand: a click gives the card the keys. exclusive (keybind-opened menus):
-    // the keys go to it as soon as it opens
-    // a peek (hovered open) never takes the keys
+    // not exclusive, or the bar goes dead while open
+    // on demand: a click gives keys; exclusive (bind-opened): keys at once
+    // peeks never take keys
     readonly property bool peek: open && Panels.peeking
     WlrLayershell.keyboardFocus: open && !peek
         ? (root.exclusiveKeys ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand)
         : WlrKeyboardFocus.None
 
-    // open: the screen below the bar takes clicks, to close (the bar keeps its own,
-    // so another module opens straight over); closed: none do
-    // a peek takes only its own card's clicks
+    // open: the screen below takes clicks to close (the bar keeps its own); closed: none
+    // a peek takes only its card's clicks
     mask: Region {
         item: root.peek ? card : root.open ? catcher : noClicks
         Region {
@@ -115,8 +107,7 @@ PanelWindow {
         onClicked: Panels.close()
     }
 
-    // where the drawer's centre goes: under the module, or the align spot; kept
-    // clear of the screen edges by the flares' room
+    // drawer centre under the module or the align spot, clear of the edges
     readonly property real centreX: {
         const w = root.cardWidth
         const edge = Theme.radius + Theme.gap
@@ -127,7 +118,7 @@ PanelWindow {
         return Math.max(edge + w / 2, Math.min(root.width - edge - w / 2, c))
     }
 
-    // the concave joins to the bar, as big as the drawer is tall so far
+    // concave joins, as big as the drawer is tall
     Flare {
         anchors.right: card.left
         anchors.top: card.top
@@ -149,7 +140,7 @@ PanelWindow {
     Rectangle {
         id: card
 
-        // grows down out of the bar: a little narrower and none tall when closed
+        // grows out of the bar: narrower and zero height when closed
         width: root.cardWidth * (0.82 + 0.18 * root.progress)
         height: root.cardHeight * root.progress
         x: Math.round(root.centreX - width / 2)
@@ -162,14 +153,12 @@ PanelWindow {
         color: Theme.barColor
         clip: true
 
-        // solid while it moves, fading only the last bit of the way in
+        // solid while moving, fading only at the end
         opacity: root.open ? 1 : Math.min(1, root.progress / 0.25)
 
         focus: root.open
-        // hints up: they take every key. Otherwise a panel may take keys first (set
-        // event.accepted); if it didn't, F starts hints, j/k/d/u/gg/G scroll and Esc
-        // closes. (No Keys.onEscapePressed: Qt runs that before onPressed, so it
-        // would beat both the hints and the panel to Esc.)
+        // hints take every key. Else the panel may accept first; then F hints, j/k/d/u/gg/G
+        // scroll, Esc closes. (Not Keys.onEscapePressed: it runs before onPressed.)
         Keys.onPressed: event => {
             if (hints.active) {
                 hints.key(event)
@@ -189,8 +178,7 @@ PanelWindow {
             event.accepted = true
         }
 
-        // Keeps clicks on the card from reaching the catcher; tells a peek the
-        // pointer is still on it.
+        // keeps card clicks from the catcher; tells a peek it's still hovered
         MouseArea {
             anchors.fill: parent
             hoverEnabled: root.peek
@@ -199,14 +187,14 @@ PanelWindow {
 
         ColumnLayout {
             id: body
-            // its own height, not the card's: the card takes its size from this
+            // its own height: the card sizes from this
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.margins: Theme.pad
             height: root.fixedHeight > 0 ? root.cardHeight - Theme.pad * 2 : implicitHeight
             spacing: Theme.gapMd
-            // the contents arrive once the card is mostly open, and leave first
+            // contents arrive once mostly open, leave first
             opacity: Math.max(0, Math.min(1, (root.progress - 0.6) / 0.4))
         }
 

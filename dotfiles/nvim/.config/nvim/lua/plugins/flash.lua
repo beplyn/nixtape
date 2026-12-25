@@ -1,5 +1,4 @@
--- s: jump to any visible spot by its label; S: pick a treesitter node (a block, a call).
--- In visual mode S is nvim-surround's.
+-- s: jump by label; S: pick a treesitter node. In visual mode S is nvim-surround's.
 require("flash").setup({})
 
 local map = vim.keymap.set

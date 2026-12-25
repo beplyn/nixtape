@@ -3,8 +3,7 @@ import QtQuick.Layouts
 import qs.services
 import qs.widgets
 
-// One stat in full, a page inside the dashboard (from its ring on the System
-// tab): the value now, the graph of the last minutes, and details.
+// A stat page (from its ring): the value, recent graph, details.
 ColumnLayout {
     id: root
 
@@ -63,7 +62,6 @@ ColumnLayout {
         font.pointSize: Theme.popupFontSize - 1
     }
 
-    // --- header ----------------------------------------------------------
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.gapMd
@@ -111,7 +109,6 @@ ColumnLayout {
         }
     }
 
-    // --- graph -------------------------------------------------------------
     Surface {
         Layout.fillWidth: true
         Layout.fillHeight: true
@@ -143,7 +140,6 @@ ColumnLayout {
         }
     }
 
-    // --- details -----------------------------------------------------------
     GridLayout {
         Layout.fillWidth: true
         columns: 4

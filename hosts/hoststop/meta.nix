@@ -1,5 +1,4 @@
-# host metadata, read by lib/mkHost.nix and install.sh (docs/layout.md)
+# read by lib/mkHost.nix and install.sh (docs/layout.md)
 {
-  # no display: no GUI, no Steam overlay
   headless = true;
 }

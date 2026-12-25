@@ -1,5 +1,5 @@
-# Third-party files the dotfiles use but don't hold: share/dotfiles-assets/<path under ~>, each a
-# link to the store. install.sh links them into ~ (copies the ones in .copies, which get written to).
+# Third-party files the dotfiles use: share/dotfiles-assets/<path under ~>, store links.
+# install.sh links them into ~ (copying those in .copies, which get written to).
 {
   gaming ? false,
   headless ? false,
@@ -10,7 +10,7 @@
 }:
 
 let
-  # Sine's engine in a profile's chrome/JS, as Zen's and LibreWolf's modules laid it out
+  # Sine's engine in a profile's chrome/JS, as the Zen and LibreWolf modules laid it out
   sineJS = pkgs.runCommand "sine-js" { nativeBuildInputs = [ pkgs.jq ]; } ''
     cp -r ${sine.manager}/src $out
     chmod -R u+w $out
@@ -19,8 +19,8 @@ let
   '';
   sineUtils = "${sine.bootloader}/profile/utils";
 
-  # without root.css (`theme` writes it) and with no background, which was a remote image
-  # loaded on every steamcommunity page
+  # without root.css (`theme` writes it) or the background, a remote image loaded on every
+  # steamcommunity page
   spacetheme = pkgs.runCommand "spacetheme-for-steam" { } ''
     cp -r ${inputs.spacetheme} $out
     chmod -R u+w $out
@@ -28,7 +28,7 @@ let
     : > $out/src/css/custom/customBackground.css
   '';
 
-  # Millennium plugins, from their release zips
+  # Millennium plugins from their release zips
   millenniumPlugins =
   {
     extendium = pkgs.fetchzip
@@ -56,7 +56,7 @@ let
       // lib.mapAttrs' (name: src: lib.nameValuePair ".local/share/millennium/plugins/${name}" src) millenniumPlugins
     );
 
-  # `theme` writes root.css into it
+  # `theme` writes root.css here
   copies = lib.optional gaming ".local/share/Steam/millennium/themes/SpaceTheme for Steam";
 in
 pkgs.runCommand "dotfiles-assets" { } ''

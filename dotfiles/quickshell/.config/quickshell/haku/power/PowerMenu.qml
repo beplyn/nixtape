@@ -5,17 +5,16 @@ import Quickshell.Wayland
 import qs.services
 import qs.widgets
 
-// Session menu, full screen: a dimmed backdrop over the whole screen, the
-// actions in the middle. Exclusive keyboard focus while open, so keys reach it
-// from any window. Arrows or Tab move, Enter or a letter picks, Escape or a
-// click outside cancels. Log out, reboot and shut down ask twice.
+// Full-screen session menu with exclusive keyboard focus. Arrows or Tab move, Enter or
+// a letter picks, Escape or an outside click cancels. Log out, reboot and shut down
+// ask twice.
 PanelWindow {
     id: root
 
     readonly property bool open: Panels.current === "power"
 
     property int current: 0
-    // the row waiting for its second press, or -1
+    // row awaiting its second press, or -1
     property int armed: -1
 
     readonly property var actions: [
@@ -48,7 +47,7 @@ PanelWindow {
     }
 
     screen: Panels.screen
-    // stays up while the backdrop fades out
+    // stays up while the backdrop fades
     visible: open || backdrop.opacity > 0
     anchors {
         top: true
@@ -68,8 +67,7 @@ PanelWindow {
         item: root.open ? backdrop : null
     }
 
-    // the key scope covers the whole screen: its focus is declared, so the
-    // keys land here as soon as the menu is open
+    // the key scope covers the screen with declared focus, so keys land here at once
     FocusScope {
         id: keys
         anchors.fill: parent
@@ -102,7 +100,7 @@ PanelWindow {
                 NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
             }
 
-            // a click on the backdrop, outside the menu, cancels
+            // backdrop click cancels
             MouseArea {
                 anchors.fill: parent
                 onClicked: Panels.close()
@@ -123,7 +121,6 @@ PanelWindow {
                     NumberAnimation { duration: Theme.slow; easing.type: Easing.OutBack; easing.overshoot: 0.6 }
                 }
 
-                // --- who, and how long -----------------------------------
                 Text {
                     Layout.alignment: Qt.AlignHCenter
                     text: "Goodbye, " + (Quickshell.env("USER") ?? "")
@@ -141,7 +138,6 @@ PanelWindow {
                     font.pointSize: Theme.popupFontSize
                 }
 
-                // --- actions: one row each ---------------------------------
                 Repeater {
                     model: root.actions
 
@@ -175,7 +171,7 @@ PanelWindow {
                             anchors.rightMargin: Theme.padMd
                             spacing: Theme.gapMd
 
-                            // the glyph in a soft disc
+                            // glyph in a soft disc
                             Rectangle {
                                 implicitWidth: 36
                                 implicitHeight: 36
@@ -202,7 +198,7 @@ PanelWindow {
                                 font.bold: true
                             }
 
-                            // the key that picks it
+                            // its key
                             Text {
                                 text: row.modelData.key
                                 color: row.isArmed ? Theme.background : Theme.muted
@@ -223,7 +219,6 @@ PanelWindow {
                     }
                 }
 
-                // --- hint -----------------------------------------------------
                 Text {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: Theme.gapSm

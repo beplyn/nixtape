@@ -12,21 +12,19 @@ function __greeting
   set -l now (date +%s)
   set -l dot " $(set_color @muted@)·$(set_color normal) "
 
-  # who, when, uptime
   set -l up (string split -f1 . < /proc/uptime)
   set -l h (math -s0 $up / 3600)
   set -l m (math -s0 $up % 3600 / 60)
   set -l uptime (test $h -gt 0; and echo "$h"h" $m"m; or echo "$m"m)
   echo "  $(set_color @blue@)$(set_color normal) $(set_color @purple@)$USER@$hostname$(set_color normal)$dot$(date '+%a %d %b  %H:%M' | string lower)$dot""up $uptime"
 
-  # generation, flake.lock, dotfiles
   set -l parts
   set -l gen (string match -r '\d+' (path basename (readlink /nix/var/nix/profiles/system)))
   if test -n "$gen"
     set -l built (stat -c %Y /nix/var/nix/profiles/system-$gen-link)
     set -a parts "gen $gen (built $(__greeting_age (math $now - $built)) ago)"
   end
-  # auto-rebuild hosts: when someone last switched by hand
+  # auto-rebuild hosts: last manual switch
   if test -d /var/lib/auto-rebuild
     set -l manual (stat -c %Y /var/lib/rebuild/manual 2>/dev/null)
     if test -n "$manual"
@@ -50,7 +48,6 @@ function __greeting
   test (count $parts) -gt 0
   and echo "  $(set_color @cyan@)󱄅$(set_color normal)  $(string join -- $dot $parts)"
 
-  # warnings, if any
   set -l warn
   set -l failed (systemctl --failed --no-legend --plain 2>/dev/null | string split -f1 ' ') \
     (systemctl --user --failed --no-legend --plain 2>/dev/null | string split -f1 ' ')
@@ -66,7 +63,7 @@ function __greeting
   and echo "  $(set_color @red@)$(set_color normal)  $(string join -- $dot $warn)"
 end
 
-# skip in nvim/yazi; the banner only rolls when the fetch doesn't show
+# skip in nvim/yazi; banner only when the fetch doesn't show
 if not set -q NVIM; and not set -q YAZI_LEVEL
   set -l marker $XDG_RUNTIME_DIR/fish-greeted
   if set -q SSH_CONNECTION; or not test -e $marker; or test (random 1 @chance@) -eq 1

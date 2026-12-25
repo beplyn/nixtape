@@ -1,9 +1,9 @@
-# Treesitter parsers. rocks-treesitter adds one when its filetype is first opened.
+# Treesitter parsers; rocks-treesitter adds one when its filetype first opens.
 
 [plugins]
 # neotest-gtest needs it when it loads
 tree-sitter-cpp = "0.0.51"
-# no filetype of its own: injected, e.g. in the snacks picker's regex search
+# no filetype: injected (e.g. the snacks picker's regex search)
 tree-sitter-regex = "0.0.41"
 tree-sitter-rust = "0.0.59"
 tree-sitter-fish = "0.0.37"

@@ -4,24 +4,21 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 
-// Session restore: which apps sit on which workspace, saved every minute. At the
-// first shell start of a Hyprland session a notification offers them back; each
-// app is started again and its windows go back to their workspaces (hyprsplit's
-// ids, so the monitor follows), without taking focus. Apps already open by then
-// (autostarted) are left alone. No tool does this for Hyprland 0.57's Lua
-// dispatch (hyprsession sends the old `dispatch exec [rules]`).
+// Session restore: apps per workspace, saved every minute. On the first shell start of a
+// Hyprland session a notification offers them back; apps restart and their windows return
+// to their workspaces without focus. Already-open apps are left alone. hyprsession can't
+// do this on 0.57's Lua dispatch.
 Singleton {
     id: root
 
-    // [{ cls, cmd: [argv], workspaces: [ids] }], one per process
+    // [{ cls, cmd: [argv], workspaces: [ids] }], per process
     property var saved: []
-    // saving waits until the offer is answered, or the old session would be
-    // overwritten by the half-started new one
+    // no saving until the offer is answered, or the half-started session overwrites the old
     property bool armed: false
-    // windows still to place: [{ cls, ws, until }]
+    // [{ cls, ws, until }]
     property var pending: []
 
-    // never saved: games, the shell's own surfaces, helpers
+    // never saved: games, shell surfaces, helpers
     readonly property var skip: /^(steam_app_\d+|cs2|gamescope|.*\.exe|hl2_linux|haku-.*|xdg-desktop-portal.*|pinentry.*|.*polkit.*|org\.quickshell)$/i
 
     function candidates() {
@@ -39,13 +36,13 @@ Singleton {
         const wait = []
         for (const s of list) {
             for (const ws of s.workspaces) wait.push({ cls: s.cls, ws, until })
-            // its desktop entry if it really is this app's (the lookup guesses)
+            // its desktop entry, if the lookup's guess is right
             const entry = DesktopEntries.heuristicLookup(s.cls)
             const own = entry && [entry.id, entry.startupClass].some(n => (n ?? "").toLowerCase() === s.cls.toLowerCase())
             if (own) {
                 entry.execute()
             } else if (s.cmd.length > 0) {
-                // a store path from an older generation may be gone: by name instead
+                // an old generation's store path may be gone: by name instead
                 const cmd = s.cmd.slice()
                 if (cmd[0].startsWith("/nix/store/"))
                     cmd[0] = cmd[0].split("/").pop().replace(/^\./, "").replace(/-wrapped$/, "")
@@ -56,7 +53,6 @@ Singleton {
         armed = true
     }
 
-    // place a new window if a restored app was waiting for it
     Connections {
         target: Hyprland
         function onRawEvent(event) {
@@ -102,7 +98,7 @@ Singleton {
                     p.workspaces.push(w.ws)
                 }
                 const list = Object.values(byPid)
-                // an empty desktop (logging out, a crash) keeps the last session
+                // an empty desktop (logout, crash) keeps the last session
                 if (list.length === 0) return
                 root.saved = list
                 file.setText(JSON.stringify(list))
@@ -117,7 +113,7 @@ Singleton {
         onTriggered: root.save()
     }
 
-    // first shell start in this Hyprland session? (a reload or restart isn't)
+    // first start this session (not a reload)?
     Process {
         id: first
         running: true
@@ -127,7 +123,7 @@ Singleton {
             else root.armed = true
         }
     }
-    // autostarted apps get a moment to open first
+    // let autostarted apps open first
     Timer {
         id: settle
         interval: 10000
@@ -162,7 +158,7 @@ Singleton {
             else root.armed = true
         }
     }
-    // an offer left unanswered stops holding the old session back
+    // an unanswered offer stops holding the old session back
     Timer {
         id: arm
         interval: 180000

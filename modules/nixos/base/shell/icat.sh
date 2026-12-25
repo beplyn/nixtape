@@ -1,5 +1,5 @@
-# show images in the terminal: kitty's protocol in kitty, wezterm's in wezterm
-# usage: icat [--kitty | --wezterm] FILE...   (the flag wins over the terminal)
+# images in the terminal: kitty's protocol in kitty, wezterm's in wezterm
+# usage: icat [--kitty | --wezterm] FILE...   (the flag beats detection)
 proto=
 case ${1-} in
   --kitty) proto=kitty; shift ;;

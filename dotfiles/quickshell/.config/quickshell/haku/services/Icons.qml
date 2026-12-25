@@ -74,7 +74,7 @@ Singleton {
     readonly property string bluetooth: g(0xF00AF)
     readonly property string bluetoothOff: g(0xF00B2)
     readonly property string bluetoothConnected: g(0xF00B1)
-    // A glyph for BlueZ's freedesktop icon name (audio-headset, input-mouse…).
+    // glyph for BlueZ's icon name (audio-headset, input-mouse…)
     function btDevice(name) {
         const n = name ?? ""
         return n.includes("headset") ? g(0xF02CE)
@@ -133,8 +133,8 @@ Singleton {
     readonly property string info: g(0xF02FD)
     readonly property string keyboard: g(0xF097B)
 
-    // Picks the entry of `icons` matching a 0..100 level.
-    // weather, by WMO code (open-meteo) and day / night
+    // the `icons` entry for a 0..100 level
+    // weather by WMO code (open-meteo), day / night
     readonly property string sunny: g(0xF0599)
     readonly property string night: g(0xF0594)
     readonly property string partlyCloudy: g(0xF0595)

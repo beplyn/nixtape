@@ -4,15 +4,14 @@ import Quickshell
 import Quickshell.Wayland
 import qs.services
 
-// The hotkey overlay: the titled binds from hyprland/binds.nix, by section.
-// Two tabs: the binds to learn, then the obvious ones (basic). Tab or arrows
-// switch; any other key or click closes it.
+// Hotkey overlay: titled binds from hyprland/binds.nix by section. Tabs: binds to learn,
+// then the basic ones. Tab or arrows switch; any other key or click closes.
 PanelWindow {
     id: root
 
     readonly property bool open: Panels.current === "hotkeys"
     readonly property var tabs: ["Hotkeys", "Basics"]
-    // 0 the binds to learn, 1 the basic ones
+    // 0 to learn, 1 basic
     property int page: 0
     onOpenChanged: if (open) page = 0
 
@@ -42,12 +41,12 @@ PanelWindow {
         return combo.split("+").map(k => names[k] ?? (k.length === 1 ? k.toUpperCase() : k))
     }
 
-    // the current tab's binds, by section; empty sections dropped
+    // current tab's binds by section, empty ones dropped
     readonly property var pageSections: Theme.hotkeys
         .map(s => ({ name: s.name, binds: s.binds.filter(b => (b.basic === true) === (root.page === 1)) }))
         .filter(s => s.binds.length > 0)
 
-    // sections into the shortest column, then flat grid cells; long lists get 3 columns
+    // sections into the shortest column, then grid cells; long lists get 3 columns
     readonly property var columns: {
         const sections = root.pageSections
         const total = sections.reduce((n, s) => n + s.binds.length + 1, 0)
@@ -97,7 +96,7 @@ PanelWindow {
             NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
         }
 
-        // Modifiers alone stay, so Mod+/ can toggle it shut.
+        // lone modifiers stay, so Mod+/ can toggle it shut
         focus: root.open
         Keys.onPressed: e => {
             if ([Qt.Key_Super_L, Qt.Key_Super_R, Qt.Key_Meta, Qt.Key_Shift, Qt.Key_Control, Qt.Key_Alt].includes(e.key)) return
@@ -237,7 +236,6 @@ PanelWindow {
                                             Repeater {
                                                 model: cell.modelData.keys
 
-                                                // key cap
                                                 Rectangle {
                                                     required property string modelData
                                                     implicitWidth: Math.max(cap.implicitWidth + 12, implicitHeight)

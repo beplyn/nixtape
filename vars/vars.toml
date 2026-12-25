@@ -1,16 +1,16 @@
-# who and where: used by every host (docs/vars.md)
+# used by every host (docs/vars.md)
 username = "beplyn"
 email = "me@beplyn.dev"
 domain = "beplyn.dev"
 repo = "https://git.beplyn.dev/beplyn/nixtape.git"
 
-# hoststop's static address; the other hosts use DHCP
+# hoststop's static address; others use DHCP
 [lan]
 address = "192.168.2.200"
 gateway = "192.168.2.1"
 subnet = "192.168.2.0/24"
 
-# public profile names for the dashboard streak tiles
+# public profile names for the dashboard streaks
 [accounts]
 leetcode = "beplyn"
 typemonkey = "beplyn"

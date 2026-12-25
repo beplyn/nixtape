@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # own login as @username@ (ADMIN_PASSWORD in the Secret) or a token. Index on the SSD,
 # documents on tank. Pocket ID once oidc-sync has made paperless-oidc
 apiVersion: v1

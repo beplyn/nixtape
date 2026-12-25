@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # tinyauth plus n8n's owner account (first visit). Webhooks and forms skip tinyauth
 apiVersion: v1
 kind: Namespace

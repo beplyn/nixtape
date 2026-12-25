@@ -47,7 +47,7 @@ let
     ])
     secrets);
 
-  # what rebuild.sh and keys.sh have filled in; common.sh goes in front of both
+  # rebuild.sh and keys.sh filled in, common.sh prepended
   vars =
   {
     inherit username email forgejoHost themeName hostName;
@@ -56,7 +56,7 @@ let
   };
   script = file: subst vars (builtins.readFile ./common.sh + builtins.readFile file);
 
-  # keys: this machine's GPG and SSH keys, made when missing
+  # keys: GPG and SSH keys, made when missing
   keys = pkgs.writeShellApplication
   {
     name = "keys";
@@ -64,7 +64,7 @@ let
     text = script ./keys.sh;
   };
 
-  # rebuild: asks for missing secrets and ~/.pfp, then switches to the host
+  # rebuild: asks for missing secrets and ~/.pfp, then switches
   rebuild = pkgs.writeShellApplication
   {
     name = "rebuild";
@@ -79,11 +79,11 @@ let
     ]
     # ~/.pfp picker and file secrets
     ++ lib.optional (!headless || lib.any (s: s.file) (lib.attrValues secrets)) fzf
-    # ~/.pfp and the greeter's wallpaper
+    # ~/.pfp and the greeter wallpaper
     ++ lib.optional (!headless) imagemagick;
     text = script ./rebuild.sh;
   };
-  # the lists the fish completion offers, filled into completions.fish
+  # lists for completions.fish
   completionVars =
   {
     themes = lib.concatStringsSep " " themes;
@@ -91,7 +91,7 @@ let
   };
 in
 {
-  # root-only files outside the repo, asked for by rebuild when missing
+  # root-only files outside the repo, asked for when missing
   options.rebuild.secrets = lib.mkOption
   {
     type = lib.types.attrsOf (lib.types.submodule
@@ -129,7 +129,7 @@ in
     description = "Secret files, keyed by absolute path, that rebuild prompts for.";
   };
 
-  # rebuild.secrets aren't asked for: they have to be there already
+  # rebuild.secrets aren't asked for: they must exist already
   options.rebuild.auto =
   {
     enable = lib.mkEnableOption "switching to every new commit on rebuild.auto.branch, without a prompt";
@@ -162,7 +162,7 @@ in
 
     programs.fish.interactiveShellInit = lib.mkAfter (subst completionVars (builtins.readFile ./completions.fish));
 
-    # a switch would otherwise stop the unit doing the switch
+    # or a switch would stop the unit doing it
     systemd.services.auto-rebuild = lib.mkIf auto.enable
     {
       description = "Switch to the newest commit on ${auto.branch}";
@@ -170,7 +170,7 @@ in
       after = [ "network-online.target" ];
       restartIfChanged = false;
       unitConfig.X-StopOnRemoval = false;
-      # the host's failure alerts, where there are any (ntfy on k3s)
+      # failure alerts, where there are any (ntfy on k3s)
       unitConfig.OnFailure = config.k3s.onFailure or [ ];
       environment.HOME = "/root";
       serviceConfig =
@@ -198,7 +198,7 @@ in
       };
     };
 
-    # /var/secrets stays root-only; the auto-rebuild state dir exists at boot
+    # /var/secrets root-only; the state dir exists at boot
     systemd.tmpfiles.rules = map (dir: "d ${dir} 0700 root root -")
       (lib.unique (lib.concatMap (path: [ "/var/secrets" (dirOf path) ])
         (lib.filter (lib.hasPrefix "/var/secrets/") (lib.attrNames secrets))))

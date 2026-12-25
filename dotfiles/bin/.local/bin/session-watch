@@ -3,8 +3,8 @@ set -o errexit
 set -o nounset
 set -o pipefail
 
-# session-watch: stop graphical-session.target when Hyprland exits.
-# The portal keeps it alive otherwise, so the next login skips the shell etc.
+# session-watch: stop graphical-session.target when Hyprland exits; the portal keeps
+# it alive otherwise, so the next login skips the shell.
 socket="${XDG_RUNTIME_DIR:?}/${WAYLAND_DISPLAY:?}"
 pid="$(ss -xlpn src "$socket" | grep -o 'pid=[0-9]*' | head -n1 | cut -d= -f2)"
 if [ -z "$pid" ]; then

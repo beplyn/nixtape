@@ -2,7 +2,7 @@
 local p = require("haku.data.plugins")
 local t = require("haku.data.theme")
 
--- "1d2021" -> "rgb(1d2021)" for Hyprland's colours, 0xAARRGGBB for plugins'
+-- "1d2021" -> "rgb(1d2021)" for Hyprland, 0xAARRGGBB for plugins
 local function rgb(hex)
     return "rgb(" .. hex .. ")"
 end
@@ -13,7 +13,6 @@ end
 if HAKU_PLUGINS then
     hl.config({
         plugin = {
-            -- workspace grid with Stylix border colours
             -- off with hyprtasking (plugins.nix)
             --[[
             hyprtasking = {
@@ -23,7 +22,7 @@ if HAKU_PLUGINS then
                 border_size = t.border,
                 exit_on_hovered = false,
                 close_overview_on_reload = true,
-                -- the keys on each workspace jump to it
+                -- per-workspace jump keys
                 jump = {
                     enabled = true,
                     label_color = argb(p.colors.base05),
@@ -48,7 +47,7 @@ if HAKU_PLUGINS then
                 fade_opacity = 0.85,
             },
 
-            -- a dark ring outside the border, to lift windows off the wallpaper
+            -- dark ring outside the border lifts windows off the wallpaper
             borders_plus_plus = {
                 add_borders = 1,
                 natural_rounding = true,

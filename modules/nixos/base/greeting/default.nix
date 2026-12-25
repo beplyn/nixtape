@@ -7,7 +7,7 @@
 }:
 
 # replaces fastfetch (`ff`); first shell per login, over ssh, else 1 in `chance`
-# a cfonts banner rolls on its own, 1 in `bannerChance`, like `fun` minus huge
+# a cfonts banner rolls 1 in `bannerChance`, like `fun` minus huge
 let
   vars = lib.mapAttrs (_: lib.removePrefix "#") config.themes.palette //
   {

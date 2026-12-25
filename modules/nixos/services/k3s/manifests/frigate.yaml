@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # NVR with object detection on the Arc GPU (OpenVINO + VAAPI); edit cameras in config.yml after the first start
 # Sends events to mosquitto over the cluster-only listener; the web UI sits behind tinyauth
 apiVersion: v1

@@ -1,14 +1,12 @@
-# @x@ placeholders are filled in by apps.nix
-# location history (a Google Timeline alternative). The first visit to /setup/new creates the admin.
-# Phones post points with the API key from Account; no tinyauth or anubis in their way.
-# Pocket ID once oidc-sync has made dawarich-oidc
+# location history (Google Timeline alternative). /setup/new creates the admin. Phones
+# post with the API key from Account, past tinyauth and anubis. Pocket ID once dawarich-oidc exists
 apiVersion: v1
 kind: Namespace
 metadata:
   name: dawarich
 ---
-# browsers can send Origin: null on same-site posts (Generate API key 422'd);
-# the CSRF token is still checked, only the extra Origin match is off
+# browsers may send Origin: null on same-site posts (API key generation 422'd); CSRF
+# tokens are still checked
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -42,7 +40,7 @@ spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
       containers:
-        # upstream's pick; a PostGIS major is a dump and restore, so it stays put
+        # upstream's pick; a PostGIS major is dump and restore, so it stays
         - name: postgres
           image: postgis/postgis:17-3.5-alpine
           env:
@@ -92,7 +90,7 @@ spec:
             type: Directory
         - name: run
           emptyDir: { }
-        # upstream gives it 1G of shm for parallel queries
+        # upstream gives 1G shm for parallel queries
         - name: shm
           emptyDir:
             medium: Memory
@@ -111,7 +109,7 @@ spec:
       port: 5432
       targetPort: postgres
 ---
-# Sidekiq's queue and the Rails cache; saved to disk so queued imports survive a restart
+# Sidekiq queue and Rails cache, on disk so queued imports survive restarts
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -190,7 +188,7 @@ metadata:
     app: dawarich
 spec:
   replicas: 1
-  # Sidekiq runs inside it; two would run every job twice
+  # Sidekiq runs inside: two would run every job twice
   strategy:
     type: Recreate
   selector:
@@ -205,7 +203,7 @@ spec:
       enableServiceLinks: false
       terminationGracePeriodSeconds: 60
       containers:
-        # starts as root, chowns its dirs to PUID and drops to it with gosu
+        # starts as root, chowns to PUID, drops via gosu
         - name: dawarich
           image: freikin/dawarich:latest
           command: ["web-entrypoint.sh"]
@@ -244,12 +242,12 @@ spec:
                 secretKeyRef:
                   name: dawarich
                   key: POSTGRES_PASSWORD
-            # Rails' allowed Host headers; /api/v1/health is exempt, so the probes and glance get in
+            # Rails' allowed Hosts; /api/v1/health is exempt for probes and glance
             - name: APPLICATION_HOSTS
               value: "@dawarich.host@"
             - name: APPLICATION_URL
               value: "https://@dawarich.host@"
-            # force_ssl: secure cookies, and a redirect unless X-Forwarded-Proto says https
+            # force_ssl: secure cookies, redirect unless X-Forwarded-Proto is https
             - name: APPLICATION_PROTOCOL
               value: https
             - name: TIME_ZONE
@@ -275,15 +273,15 @@ spec:
                 secretKeyRef:
                   name: dawarich
                   key: OTP_KEY_DERIVATION_SALT
-            # hidden until oidc-sync has made the client: Dawarich turns OIDC on only with an ID
+            # hidden until the client exists: Dawarich enables OIDC only with an ID
             - name: OIDC_PROVIDER_NAME
               value: "Pocket ID"
             - name: OIDC_ISSUER
               value: "https://@pocket-id.host@"
             - name: OIDC_REDIRECT_URI
               value: "https://@dawarich.host@/users/auth/openid_connect/callback"
-            # a first Pocket ID login makes an account; who gets one is up to Pocket ID.
-            # Your admin's email must match your Pocket ID one, or you get a second account
+            # first Pocket ID login makes an account (Pocket ID decides who). The admin's email must
+            # match your Pocket ID one, or you get a second account
             - name: OIDC_AUTO_REGISTER
               value: "true"
             - name: OIDC_CLIENT_ID
@@ -301,7 +299,7 @@ spec:
           ports:
             - name: http
               containerPort: 3000
-          # migrations run before Puma listens, so give the first start and upgrades time
+          # migrations run before Puma listens: time for first start and upgrades
           startupProbe:
             httpGet:
               path: /api/v1/health
@@ -326,7 +324,7 @@ spec:
             - name: data
               mountPath: /var/app/storage
               subPath: storage
-            # drop GPX, GeoJSON or Takeout files in <email>/ here to have them imported
+            # drop GPX, GeoJSON or Takeout files in <email>/ to import them
             - name: data
               mountPath: /var/app/tmp/imports/watched
               subPath: watched

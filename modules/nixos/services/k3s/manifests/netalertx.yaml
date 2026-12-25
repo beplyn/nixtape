@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # LAN device inventory: ARP-scans the subnet, alerts on new devices (set ntfy in its
 # Publishers settings). On the host network to see the LAN; its entrypoint starts as
 # root to chown /data and /tmp, then drops to uid @uid@

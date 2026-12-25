@@ -1,7 +1,7 @@
-# @x@ placeholders are filled in by apps.nix; HASH_PLACEHOLDER gets ADMIN_HASH at start
-# ad and tracker blocking LAN DNS on port 53, set it as the router's DHCP DNS.
-# On the host network: Unbound answers on the host's loopback, and clients show by their own address
-# Lists and upstreams live here; the config is read-only, so UI changes last until a restart
+# HASH_PLACEHOLDER gets ADMIN_HASH at start
+# ad- and tracker-blocking LAN DNS on 53; set as the router's DHCP DNS. Host network:
+# Unbound answers on loopback and clients show by address. Config is read-only, so
+# UI changes last until a restart
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -24,7 +24,7 @@ data:
       bind_hosts:
         - 0.0.0.0
       port: 53
-      # Unbound on the host when lanServices.unbound is on, the DoH resolvers otherwise
+      # host Unbound with lanServices.unbound, else DoH
       upstream_dns:@adguard.upstreams@
       fallback_dns:
         - https://one.one.one.one/dns-query
@@ -32,21 +32,20 @@ data:
       bootstrap_dns:
         - 1.1.1.1
         - 9.9.9.9
-      # optimistic: an expired entry is answered at once and refreshed behind it, so names in
-      # use never wait on the upstream; 64 MB instead of 4
+      # optimistic: expired entries answered at once and refreshed behind; 64 MB, not 4
       cache_size: 67108864
       cache_optimistic: true
-    # every proxied name to hoststop's LAN address; under dns: (the old place) they're ignored
+    # proxied names to hoststop's LAN address; ignored under dns: (the old place)
     filtering:
       protection_enabled: true
       filtering_enabled: true
       rewrites_enabled: true
       rewrites:@adguard.rewrites@
-    # encrypted DNS on 853, with the wildcard cert nginx uses (NixOS ACME, mounted below)
+    # DoT on 853 with nginx's wildcard cert (NixOS ACME, mounted below)
     tls:
       enabled: true
       server_name: dns.@domain@
-      # no HTTPS UI or DoH: nginx has the host's 443
+      # no HTTPS UI or DoH: nginx has 443
       port_https: 0
       port_dns_over_tls: 853
       port_dns_over_quic: 853
@@ -80,7 +79,7 @@ metadata:
     app: adguard
 spec:
   replicas: 1
-  # the host's port 53 can't be held twice
+  # port 53 can't be held twice
   strategy:
     type: Recreate
   selector:
@@ -95,11 +94,11 @@ spec:
       enableServiceLinks: false
       hostNetwork: true
       dnsPolicy: ClusterFirstWithHostNet
-      # the cert's key is group nginx, root-only otherwise; read it as that group
+      # the key is group nginx; read it as that group
       securityContext:
         supplementalGroups: [@nginxgid@]
       initContainers:
-        # the bcrypt hash comes from the Secret, so it's written in at start
+        # bcrypt hash from the Secret, written in at start
         - name: render
           image: busybox:1
           command: ["sh", "-c", 'sed "s|HASH_PLACEHOLDER|$ADMIN_HASH|" /template/AdGuardHome.yaml > /conf/AdGuardHome.yaml']
@@ -133,7 +132,7 @@ spec:
             - name: TZ
               value: "@tz@"
           ports:
-            # bound on the host itself (NET_BIND_SERVICE is kept below)
+            # bound on the host (NET_BIND_SERVICE kept below)
             - name: dns-udp
               containerPort: 53
               protocol: UDP
@@ -167,7 +166,7 @@ spec:
             runAsGroup: @uid@
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
-            # the binary carries NET_BIND_SERVICE as a file capability; exec fails without it
+            # the binary has NET_BIND_SERVICE as a file capability; exec fails without it
             capabilities:
               drop: ["ALL"]
               add: ["NET_BIND_SERVICE"]
@@ -196,7 +195,7 @@ spec:
             path: "@state@/adguard"
             type: Directory
 ---
-# nginx reaches the UI on the NodePort; gatus uses the same port in-cluster
+# nginx reaches the UI on the NodePort; gatus uses it in-cluster
 apiVersion: v1
 kind: Service
 metadata:

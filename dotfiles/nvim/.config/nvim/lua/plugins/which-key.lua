@@ -1,7 +1,7 @@
 local wk = require("which-key")
 wk.setup({})
 
--- the <leader> menus
+-- <leader> menus
 wk.add({
   { "<leader>b", group = "buffer" },
   { "<leader>c", group = "code" },

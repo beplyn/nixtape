@@ -3,9 +3,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Phones paired through KDE Connect and in reach: their charge and signal, and
-// what can be sent to them. Asked over D-Bus every half minute (and when the
-// battery page opens); the phone's notifications already come in as ours.
+// KDE Connect phones in reach: charge, signal, and what can be sent. Polled over D-Bus
+// every 30 s (and when the battery page opens); their notifications arrive as ours.
 Singleton {
     id: root
 
@@ -24,7 +23,7 @@ Singleton {
     function ping(id) { run(id, ["--ping-msg", "Hello from " + Quickshell.env("HOSTNAME")]) }
     function sendClipboard(id) { run(id, ["--send-clipboard"]) }
     function share(id, path) { run(id, ["--share", path]) }
-    // the newest screenshot, straight to the phone
+    // newest screenshot to the phone
     function shareScreenshot(id) {
         Quickshell.execDetached(["sh", "-c", "f=$(ls -t \"$HOME\"/Pictures/Screenshots/*.png 2>/dev/null | head -1) && [ -n \"$f\" ] && kdeconnect-cli -d \"$1\" --share \"$f\"", "sh", id])
     }
@@ -57,12 +56,11 @@ Singleton {
         }
     }
 
-    // --- text messages (KDE Connect's SMS plugin) ------------------------------------
-    // the latest message of each conversation, newest first:
+    // latest message per conversation, newest first:
     // [{ thread, body, address, name, date, sent, read }]
     property var conversations: []
     readonly property int unread: conversations.filter(c => !c.sent && !c.read).length
-    // phone number -> name, from the contacts KDE Connect syncs (if the phone shares them)
+    // number -> name, from synced contacts (if shared)
     property var contacts: ({})
 
     function digits(n) {
@@ -89,14 +87,14 @@ Singleton {
         sms.running = true
     }
 
-    // an answer in an existing conversation
+    // reply in an existing conversation
     function reply(thread, text) {
         if (!phone || text.trim() === "") return
         Quickshell.execDetached(["busctl", "--user", "call", "org.kde.kdeconnect", "/modules/kdeconnect/devices/" + phone.id,
             "org.kde.kdeconnect.device.conversations", "replyToConversation", "xsav", String(thread), text, "0"])
         later.restart()
     }
-    // a new one, to a number
+    // new one, to a number
     function send(number, text) {
         if (!phone || text.trim() === "" || digits(number) === "") return
         run(phone.id, ["--send-sms", text, "--destination", digits(number)])

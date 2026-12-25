@@ -7,11 +7,10 @@ import Quickshell.Widgets
 import qs.services
 import qs.widgets
 
-// Mod+Space: apps, math, shell and web search. Opens typing; Esc for vim keys
-// (j/k, Enter, p, 1-9), / or i to type, ? lists all keys.
-// A first character picks a mode: ":" emoji, "=" calculator, ">" commands,
-// "/" files, "!" clipboard, "?" ask the local model. "=" also converts units and
-// currencies ("10 km in mi", "100 eur in huf"); ">define word" looks a word up.
+// Mod+Space: apps, math, shell, web search. Opens typing; Esc for vim keys
+// (j/k, Enter, p, 1-9), / or i to type, ? lists keys. Prefixes: ":" emoji,
+// "=" calculator and units/currencies ("10 km in mi"), ">" commands ("define word"),
+// "/" files, "!" clipboard, "?" the local model.
 Panel {
     id: root
 
@@ -22,17 +21,17 @@ Panel {
     spacing: Theme.gapMd
 
     property string tab: "apps"
-    // the (i) tab: every key, over the list
+    // (i) tab: every key, over the list
     property bool showKeys: false
     property int current: 0
-    // the first key of gg, as vim's showcmd
+    // gg's first key, like showcmd
     property string pending: ""
 
     readonly property bool searching: search.activeFocus
-    // nothing typed: only the search bar, until l or ? asks for more
+    // nothing typed: only the search bar until l or ?
     readonly property bool minimal: query === "" && tab === "apps" && !showKeys
 
-    // one tint for every kind's icon, so the list reads as one set
+    // one tint for all icons
     readonly property color iconTint: Theme.accent
     readonly property var kinds: ({
         app: { icon: Icons.apps, label: "App", tint: iconTint },
@@ -53,11 +52,11 @@ Panel {
         ":": "emoji", "=": "calc", ">": "cmd", "/": "file", "!": "clip", "?": "ai"
     })
     readonly property string mode: tab === "apps" ? (prefixes[search.text.charAt(0)] ?? "") : ""
-    // the search without its prefix
+    // search minus its prefix
     readonly property string rest: mode !== "" ? search.text.slice(1).trim() : query
     readonly property var restTerms: rest.toLowerCase().split(/\s+/).filter(t => t !== "")
 
-    // emoji: [{ glyph, name, group }], from launcher/emoji.tsv (Unicode's emoji-test.txt)
+    // [{ glyph, name, group }] from launcher/emoji.tsv (emoji-test.txt)
     property var emojis: []
     FileView {
         path: Quickshell.shellDir + "/launcher/emoji.tsv"
@@ -67,8 +66,7 @@ Panel {
             return { glyph: f[0], name: f[1], group: f[2] ?? "", hay: (f[1] + " " + (f[2] ?? "")).toLowerCase() }
         })
     }
-    // kaomoji and symbols, in the same list: launcher/charms.tsv (glyph, name, "kaomoji" or
-    // "symbol <set>"), so "shrug", "degree" or "kaomoji" find them
+    // kaomoji and symbols from launcher/charms.tsv, found by name or "kaomoji"
     property var charms: []
     FileView {
         path: Quickshell.shellDir + "/launcher/charms.tsv"
@@ -80,11 +78,11 @@ Panel {
         })
     }
 
-    // "=" takes anything Math has: sqrt(2), PI*2, 2^10, sin(PI/2); pi and e too
+    // "=" takes Math's functions: sqrt(2), PI*2, 2^10, pi, e
     readonly property var mathResult: {
         if (mode !== "calc" || rest === "" || /[;{}\[\]`'"\\]|=>/.test(rest)) return null
         try {
-            // Math's names as arguments (QML's JS is strict: no `with`)
+            // Math's names as arguments (strict JS: no `with`)
             const names = Object.getOwnPropertyNames(Math).concat(["pi", "e"])
             const vals = names.map(n => n === "pi" ? Math.PI : n === "e" ? Math.E : Math[n])
             const r = Function(...names, "return (" + rest.replace(/\^/g, "**") + ")")(...vals)
@@ -94,7 +92,7 @@ Panel {
         }
     }
 
-    // ">": the shell's actions; a number after "timer" sets it ("timer 10")
+    // ">": shell actions; "timer 10" sets a timer
     readonly property var commands: [
         { name: "Lock screen", detail: "The quickshell lock", icon: Icons.lock, act: () => Session.lock() },
         { name: "Pick a colour", detail: "Off the screen, copied as hex", icon: Icons.eyedropper, act: () => Tools.pickColour() },
@@ -128,7 +126,7 @@ Panel {
     readonly property string noteText: rest.replace(/^(?:new\s+)?note\s*/i, "")
     readonly property string todoText: rest.replace(/^(?:new\s+)?todo\s*/i, "")
 
-    // "/": fd under ~, while typing (hidden and git-ignored files left out)
+    // "/": fd under ~ as you type (no hidden or ignored files)
     property var files: []
     Timer {
         id: fileSearch
@@ -144,7 +142,7 @@ Panel {
         if (mode === "file") fileSearch.restart()
         Lookup.ask(mode === "cmd" ? rest : "")
     }
-    // the clipboard's history is read when asked for
+    // clipboard history read on demand
     onModeChanged: if (mode === "clip") Clipboard.refresh()
     Process {
         id: fd
@@ -169,7 +167,6 @@ Panel {
                 .map(e => ({ key: "emoji:" + e.glyph, kind: "emoji", name: e.glyph, label: e.name, detail: e.group, wide: e.wide ?? false }))
         if (mode === "calc") {
             if (mathResult !== null) return [{ key: "calc", kind: "calc", name: mathResult, input: rest }]
-            // "10 km in mi", "100 eur in huf"
             const c = Convert.parse(rest)
             if (c === null) return []
             return [{ key: "calc", kind: "calc", name: c.pending ? "fetching rates…" : c.result, input: c.input,
@@ -194,7 +191,7 @@ Panel {
         return []
     }
 
-    // The (i) tab, and the footer's picks from it.
+    // (i) tab and the footer's picks
     readonly property var keymap: [
         { name: "Move", binds: [
             { keys: ["j", "k"], title: "Down / up (or arrows)" },
@@ -221,7 +218,7 @@ Panel {
         ] }
     ]
 
-    // the Steam library, as launcher entries: cover art, playtime
+    // Steam games as entries: cover art, playtime
     readonly property var games: Games.library.map(g => ({
         key: "game:" + g.id, kind: "game", name: g.name, detail: Games.played(g), hay: g.name.toLowerCase(), game: g
     }))
@@ -233,7 +230,7 @@ Panel {
     readonly property string query: search.text.trim()
     readonly property var terms: query.toLowerCase().split(/\s+/).filter(t => t !== "")
 
-    // "2*(3+4)" -> 14; null for anything that isn't a plain sum
+    // "2*(3+4)" -> 14; null if not plain arithmetic
     readonly property var sum: {
         if (!/^[\d\s.+\-*/%^()]+$/.test(query) || !/\d/.test(query) || !/[+\-*/%^]/.test(query)) return null
         try {
@@ -244,7 +241,7 @@ Panel {
         }
     }
 
-    // How well an app's name fits the search: lower is better.
+    // name fit to the search: lower is better
     function rank(app) {
         const n = app.name.toLowerCase()
         const q = terms.join(" ")
@@ -255,12 +252,11 @@ Panel {
         return 4
     }
 
-    // every word somewhere in the app; on the apps tab a sum, then the
-    // matches, then the line to run and the web search
+    // every word somewhere in the app; apps tab: sum, matches, run line, web search
     readonly property var entries: {
         if (mode !== "") return modeEntries
         if (terms.length === 0) return source
-        // on the apps tab the games join in, in place of Steam's own shortcuts to them
+        // apps tab: games replace Steam's shortcuts to them
         const pool = tab !== "apps" ? source
             : source.filter(a => !(games.length > 0 && /steam:\/\/rungameid\//.test(a.entry?.execString ?? ""))).concat(games)
         const apps = pool.filter(a => terms.every(t => a.hay.includes(t)))
@@ -394,7 +390,7 @@ Panel {
         Qt.callLater(() => search.forceActiveFocus())
     }
 
-    // a lone g is dropped after a second, as vim's timeoutlen
+    // drop a lone g after a second (timeoutlen)
     Timer {
         id: pendingReset
         interval: 1000
@@ -408,7 +404,7 @@ Panel {
         elide: Text.ElideRight
     }
 
-    // A key cap, as in the hotkey overlay.
+    // key cap, as in the hotkey overlay
     component Cap: Rectangle {
         property alias text: capText.text
         implicitWidth: Math.max(capText.implicitWidth + 12, implicitHeight)
@@ -428,7 +424,7 @@ Panel {
         }
     }
 
-    // caps for each key, with a slash between alternatives
+    // caps per key, slash between alternatives
     component KeyCaps: Row {
         id: keyRow
         property var keys: []
@@ -472,7 +468,7 @@ Panel {
         }
     }
 
-    // An app's icon from the theme, or the kind's glyph when it has none.
+    // theme icon, or the kind's glyph
     component Glyph: Rectangle {
         id: glyph
         property var entry: null
@@ -481,7 +477,7 @@ Panel {
 
         radius: Math.max(0, Theme.innerRadius - 2)
         color: icon.status === Image.Ready || shot.status === Image.Ready ? "transparent" : Theme.alpha(kind.tint, 0.14)
-        // a copied image: its own thumbnail, in its own colours
+        // copied image: its own thumbnail
         readonly property string thumbSource: entry?.kind === "clip" ? Clipboard.thumb(entry.entry)
             : entry?.kind === "game" && entry.game.cover ? "file://" + entry.game.cover : ""
 
@@ -519,7 +515,7 @@ Panel {
             smooth: true
             mipmap: true
 
-            // app icons keep their shape, in one colour
+            // app icons in one colour
             layer.enabled: true
             layer.effect: MultiEffect {
                 colorization: 1
@@ -528,7 +524,6 @@ Panel {
         }
     }
 
-    // --- header: title, tabs ----------------------------------------------
     RowLayout {
         Layout.fillWidth: true
         visible: !root.minimal
@@ -571,7 +566,7 @@ Panel {
             Layout.fillWidth: true
         }
 
-        // Apps | Pinned | (i), the highlight sliding between them
+        // Apps | Pinned | (i), with a sliding highlight
         Rectangle {
             id: tabs
             readonly property var items: [
@@ -695,7 +690,7 @@ Panel {
             ColorAnimation { duration: Theme.fast }
         }
 
-        // normal mode's keys land here
+        // normal mode keys land here
         Item {
             id: normalKeys
             Keys.onPressed: e => root.normalKey(e)
@@ -707,7 +702,7 @@ Panel {
             anchors.rightMargin: Theme.gapMd
             spacing: Theme.padSm
 
-            // vim's mode in the statusline
+            // vim mode, statusline-style
             Rectangle {
                 implicitWidth: modeText.implicitWidth + 16
                 implicitHeight: 28
@@ -770,7 +765,7 @@ Panel {
                 }
             }
 
-            // showcmd: the waiting g
+            // showcmd: waiting g
             Text {
                 visible: root.pending !== ""
                 text: root.pending
@@ -936,7 +931,7 @@ Panel {
                     NumberAnimation { property: "y"; duration: Theme.fast; easing.type: Easing.OutCubic }
                 }
 
-                // no pins, or nothing pinned matches
+                // no pins, or no pinned match
                 ColumnLayout {
                     anchors.centerIn: parent
                     width: parent.width - 40
@@ -971,7 +966,7 @@ Panel {
                 }
             }
 
-            // the selected entry in full
+            // selected entry in full
             Rectangle {
                 id: preview
                 Layout.fillWidth: true
@@ -1047,7 +1042,7 @@ Panel {
                         color: Theme.cardBorder
                     }
 
-                    // app: icon, name, what it is, the command and its actions
+                    // app: icon, name, description, command, actions
                     ColumnLayout {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
@@ -1111,7 +1106,7 @@ Panel {
                             font.pointSize: Theme.popupFontSize - 1
                         }
 
-                        // the .desktop actions, on 1-9
+                        // .desktop actions on 1-9
                         Repeater {
                             model: root.actions.slice(0, 9)
 
@@ -1149,14 +1144,14 @@ Panel {
                         }
                     }
 
-                    // calc, run, web: the input and what Enter does with it
+                    // calc, run, web: the input and what Enter does
                     ColumnLayout {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         visible: !!preview.entry && !preview.isApp
                         spacing: Theme.gapMd
 
-                        // a game: its hero banner with the cover over it
+                        // game: hero banner with cover
                         Item {
                             id: gameArt
                             Layout.fillWidth: true
@@ -1209,7 +1204,7 @@ Panel {
                             }
                         }
 
-                        // a copied image, whole
+                        // copied image, whole
                         Image {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 260
@@ -1265,7 +1260,7 @@ Panel {
             }
         }
 
-        // the (i) tab: every key, by section, in two columns
+        // (i) tab: keys by section, two columns
         Rectangle {
             anchors.fill: parent
             visible: root.showKeys

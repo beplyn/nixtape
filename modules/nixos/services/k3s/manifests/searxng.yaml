@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # metasearch behind tinyauth, so no limiter. Search URL: https://@searxng.host@/search?q=%s
 apiVersion: v1
 kind: Namespace

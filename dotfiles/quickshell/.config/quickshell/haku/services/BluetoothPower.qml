@@ -4,11 +4,9 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Bluetooth
 
-// Bluetooth on or off as you last left it, kept in bluetooth.json like night
-// light's setting. NixOS powers the adapter on whenever bluetoothd (re)starts,
-// which a rebuild can do; for a few seconds after the adapter appears it's set
-// back to the saved state. Outside that window a change from anywhere (the
-// tile, blueman, bluetoothctl) is what gets saved.
+// Bluetooth on or off as last left, saved in bluetooth.json. NixOS powers the adapter on
+// whenever bluetoothd (re)starts (rebuilds do), so for a few seconds after it appears it's
+// reset to the saved state; any other change (tile, blueman, bluetoothctl) gets saved.
 Singleton {
     id: root
 
@@ -23,7 +21,7 @@ Singleton {
     }
     function toggle() { set(!(adapter?.enabled ?? wanted)) }
 
-    // a fresh adapter: hold it to the saved state briefly
+    // fresh adapter: hold it to the saved state briefly
     onAdapterChanged: if (adapter) { grace.restart(); enforce() }
     function enforce() {
         if (loaded && adapter && adapter.enabled !== wanted) adapter.enabled = wanted
@@ -55,7 +53,7 @@ Singleton {
             grace.restart()
             root.enforce()
         }
-        // first run: whatever it is now
+        // first run: keep the current state
         onLoadFailed: {
             root.wanted = root.adapter?.enabled ?? true
             root.loaded = true

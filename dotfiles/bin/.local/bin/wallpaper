@@ -4,8 +4,8 @@ set -o nounset
 set -o pipefail
 
 # wallpaper set IMAGE | random | current
-# links the pick to current.jpg (hyprpaper, hyprlock, greeter); it points
-# into the cache, so a theme change recolours it too
+# links the pick to current.jpg (hyprpaper, hyprlock, greeter); it points into the
+# cache, so a theme change recolours it
 cache="$HOME/.cache/wallpapers"
 current="$cache/current.jpg"
 
@@ -15,8 +15,8 @@ usage() {
 
 apply() {
   ln -sfn "$1" "$current"
-  # hyprpaper reads the link when it starts; this swaps it live. No session
-  # (e.g. a TTY): the lock screen still follows the link
+  # hyprpaper reads the link at start; this swaps live. Without a session (a TTY) the
+  # lock screen still follows the link
   hyprctl hyprpaper wallpaper ",$(readlink -f "$current"),cover" >/dev/null 2>&1 || true
 }
 
@@ -29,7 +29,7 @@ case "${1:-}" in
     apply "$2"
     ;;
   random)
-    # anything but the one showing, unless it is the only one
+    # anything but the current one, unless it's the only one
     now="$(readlink "$current" 2>/dev/null || true)"
     pick="$(find "$cache" -maxdepth 1 -name '*.jpg' ! -name current.jpg ! -path "$now" | shuf -n1)"
     pick="${pick:-$now}"

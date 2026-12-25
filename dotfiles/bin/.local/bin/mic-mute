@@ -3,9 +3,8 @@ set -o errexit
 set -o nounset
 set -o pipefail
 
-# mic-mute: mutes every microphone, or unmutes them all, so no app hears you
-# whichever input it took (the raw mic or the rnnoise filter on it). The default
-# mic decides the direction: muted, all come on; otherwise all go off.
+# mic-mute: mute or unmute every microphone (raw and rnnoise), so no app hears you.
+# The default mic decides: muted, all come on; else all go off.
 # Bound to Super + M and the mic-mute key (hypr/haku/data/binds.lua).
 if wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | grep -q MUTED; then
     want=0

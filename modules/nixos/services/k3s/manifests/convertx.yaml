@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # Convertio alternative: any-to-any conversions (documents, images, audio, video) on the image's own tools
 # Accounts and jobs live in the data dir; JWT_SECRET signs sessions, from the convertx secret
 apiVersion: v1

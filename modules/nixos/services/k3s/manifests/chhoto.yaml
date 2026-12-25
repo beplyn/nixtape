@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # go.<domain>/slug redirects and the link maker on one host; admin is CHHOTO_PASSWORD
 apiVersion: v1
 kind: Namespace

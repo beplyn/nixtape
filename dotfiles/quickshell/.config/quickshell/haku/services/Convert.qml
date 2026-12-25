@@ -3,44 +3,34 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Conversions for the launcher's "=": "10 km in mi", "72 f to c", "3.5 gib in mb",
-// "100 eur in huf". Units are worked out here; currency rates are the ECB's daily
-// ones from frankfurter.dev (no key), fetched once a day and only when asked for.
+// Conversions for the launcher's "=": "10 km in mi", "72 f to c", "100 eur in huf".
+// Currency rates: ECB daily via frankfurter.dev, fetched once a day on demand.
 Singleton {
     id: root
 
-    // unit -> [dimension, factor to the base unit]; temperature is handled apart
+    // unit -> [dimension, factor to base]; temperature separate
     readonly property var units: ({
-        // length, in metres
         mm: ["length", 0.001], cm: ["length", 0.01], m: ["length", 1], km: ["length", 1000],
         in: ["length", 0.0254], inch: ["length", 0.0254], ft: ["length", 0.3048], foot: ["length", 0.3048], feet: ["length", 0.3048],
         yd: ["length", 0.9144], mi: ["length", 1609.344], mile: ["length", 1609.344], miles: ["length", 1609.344], nmi: ["length", 1852],
-        // mass, in grams
         mg: ["mass", 0.001], g: ["mass", 1], kg: ["mass", 1000], t: ["mass", 1e6], oz: ["mass", 28.349523125],
         lb: ["mass", 453.59237], lbs: ["mass", 453.59237], st: ["mass", 6350.29318],
-        // volume, in litres
         ml: ["volume", 0.001], cl: ["volume", 0.01], dl: ["volume", 0.1], l: ["volume", 1], m3: ["volume", 1000],
         tsp: ["volume", 0.00492892], tbsp: ["volume", 0.0147868], floz: ["volume", 0.0295735], cup: ["volume", 0.24],
         pt: ["volume", 0.473176], qt: ["volume", 0.946353], gal: ["volume", 3.78541],
-        // area, in square metres
         m2: ["area", 1], km2: ["area", 1e6], cm2: ["area", 1e-4], ha: ["area", 1e4], acre: ["area", 4046.8564224],
         ft2: ["area", 0.09290304], mi2: ["area", 2589988.110336],
-        // speed, in m/s
         "m/s": ["speed", 1], ms: ["speed", 1], "km/h": ["speed", 1 / 3.6], kmh: ["speed", 1 / 3.6], kph: ["speed", 1 / 3.6],
         mph: ["speed", 0.44704], kn: ["speed", 0.514444], knots: ["speed", 0.514444],
-        // time, in seconds
         sec: ["time", 1], s: ["time", 1], min: ["time", 60], h: ["time", 3600], hr: ["time", 3600], d: ["time", 86400], day: ["time", 86400],
         days: ["time", 86400], wk: ["time", 604800], week: ["time", 604800], weeks: ["time", 604800], yr: ["time", 31557600], year: ["time", 31557600],
-        // data, in bytes
         b: ["data", 1], kb: ["data", 1e3], mb: ["data", 1e6], gb: ["data", 1e9], tb: ["data", 1e12],
         kib: ["data", 1024], mib: ["data", 1048576], gib: ["data", 1073741824], tib: ["data", 1099511627776],
-        // energy, in joules
         j: ["energy", 1], kj: ["energy", 1000], cal: ["energy", 4.184], kcal: ["energy", 4184], wh: ["energy", 3600], kwh: ["energy", 3.6e6],
-        // temperature
         c: ["temp", 0], "°c": ["temp", 0], f: ["temp", 0], "°f": ["temp", 0], k: ["temp", 0]
     })
 
-    // { code: rate against EUR }, and when it was fetched
+    // { code: rate against EUR }, and fetch time
     property var rates: ({})
     property real fetched: 0
     readonly property bool ratesReady: Object.keys(rates).length > 0

@@ -4,11 +4,11 @@
   ...
 }:
 
-# Unbound as AdGuard's upstream, so lookups go to the authoritative servers instead of
-# Cloudflare and Quad9 (docs/networking.md); the router keeps DHCP and time
+# Unbound as AdGuard's upstream, asking authoritative servers instead of Cloudflare and
+# Quad9 (docs/networking.md); the router keeps DHCP and time
 let
   cfg = config.lanServices;
-  # facter's first wired NIC, as network.nix pins none
+  # facter's first wired NIC; network.nix pins none
   wired = lib.findFirst (n: (n.sub_class.name or "") == "Ethernet") { } (config.hardware.facter.report.hardware.network_interface or [ ]);
 in
 {
@@ -47,17 +47,17 @@ in
     services.unbound =
     {
       enable = true;
-      # AdGuard is the resolver everything uses; this is only its upstream
+      # AdGuard is everyone's resolver; this is only its upstream
       resolveLocalQueries = false;
       settings.server =
       {
         interface = [ "127.0.0.1" ];
         inherit (cfg.unbound) port;
         access-control = [ "127.0.0.0/8 allow" ];
-        # popular entries (and DNSSEC keys) refreshed before they expire
+        # refresh popular entries (and DNSSEC keys) before expiry
         prefetch = true;
         prefetch-key = true;
-        # a day of stale answers when the authoritative servers don't answer
+        # a day of stale answers when authoritative servers don't respond
         serve-expired = true;
         serve-expired-ttl = 86400;
         msg-cache-size = "64m";

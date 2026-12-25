@@ -6,12 +6,11 @@ import Quickshell
 import Quickshell.Wayland
 import qs.services
 
-// The password card on a dimmed screen, shared by the polkit agent and sudo's
-// askpass: a title, what's asking, the field, a note (red when it's an error),
-// Cancel / Authenticate. Escape cancels; a wrong password shakes it.
+// Password card on a dimmed screen, for polkit and sudo's askpass: title, requester,
+// field, note (red on error), Cancel / Authenticate. Escape cancels; wrong passwords shake.
 PanelWindow {
     id: win
-    // what the card says; the caller fills these in
+    // filled in by the caller
     property string title: "Authentication required"
     property string detail: ""
     property string message: ""

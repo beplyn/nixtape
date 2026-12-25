@@ -6,28 +6,27 @@ import Quickshell.Widgets
 import qs.services
 import qs.widgets
 
-// The centre island. Its pill sits in the bar: the clock, and beside it what's going
-// on (a recording, the playing track with a small spectrum). Below it a tongue drops
-// out of the bar for what needs more room, most urgent first:
-//   osd    volume / brightness / mic muted or on, for a moment after a change
-//   notif  the newest notification, until its timeout (paused while hovered)
-//   media  the player's controls, while the pointer rests on the island
-//   shelf  files dropped on the island, to drag out again (Shelf): while a drag is
-//          over it, from the pill's file count, or on hover when nothing plays
-// Only the focused screen's island speaks; none while a drawer is open on its screen.
-// Click the pill for the dashboard, or pull it down.
+// The centre island: a pill in the bar (clock, recording, track with spectrum) and a
+// tongue below it for what needs room, most urgent first:
+//   osd    volume / brightness / mic, briefly after a change
+//   notif  newest notification until its timeout (paused on hover)
+//   media  player controls while hovered
+//   shelf  dropped files to drag out again: during a drag, from the pill's count, or on
+//          hover when nothing plays
+// Only the focused screen's island shows, and none under an open drawer.
+// Click or pull down the pill for the dashboard.
 Item {
     id: root
 
     required property var bar
-    // the strip's y, so the tongue follows the bar when it slides away
+    // strip's y, so the tongue follows the sliding bar
     property real stripY: 0
     readonly property alias pill: pill
     readonly property alias tongue: tongue
 
     anchors.fill: parent
 
-    // the bar takes the keys on a click while a popup can be answered inline
+    // the bar takes keys on click while a popup can be answered inline
     readonly property bool wantsKeys: mode === "notif" && (notif?.hasInlineReply ?? false)
     readonly property bool here: Panels.focusedScreen === bar.screen
     readonly property bool drawerHere: Panels.current !== "" && Panels.screen === bar.screen
@@ -38,7 +37,7 @@ Item {
     property bool osdArmed: false
     readonly property var notif: Notifs.popups[0] ?? null
     property bool mediaHover: false
-    // the shelf: a drag of files over the island, or opened from the pill's count
+    // shelf: a file drag over the island, or the pill's count
     property bool dragOver: false
     property bool shelfOpen: false
     property bool draggingOut: false
@@ -53,7 +52,7 @@ Item {
         : mediaHover && Media.player ? "media"
         : mediaHover && hasShelf ? "shelf"
         : ""
-    // keeps the last content while the tongue shrinks away
+    // last content, kept while the tongue shrinks
     property string shownMode: ""
     onModeChanged: if (mode !== "") shownMode = mode
 
@@ -70,7 +69,7 @@ Item {
         interval: 1500
         onTriggered: root.osdShown = false
     }
-    // startup and sink switches report changes too; wait for things to settle
+    // startup and sink switches report changes too; let them settle
     Timer {
         running: true
         interval: 2000
@@ -80,7 +79,7 @@ Item {
         target: Audio
         function onVolumeChanged() { root.showOsd("volume") }
         function onMutedChanged() { root.showOsd("volume") }
-        // the default mic: mic-mute (Super + M) sets every mic the same way
+        // default mic: mic-mute (Super + M) sets every mic alike
         function onMicMutedChanged() { root.showOsd("mic") }
     }
     Connections {
@@ -88,7 +87,7 @@ Item {
         function onPercentChanged() { if (Brightness.ready) root.showOsd("brightness") }
     }
 
-    // the shown notification's time; restarts for each new one, paused on hover
+    // restarts per notification, paused on hover
     Timer {
         id: notifTimer
         interval: root.notif ? Notifs.timeoutFor(root.notif) : 0
@@ -97,7 +96,7 @@ Item {
     }
     onNotifChanged: notifTimer.restart()
 
-    // media: rest on the pill to open it, and it stays while the pointer is on it
+    // media: opens on rest, stays while hovered
     readonly property bool overIsland: pillHover.hovered || tongueHover.hovered
     onOverIslandChanged: {
         if (overIsland) mediaOn.restart()
@@ -117,7 +116,7 @@ Item {
             root.shelfOpen = false
         }
     }
-    // MPRIS doesn't push its position; ask while the controls show
+    // MPRIS doesn't push position; poll while shown
     Timer {
         running: root.mode === "media" && Media.playing
         interval: 1000
@@ -158,7 +157,7 @@ Item {
             id: pillHover
         }
 
-        // click: dashboard; pull down: dashboard too, like a shade
+        // click or pull down: dashboard
         MouseArea {
             id: pillArea
             anchors.fill: parent
@@ -181,7 +180,7 @@ Item {
             spacing: Theme.gapSm
             clip: true
 
-            // the shelf's files: click to show them
+            // shelf files: click to show
             Item {
                 visible: root.hasShelf
                 anchors.verticalCenter: parent.verticalCenter
@@ -207,7 +206,7 @@ Item {
                 }
             }
 
-            // a recording: click it to stop
+            // recording: click to stop
             Row {
                 visible: Recorder.recording
                 anchors.verticalCenter: parent.verticalCenter
@@ -251,7 +250,7 @@ Item {
                 }
             }
 
-            // a countdown or the stopwatch: click opens the dashboard's Focus tab
+            // countdown or stopwatch: click for the Focus tab
             Row {
                 visible: Timers.active || Timers.swActive
                 anchors.verticalCenter: parent.verticalCenter
@@ -285,8 +284,7 @@ Item {
                 font.bold: true
             }
 
-            // the track: a small spectrum while it plays, a pause mark while it
-            // waits, and its title
+            // track: spectrum while playing, pause mark while paused, title
             Row {
                 visible: (Media.player?.trackTitle ?? "") !== ""
                 anchors.verticalCenter: parent.verticalCenter
@@ -332,7 +330,7 @@ Item {
     readonly property Item content: contentFor[shownMode] ?? null
     readonly property bool open: mode !== ""
 
-    // files dragged from anywhere land on the shelf; the tongue opens to take them
+    // files dragged from anywhere land on the shelf
     DropArea {
         x: Math.min(pill.x, tongue.x) - 24
         y: 0
@@ -354,7 +352,7 @@ Item {
             shelfLinger.restart()
         }
     }
-    // after a drop the shelf shows what it took, then folds unless hovered
+    // after a drop, show what it took, then fold unless hovered
     Timer {
         id: shelfLinger
         interval: 2500
@@ -366,7 +364,7 @@ Item {
         readonly property real fullWidth: (root.content?.wantWidth ?? 300) + Theme.padMd * 2
         readonly property real fullHeight: (root.content?.implicitHeight ?? 0) + Theme.padMd * 2
 
-        // flush with the bar's bottom, or the screen's top when the bar is away
+        // flush with the bar's bottom, or the screen top when the bar is away
         y: Math.max(0, root.stripY + Theme.barHeight)
         width: root.open ? fullWidth : pill.width
         height: root.open ? fullHeight : 0
@@ -415,8 +413,7 @@ Item {
                 Behavior on opacity {
                     NumberAnimation { duration: Theme.fast }
                 }
-                // out of the notch: it slides down as the tongue opens, and drops in
-                // again each time it changes to another kind (a popup over the controls)
+                // slides out of the notch as the tongue opens, and again on each kind change
                 transform: Translate {
                     id: drop
                     y: root.open ? 0 : -14
@@ -457,7 +454,7 @@ Item {
                         color: osdView.mic && Audio.micMuted ? Theme.red : Theme.accent
                         font.family: Theme.font
                         font.pointSize: Theme.iconMd
-                        // a bump on each change
+                        // bump per change
                         Connections {
                             target: root
                             function onOsdPinged() { bump.restart() }
@@ -469,7 +466,7 @@ Item {
                             NumberAnimation { to: 1; duration: Theme.slow; easing.type: Easing.OutBack; easing.overshoot: 3 }
                         }
                     }
-                    // the mic: what it is now, in words, in place of the level
+                    // mic: its state in words, instead of a level
                     Text {
                         visible: osdView.mic
                         Layout.fillWidth: true
@@ -506,8 +503,8 @@ Item {
                     }
                 }
 
-                // a click on the notification runs its default action (and hides it);
-                // under it, so its close button still gets its own clicks
+                // click runs the default action and hides it; underneath, so the close
+                // button keeps its clicks
                 MouseArea {
                     anchors.fill: parent
                     visible: root.shownMode === "notif"
@@ -529,7 +526,7 @@ Item {
                     property real wantWidth: 380
                     spacing: Theme.padSm
 
-                    // the last one stays readable while the tongue closes
+                    // keeps the last one readable while closing
                     property var n: null
                     Connections {
                         target: root
@@ -616,7 +613,7 @@ Item {
                             maximumLineCount: 3
                             elide: Text.ElideRight
                         }
-                        // its buttons (Open, Free the GPU…): one click runs it and hides the card
+                        // actions (Open, Free the GPU…): one click runs and hides
                         Flow {
                             Layout.fillWidth: true
                             Layout.topMargin: Theme.gapXs
@@ -654,7 +651,7 @@ Item {
                                 }
                             }
                         }
-                        // a chat app's inline reply: click, type, Enter
+                        // inline reply: click, type, Enter
                         ReplyField {
                             id: notifReply
                             Layout.fillWidth: true
@@ -702,7 +699,7 @@ Item {
                         }
                     }
 
-                    // the drop target while dragging in, dashed in the accent
+                    // drop target while dragging, dashed accent
                     Rectangle {
                         Layout.fillWidth: true
                         visible: root.dragOver && !root.hasShelf
@@ -787,7 +784,7 @@ Item {
                                     }
                                 }
 
-                                // what the pointer drags: nothing moves on the island itself
+                                // drag ghost; the island itself doesn't move
                                 Item {
                                     id: ghost
                                 }
@@ -932,8 +929,7 @@ Item {
                                 }
                             }
                         }
-                        // the spectrum, mirrored around its middle; it settles flat
-                        // when paused
+                        // spectrum mirrored at its middle; flat when paused
                         Item {
                             id: wave
                             Layout.fillWidth: true

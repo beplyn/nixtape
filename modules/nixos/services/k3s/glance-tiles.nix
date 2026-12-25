@@ -1,8 +1,8 @@
-# Glance's app tiles, by group; apps.nix turns each group into a monitor widget on its page.
-# An enabled app with a host but no tile here shows up under "New" on Home until it gets one.
-# tile: title, icon, check (path on the app's Service; svc/port when they differ from the app's),
-#   public: check the path at https://<host> instead, altStatus: more codes that count as up
-# url: for tiles that aren't apps, a function of apps.nix' vars
+# Glance's app tiles by group; apps.nix makes each group a monitor widget. Hosted apps
+# without a tile show under "New" on Home.
+# tile: title, icon, check (path on the Service; svc/port when they differ),
+#   public: check https://<host> instead, altStatus: extra codes that count as up
+# url: for non-app tiles, a function of apps.nix' vars
 {
   # also in their groups
   pinned = [ "vaultwarden" "miniflux" "paperless" "jellyfin" "forgejo" "immich" ];
@@ -42,7 +42,7 @@
     metube = { title = "MeTube"; icon = "di:metube"; };
 
     # Life
-    # plain http gets force_ssl's redirect to an https nothing in the cluster serves
+    # plain http gets force_ssl's redirect to an https the cluster doesn't serve
     dawarich = { title = "Dawarich"; check = "/api/v1/health"; public = true; icon = "mdi:map-marker-path"; };
     airtrail = { title = "AirTrail"; check = "/api/ping"; icon = "mdi:airplane"; };
     endurain = { title = "Endurain"; check = "/api/v1/about"; icon = "mdi:run"; };
@@ -60,7 +60,7 @@
     # Files
     immich = { title = "Immich"; svc = "immich-server"; check = "/api/server/ping"; icon = "di:immich"; };
     ocis = { title = "ownCloud"; check = "/healthz"; icon = "di:owncloud"; };
-    # Django only answers its own Host, which glance can't send in the cluster
+    # Django answers only its own Host, which glance can't send in-cluster
     paperless = { title = "Paperless"; public = true; icon = "di:paperless-ngx"; };
     filebrowser = { title = "FileBrowser"; check = "/health"; icon = "di:filebrowser"; };
     miniflux = { title = "Miniflux"; check = "/healthcheck"; icon = "di:miniflux-light"; };
@@ -77,12 +77,12 @@
     minecraft = { title = "Pelican Panel"; svc = "pelican"; icon = "mdi:minecraft"; };
 
     # System
-    # healthz answers 204, which glance otherwise flags
+    # healthz returns 204, which glance flags otherwise
     pocket-id = { title = "Pocket ID"; check = "/healthz"; altStatus = [ 204 ]; icon = "di:pocket-id"; };
-    # the svg is near-black, so invert it on dark themes
+    # near-black svg: invert on dark themes
     tinyauth = { title = "Tinyauth"; check = "/api/healthz"; icon = "auto-invert https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@main/svg/tinyauth.svg"; };
     vaultwarden = { title = "Vaultwarden"; check = "/alive"; icon = "di:vaultwarden-light"; };
-    # its Service is on 3000, not 80
+    # Service on 3000, not 80
     adguard = { title = "AdGuard Home"; port = 3000; icon = "di:adguard-home"; };
     netalertx = { title = "NetAlertX"; icon = "di:netalertx"; };
     upsnap = { title = "UpSnap"; check = "/api/health"; icon = "di:upsnap"; };

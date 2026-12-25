@@ -5,17 +5,16 @@ import QtQuick.Layouts
 import qs.services
 import qs.widgets
 
-// Gadgets with batteries of their own, from their pill on the bar (shown only
-// while one is connected): Bluetooth ones that report a charge, and phones through
-// KDE Connect, with what a phone can be sent or asked to do, and its text messages:
-// the latest of each conversation, a click to answer, or a new one to a number.
+// Gadgets with batteries, from their bar pill (only while connected): Bluetooth ones
+// that report charge, and KDE Connect phones with their actions and texts (latest per
+// conversation, click to answer, or a new one to a number).
 Panel {
     id: root
 
     name: "devices"
     align: Qt.AlignRight
     cardWidth: 420
-    // the message fields need the keyboard
+    // message fields need the keyboard
     exclusiveKeys: true
     spacing: Theme.gapSm
 
@@ -28,7 +27,7 @@ Panel {
         }
     }
 
-    // the conversation being answered
+    // conversation being answered
     property real replyThread: -1
 
     function ago(ms) {
@@ -167,7 +166,6 @@ Panel {
         }
     }
 
-    // --- messages ---------------------------------------------------------------
     RowLayout {
         Layout.fillWidth: true
         Layout.topMargin: Theme.gapSm
@@ -244,7 +242,7 @@ Panel {
                     }
                 }
             }
-            // the answer, Enter sends
+            // the answer; Enter sends
             MessageField {
                 id: replyField
                 Layout.fillWidth: true
@@ -258,7 +256,7 @@ Panel {
             }
         }
     }
-    // a new conversation
+    // new conversation
     RowLayout {
         Layout.fillWidth: true
         visible: Phone.phone !== null

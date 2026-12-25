@@ -28,7 +28,7 @@ let
     options = [ "ro" "resolve-symlinks" "x-gvfs-hide" ];
   };
 
-  # ~/.config/gtk-*.0 link into /nix/store, so that has to be visible too
+  # ~/.config/gtk-*.0 link into /nix/store, so that's needed too
   overrides = lib.generators.toINI { }
   {
     Context.filesystems = lib.concatStringsSep ";"
@@ -53,7 +53,7 @@ in
     wants = [ "network-online.target" ];
     after = [ "network-online.target" ];
     path = [ config.services.flatpak.package pkgs.gnugrep ];
-    # check locally: --if-not-exists still fetches, failing while offline
+    # check locally: --if-not-exists still fetches and fails offline
     script = ''
       flatpak remotes --system --columns=name | grep -qx flathub && exit 0
       flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
@@ -67,7 +67,7 @@ in
     };
   };
 
-  # applies to every app; `flatpak override --user` still works on top
+  # for every app; `flatpak override --user` still applies on top
   systemd.tmpfiles.rules =
   [
     "d /var/lib/flatpak/overrides 0755 root root -"
@@ -79,7 +79,7 @@ in
   fileSystems."/usr/share/fonts" = roBind "${shared}/share/fonts";
   fileSystems."/usr/share/icons" = roBind "${shared}/share/icons";
 
-  # Bazaar's background service is D-Bus activated (search, update checks)
+  # Bazaar's service is D-Bus activated (search, update checks)
   environment.systemPackages = [ pkgs.bazaar ];
   services.dbus.packages = [ pkgs.bazaar ];
   systemd.packages = [ pkgs.bazaar ];

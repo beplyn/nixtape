@@ -5,10 +5,9 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.services
 
-// The wallpaper change itself (WallSwitch): on each monitor the new picture comes
-// in over the old one as a slanted wipe, left to right, the lean of the picker's
-// strips, with an accent line on its leading edge and the picture settling from a
-// slight zoom. It sits under the windows and takes no input.
+// The wallpaper change (WallSwitch): per monitor, a slanted left-to-right wipe (the
+// picker's lean) with an accent leading edge, the picture settling from a slight zoom.
+// Under the windows, no input.
 Variants {
     model: Quickshell.screens
 
@@ -32,8 +31,7 @@ Variants {
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
         mask: Region {}
 
-        // where the picture ends up: as WallParallax draws it (larger, slid to this
-        // monitor's workspace), or as hyprpaper does (the screen) in game mode
+        // final placement: as WallParallax draws it, or the screen (hyprpaper) in game mode
         readonly property var monitor: Hyprland.monitorFor(modelData)
         readonly property real zoom: WallSwitch.parallax ? WallSwitch.zoom : 0
         readonly property real shift: WallSwitch.parallax ? WallSwitch.shift(monitor) : 0.5
@@ -57,7 +55,7 @@ Variants {
             wipeAnim.restart()
         }
 
-        // after the picker has faded, so the wipe is seen
+        // after the picker fades, so the wipe is seen
         Timer {
             id: delay
             interval: 220
@@ -79,7 +77,7 @@ Variants {
             onFinished: WallSwitch.screenDone()
         }
 
-        // the other way in: the picture burns through noise, the edge glowing
+        // alternative: burning through noise with a glowing edge
         ShaderEffect {
             x: win.place.x
             y: win.place.y
@@ -94,13 +92,13 @@ Variants {
             fragmentShader: WallSwitch.shadersReady ? "file://" + WallSwitch.shaderDir + "/dissolve.frag.qsb" : ""
         }
 
-        // the new picture's share of the screen: a parallelogram running across
+        // the new picture's share: a parallelogram across the screen
         Item {
             id: wipe
             visible: WallSwitch.style === "wipe"
             width: win.width + win.slant
             height: win.height
-            // from just off the left to just covering: the top corner leads, the bottom one trails
+            // from just off the left to covering: top corner leads, bottom trails
             x: -width - win.slant / 2 + win.progress * width
             clip: true
             transform: Matrix4x4 {
@@ -110,7 +108,7 @@ Variants {
                                      0, 0, 0, 1)
             }
 
-            // upright again, and held still on the screen while the window moves over it
+            // upright again, held still while the window moves over it
             Item {
                 x: -wipe.x
                 width: win.width
@@ -141,7 +139,7 @@ Variants {
                 }
             }
 
-            // the leading edge: a soft shade, then the accent line
+            // leading edge: soft shade, then the accent line
             Rectangle {
                 anchors.right: parent.right
                 anchors.rightMargin: 3

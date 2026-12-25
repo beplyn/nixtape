@@ -4,19 +4,19 @@ import QtQuick.Layouts
 import qs.services
 import qs.widgets
 
-// month grid; arrows/scroll change month, title or today goes back.
+// Month grid; arrows/scroll change month, title or today returns.
 // Dots count events; click picks a day, double click opens the TUI.
 ColumnLayout {
     id: root
 
     required property date today
-    // Each change back to true returns to the current month.
+    // each change to true returns to the current month
     property bool resetOn: false
     property date month: new Date(today.getFullYear(), today.getMonth(), 1)
-    // The day the agenda below shows.
+    // the day the agenda shows
     property date selected: Events.midnight(today)
 
-    // First of the six rows on screen; Events loads those 42 days.
+    // first of the six rows; Events loads those 42 days
     readonly property date gridFirst: {
         const f = new Date(month.getFullYear(), month.getMonth(), 1)
         f.setDate(f.getDate() - column(f))
@@ -25,19 +25,19 @@ ColumnLayout {
     onGridFirstChanged: Events.show(gridFirst, Events.addDays(gridFirst, 42))
     Component.onCompleted: Events.show(gridFirst, Events.addDays(gridFirst, 42))
 
-    // a day's square; the dashboard sets it to fill its Calendar tab
+    // day square; the dashboard sizes it to fill the tab
     property int cellSize: 32
     readonly property bool onThisMonth: month.getFullYear() === today.getFullYear()
         && month.getMonth() === today.getMonth()
 
-    // Monday (or the locale's first day) of today's week, at midnight.
+    // start of today's week (locale), at midnight
     readonly property date weekStart: {
         const d = new Date(today.getFullYear(), today.getMonth(), today.getDate())
         d.setDate(d.getDate() - column(d))
         return d
     }
 
-    // Where a date sits in the week, 0 being the locale's first day.
+    // weekday index, 0 = locale's first day
     function column(d) {
         return (d.getDay() - grid.locale.firstDayOfWeek + 7) % 7
     }
@@ -47,8 +47,7 @@ ColumnLayout {
         return days >= 0 && days < 7
     }
 
-    // Months queue up here while the slide plays, so fast scrolling
-    // lands on the right month instead of dropping steps.
+    // months queue during the slide, so fast scrolling doesn't drop steps
     property date pending: month
     property int direction: 1
 
@@ -103,7 +102,6 @@ ColumnLayout {
         onWheel: e => root.shift(e.angleDelta.y > 0 ? -1 : 1)
     }
 
-    // --- title -------------------------------------------------------------
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.padXs
@@ -144,7 +142,7 @@ ColumnLayout {
             size: 28
             icon: Icons.today
             tint: Theme.accent
-            // Only there to come back from another month.
+            // only to return from another month
             opacity: root.onThisMonth ? 0 : 1
             visible: opacity > 0
             onClicked: root.goToday()
@@ -165,12 +163,11 @@ ColumnLayout {
         }
     }
 
-    // --- grid --------------------------------------------------------------
     GridLayout {
         id: body
 
         Layout.fillWidth: true
-        // rows grow to fill the height the calendar is given; the days stay cellSize
+        // rows fill the given height; days stay cellSize
         Layout.fillHeight: true
         columns: 1
         columnSpacing: Theme.padXs
@@ -185,7 +182,7 @@ ColumnLayout {
                 required property string narrowName
                 text: narrowName
                 horizontalAlignment: Text.AlignHCenter
-                // Weekends in the accent, like their dates below.
+                // weekends in the accent, like their dates
                 color: day === Qt.Saturday || day % 7 === 0 ? Theme.accent : Theme.subtext
                 font.family: Theme.font
                 font.pointSize: Theme.popupFontSize - 1
@@ -196,8 +193,7 @@ ColumnLayout {
         MonthGrid {
             id: grid
             Layout.fillWidth: true
-            // MonthGrid doesn't size itself from its delegates; without
-            // this the layout squashes every row to nothing.
+            // MonthGrid doesn't size from its delegates; without this rows collapse
             Layout.preferredHeight: root.cellSize * 6
             Layout.fillHeight: true
             month: root.month.getMonth()
@@ -219,7 +215,7 @@ ColumnLayout {
 
                 implicitHeight: root.cellSize
 
-                // Today's week as one continuous band across the row.
+                // today's week as one band
                 Rectangle {
                     anchors.left: parent.left
                     anchors.right: parent.right
@@ -233,7 +229,7 @@ ColumnLayout {
                     bottomRightRadius: topRightRadius
                 }
 
-                // Soft halo, then the filled disc.
+                // halo, then disc
                 Rectangle {
                     anchors.centerIn: parent
                     width: root.cellSize
@@ -270,7 +266,7 @@ ColumnLayout {
                     font.bold: cell.isToday
                 }
 
-                // The picked day, when it isn't today (today has its disc).
+                // picked day, when not today
                 Rectangle {
                     anchors.centerIn: parent
                     width: root.cellSize - 4
@@ -282,10 +278,10 @@ ColumnLayout {
                     border.color: Theme.accent
                 }
 
-                // One dot per event, up to three, in the event's colour.
+                // a dot per event (max three), in its colour
                 Row {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    // just under the day's disc, however tall the row
+                    // under the disc, however tall the row
                     anchors.top: parent.verticalCenter
                     anchors.topMargin: root.cellSize / 2 - Theme.borderWidth - 4
                     spacing: Theme.gapXs

@@ -7,13 +7,13 @@ import Quickshell.Io
 import Quickshell.Wayland
 import qs.services
 
-// Super+Q goes through here: a window whose title says it has unsaved work (a * or
-// ● at either end, vim's [+], "unsaved", "modified") asks first; anything else
-// closes straight away. In the dialog Enter or Super+Q again closes it, Esc keeps it.
+// Super+Q: windows whose title shows unsaved work (* or ● at either end, vim's [+],
+// "unsaved", "modified") ask first; others close at once. Enter or Super+Q closes,
+// Esc keeps it.
 Scope {
     id: root
 
-    // { address, title, app } of the window asked about, or null
+    // { address, title, app }, or null
     property var pending: null
 
     readonly property var unsavedPattern: /^\s*[*●•]|[*●•]\s*$|\[\+\]|\bunsaved\b|\bmodified\b|\(\*\)/i

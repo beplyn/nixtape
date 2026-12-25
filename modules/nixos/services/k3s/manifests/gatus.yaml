@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # checks each app from inside the cluster, plus one round trip through Cloudflare and nginx
 apiVersion: v1
 kind: Namespace

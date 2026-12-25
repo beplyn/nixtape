@@ -1,18 +1,18 @@
 # shellcheck shell=bash
-# keys: this machine's GPG signing key and SSH key. Makes them when missing, replaces an
-# expired or revoked GPG key, offers to drop other machines' old secret keys. rebuild runs it
-# when one is missing or dead; run it yourself any time.
+# keys: this machine's GPG signing and SSH keys. Makes missing ones, replaces expired or
+# revoked GPG keys, offers to drop other machines' old secret keys. rebuild runs it when
+# needed; run it any time.
 
 ask=$'\e[35m'""$'\e[0m'
 
-# an expired or revoked key is replaced, not renewed
+# expired or revoked keys are replaced, not renewed
 for fpr in $(gpg --with-colons --list-secret-keys "=$uid" 2>/dev/null \
     | awk -F: '$1 == "sec" { dead = ($2 == "e" || $2 == "r") } $1 == "fpr" && dead { print $10; dead = 0 }' || true); do
   warn "GPG key $fpr for $uid expired or revoked, replacing it."
   gpg --batch --yes --delete-secret-and-public-key "$fpr"
 done
 
-# gpg's "No secret key" means none; any other failure (a lock, say) must not make a second one
+# "No secret key" means none; other failures (a lock) must not make a second
 key_check="$(gpg --with-colons --list-secret-keys "=$uid" 2>&1 || true)"
 if grep -q '^sec:' <<< "$key_check"; then
   have_key=true
@@ -38,16 +38,15 @@ if ! $have_key; then
       err "passphrases do not match"
     fi
   done
-  # via stdin, keeps it out of argv; an empty one leaves the key unprotected
+  # via stdin, out of argv; empty leaves the key unprotected
   printf '%s' "$pass" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 \
     --quick-generate-key "$uid" ed25519 sign 6m
   unset pass pass2
   upload "Upload the output of \`gpg --armor --export '=$uid'\` to @forgejoHost@."
 fi
 
-# exactly one signing key per machine: this host's newest. Others of ours (an
-# old host name, a second key for this one) are offered for removal; only the
-# secret half goes, the public key stays so old signatures still verify.
+# one signing key per machine, this host's newest. Others of ours are offered for
+# removal; only the secret half goes, so old signatures still verify.
 mine="$(gpg --with-colons --list-secret-keys "=$uid" 2>/dev/null \
   | awk -F: '$1 == "sec" { c = $6 } $1 == "fpr" && c { print c, $10; c = "" }' | sort -n | tail -n1 | cut -d' ' -f2)"
 stale=()
@@ -73,7 +72,7 @@ if [ ! -e "$sshKey" ]; then
   ssh-keygen -q -t ed25519 -f "$sshKey" -N "" -C "@username@@@hostName@"
   upload "Upload $sshKey.pub to @forgejoHost@."
 elif [ "$(cut -d' ' -f3- "$sshKey.pub")" != "@username@@@hostName@" ]; then
-  # an older key: only its comment is changed
+  # older key: only its comment changes
   ssh-keygen -q -c -f "$sshKey" -C "@username@@@hostName@"
 fi
 

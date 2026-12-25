@@ -1,5 +1,5 @@
 require("overseer").setup({
-  -- task runners that aren't installed here; make, cargo and the CMake presets stay
+  -- runners not installed here; make, cargo and CMake presets stay
   disable_template_modules = {
     "overseer.template.cargo-make",
     "overseer.template.composer",

@@ -5,7 +5,7 @@
   ...
 }:
 
-# every 6 hours, addlicense the store's 100%-off games through ArchiSteamFarm
+# every 6 hours, addlicense the store's 100%-off games via ASF
 let
   cfg = config.k3s.asfFree;
 in
@@ -30,7 +30,7 @@ in
       };
     };
 
-    # fixed hours, so a restart on rebuild doesn't move the schedule; Persistent runs a missed one after boot
+    # fixed hours, so rebuild restarts don't shift it; Persistent catches up after boot
     systemd.timers.asf-free =
     {
       wantedBy = [ "timers.target" ];

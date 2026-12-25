@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # scheduled internet speed tests, history on sqlite; own login, admin is set on first visit
 apiVersion: v1
 kind: Namespace

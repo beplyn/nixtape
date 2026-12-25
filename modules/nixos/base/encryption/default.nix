@@ -10,7 +10,7 @@
 let
   cfg = config.encryption;
 
-  # Plymouth font: Stylix monospace, regular
+  # Stylix monospace, regular
   plymouthFont = pkgs.runCommand "plymouth-font.ttf" { } ''
     font="$(find ${config.stylix.fonts.monospace.package} -name '*Regular.ttf' | sort | head -n1)"
     if [ -z "$font" ]; then
@@ -43,13 +43,11 @@ in
     {
       inherit (cfg) device;
       allowDiscards = true;
-      # faster on NVMe
       bypassWorkqueues = true;
       # retry forever, no emergency shell
       crypttabExtraOpts = [ "tries=0" ];
     };
 
-    # console keymap for the passphrase
     console.earlySetup = true;
 
     fileSystems."/" =
@@ -70,7 +68,6 @@ in
     };
     stylix.targets.plymouth.enable = false;
 
-    # quiet splash
     boot.consoleLogLevel = 3;
     boot.kernelParams =
     [

@@ -1,13 +1,12 @@
--- rocks-treesitter installs parsers and highlights. nvim-treesitter adds the indentexpr and
--- queries for Neovim's bundled parsers (c, lua, markdown); last, so a rock's queries win.
+-- rocks-treesitter installs parsers and highlights; nvim-treesitter adds indentexpr and
+-- queries for the bundled parsers (c, lua, markdown), last so rock queries win.
 local init = vim.api.nvim_get_runtime_file("lua/nvim-treesitter/init.lua", false)[1]
 if init then
   vim.opt.runtimepath:append(vim.fs.joinpath(vim.fs.dirname(init), "..", "..", "runtime"))
 end
 
--- A query that doesn't fit its parser (the two versions apart) throws on every file of that
--- language. Such a file falls back to Vim's syntax highlighting instead; lua/check.lua (run by
--- rebuild) names the language.
+-- a query that doesn't fit its parser throws on every file of that language; such files
+-- fall back to Vim syntax, and lua/check.lua (run by rebuild) names the language.
 local start = vim.treesitter.start
 ---@diagnostic disable-next-line: duplicate-set-field
 vim.treesitter.start = function(bufnr, lang)

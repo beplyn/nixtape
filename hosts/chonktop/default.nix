@@ -4,20 +4,19 @@
   imports = [ ./hardware.nix ];
 
   networking.hostName = "chonktop";
-  # CachyOS kernel, from the nix-cachyos-kernel input
   boot.kernelPackages = inputs.nix-cachyos-kernel.legacyPackages.x86_64-linux.linuxPackages-cachyos-latest;
-  # prebuilt kernel, so nix does not compile it here
+  # prebuilt, so nix doesn't compile it
   nix.settings =
   {
     extra-substituters = [ "https://cache.lantian.pub/lantian" ];
     extra-trusted-public-keys = [ "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ=" ];
   };
-  # hoststop's wg0 peer; it is reached at its DDNS name
+  # hoststop's wg0 peer, at its DDNS name
   wireguard =
   {
     enable = true;
     address = "10.100.0.2/24";
-    # a NetworkManager profile, toggled from the tray
+    # NetworkManager profile, toggled from the tray
     networkManager = true;
     peers =
     [
@@ -40,15 +39,15 @@
     # MoE, 23 GB: 64k ctx spills to RAM, but fast
     "qwen3.6:35b-a3b-coding"
   ];
-  # 7900 XTX by uuid, not index: the iGPU is in the ROCm list too
+  # 7900 XTX by uuid: the iGPU is in the ROCm list too
   llm.gpu = "GPU-9fac555f6cbbbf7b";
   toolbox.enable = true;
   openrgb.enable = true;
 
-  # the 7900 XTX; 13:00.0 is the 7800X3D's iGPU
+  # 13:00.0 is the iGPU
   displayGpu = "0000:03:00.0";
 
-  # connector names from hyprctl monitors; 1080p (LG MP59G) sits left of the Samsung LS27FG53
+  # names from hyprctl monitors; the 1080p LG sits left of the Samsung
   monitors =
   [
     {

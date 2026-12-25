@@ -18,7 +18,7 @@ in
     openFirewall = true;
     settings =
     {
-      # a key, else password + TOTP through PAM's keyboard-interactive
+      # a key, else password + TOTP via keyboard-interactive
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = true;
       AuthenticationMethods = "publickey keyboard-interactive:pam";
@@ -34,10 +34,10 @@ in
     googleAuthenticator =
     {
       enable = true;
-      # password only until the seed is there, so the first switch can't lock ssh out
+      # password only until the seed exists, so the first switch can't lock ssh out
       allowNullOTP = true;
     };
-    # root-owned, so a user shell can't swap in its own seed
+    # root-owned, so a user can't swap in a seed
     rules.auth.google_authenticator.settings =
     {
       secret = totpSecret;

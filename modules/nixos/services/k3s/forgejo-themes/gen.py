@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-# One Forgejo theme per colour scheme in lib/themes.nix, from its base16 palette.
-#
+# A Forgejo theme per lib/themes.nix scheme, from its base16 palette.
 # usage: gen.py SCHEMES_DIR THEMES_JSON OUT_DIR
 #   SCHEMES_DIR: base16-schemes share/themes (<scheme>.yaml)
 #   THEMES_JSON: {name: {scheme, primary}} (primary null when unset)
 #   OUT_DIR:     writes theme-<name>.css
 #
-# Each theme imports Forgejo's built-in dark theme and overrides the core roles, so
-# every variable this does not set keeps the dark theme's value.
+# Each imports Forgejo's dark theme and overrides the core roles; the rest stays dark.
 
 import json
 import os
@@ -58,13 +56,13 @@ def alphas(name, c):
 def css(name, scheme, primary):
     doc = yaml.safe_load(open(os.path.join(schemes_dir, scheme + ".yaml")))
     p = {k: "#" + str(v).lstrip("#") for k, v in doc["palette"].items()}
-    # same as modules/theme/stylix.nix: the primary replaces blue and the accent
+    # as modules/theme/stylix.nix: primary replaces blue and the accent
     if primary:
         p["base0D"] = p["base0E"] = "#" + primary.lstrip("#")
 
     v = {}
 
-    # the steel scale, from background (base00) to the brightest text (base07)
+    # steel scale, base00 to base07
     for i, n in enumerate(range(900, 99, -50)):
         v[f"--steel-{n}"] = mix(p["base00"], p["base07"], i / 16)
 
@@ -73,7 +71,6 @@ def css(name, scheme, primary):
     v.update(family("secondary", p["base02"]))
     v.update(alphas("secondary", p["base02"]))
 
-    # the semantic colours, from the scheme's accents
     semantic = {
         "red": p["base08"],
         "orange": p["base09"],
@@ -93,7 +90,7 @@ def css(name, scheme, primary):
     for name, c in semantic.items():
         v.update(family(name, c))
 
-    # the terminal palette, for the actions console and console files
+    # terminal palette, for the actions console
     v.update(
         {
             "--color-console-bg": mix(p["base00"], p["base01"], 0.5),
@@ -123,7 +120,6 @@ def css(name, scheme, primary):
         }
     )
 
-    # neutral surfaces and text
     v.update(
         {
             "--color-body": p["base00"],
@@ -176,7 +172,7 @@ def css(name, scheme, primary):
         }
     )
 
-    # status boxes: a tint of the accent over the body colour
+    # status boxes: accent tint over the body colour
     for name, c in {
         "error": p["base08"],
         "warning": p["base0A"],
@@ -190,7 +186,7 @@ def css(name, scheme, primary):
     v["--color-error-bg-hover"] = mix(p["base00"], p["base08"], 0.4)
     v["--color-error-bg-active"] = mix(p["base00"], p["base08"], 0.5)
 
-    # diff rows: the added/removed colours over the body colour
+    # diff rows: added/removed over the body colour
     for name, c in {"added": p["base0B"], "removed": p["base08"], "moved": p["base0A"]}.items():
         v[f"--color-diff-{name}-row-bg"] = mix(p["base00"], c, 0.15)
         v[f"--color-diff-{name}-row-border"] = mix(p["base00"], c, 0.4)
@@ -198,7 +194,7 @@ def css(name, scheme, primary):
     v["--color-diff-removed-word-bg"] = mix(p["base00"], p["base08"], 0.35)
     v["--color-diff-inactive"] = p["base03"]
 
-    # the same ANSI-style roles Forgejo uses for buttons and badges
+    # ANSI-style roles for buttons and badges
     v["--color-green-badge"] = p["base0B"]
     v["--color-green-badge-bg"] = mix(p["base00"], p["base0B"], 0.25)
     v["--color-red-badge"] = p["base08"]

@@ -1,7 +1,7 @@
 import QtQuick
 import qs.services
 
-// Section title: sentence case, like the greeter's labels.
+// section title, sentence case like the greeter's labels
 Text {
     color: Theme.subtext
     font.family: Theme.font

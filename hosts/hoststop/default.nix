@@ -12,17 +12,17 @@
   docker.enable = true;
   encryption.enable = false;
   services.openssh.enable = true;
-  # every push to master, see docs/rebuild.md
+  # every push to master (docs/rebuild.md)
   rebuild.auto.enable = true;
 
-  # the k3s ddns keeps the apex and *. pointed here; k3s.apps add their subdomains
+  # k3s ddns points the apex and *. here; k3s.apps add subdomains
   proxy =
   {
     enable = true;
     inherit domain;
-    # split-horizon: adguard sends the LAN here; k3s pods arrive via CoreDNS
+    # split-horizon: adguard sends the LAN here; pods via CoreDNS
     lanSubnets = [ lan.subnet "10.42.0.0/16" "10.43.0.0/16" ];
-    # DNS-only records: clients come straight here, not through Cloudflare
+    # DNS-only: clients come straight here
     cloudflareOnly = false;
   };
 
@@ -94,29 +94,29 @@
     "upsnap"
   ];
   k3s.lanAddress = lan.address;
-  # Wings, mc-router and the Minecraft sync; the Panel itself is the minecraft app
+  # Wings, mc-router, Minecraft sync; the Panel is the minecraft app
   pelican.enable = true;
-  # app state and the cluster to the backup disk, daily
+  # daily backup of app state and the cluster
   k3s.backup.enable = true;
-  # free-to-keep Steam games into ASF, every 6 hours
+  # free Steam games into ASF, every 6 hours
   k3s.asfFree.enable = true;
-  # each app's image tag pulled again at 03:00, the apps it moved restarted (docs/apps.md)
+  # images re-pulled at 03:00, moved apps restarted (docs/apps.md)
   k3s.imageUpdate.enable = true;
-  # Beszel and Scrutiny on the host, at metrics. and disks.
+  # Beszel and Scrutiny at metrics. and disks.
   monitoring.enable = true;
 
   # Unbound under AdGuard; the router keeps DHCP (docs/networking.md)
   lanServices.unbound.enable = true;
-  # bans attackers seen in nginx's and sshd's logs
+  # bans attackers from nginx and sshd logs
   crowdsec.enable = true;
 
-  # wg0 server: desktops dial in on 51820, ssh to hoststop at 10.100.0.1
+  # wg0 server on 51820; hoststop is 10.100.0.1
   wireguard =
   {
     enable = true;
     address = "10.100.0.1/24";
     listenPort = 51820;
-    # keys come from vars.toml (scripts/wireguard); no key, no peer
+    # keys from vars.toml (scripts/wireguard); no key, no peer
     peers =
     [
       {
@@ -132,7 +132,7 @@
     ];
   };
 
-  # kitty's terminfo for ssh, and both image CLIs: `kitten icat` (kitty protocol), `wezterm imgcat` (iTerm2 protocol)
+  # kitty terminfo for ssh; `kitten icat` and `wezterm imgcat`
   environment.systemPackages = [ pkgs.kitty pkgs.kitty.terminfo pkgs.wezterm pkgs.rsync ];
 
   system.stateVersion = "27.05";

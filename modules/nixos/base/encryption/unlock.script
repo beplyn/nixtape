@@ -1,5 +1,5 @@
-# Plymouth unlock screen, styled like the SDDM greeter (@name@ from plymouth-theme.nix)
-# drawn for 2560x1440 and scaled to the screen
+# Plymouth unlock screen styled like the SDDM greeter (@name@ from plymouth-theme.nix),
+# drawn for 2560x1440 and scaled
 
 w = Window.GetWidth();
 h = Window.GetHeight();
@@ -9,7 +9,7 @@ font = "@font@";
 Window.SetBackgroundTopColor(@backgroundRgb@);
 Window.SetBackgroundBottomColor(@backgroundRgb@);
 
-# the wallpaper, and the glass column over its left side
+# wallpaper, and the glass column on its left
 bg.sprite = Sprite(Image("background.png").Scale(w, h));
 bg.sprite.SetZ(-100);
 glass.sprite = Sprite(Image("glass.png").Scale(Math.Int(w * 0.46), h));
@@ -24,7 +24,7 @@ fun scaled(file)
 
 col_x = Math.Int(w * 0.06);
 
-# the host name, large, where the clock is in the greeter; drawn at build time in the greeter's font
+# host name, large, where the greeter's clock is; drawn at build time in its font
 title.image = scaled("title.png");
 title.sprite = Sprite(title.image);
 title.sprite.SetPosition(col_x, Math.Int(h * 0.14), 4);
@@ -34,14 +34,14 @@ subtitle.sprite = Sprite(subtitle.image);
 subtitle.y = Math.Int(h * 0.14) + title.image.GetHeight() + Math.Int(8 * s);
 subtitle.sprite.SetPosition(col_x + Math.Int(4 * s), subtitle.y, 4);
 
-# the snowflake in its ring, breathing; the spinner waits under it
+# the snowflake breathing in its ring; the spinner under it
 ring.image = scaled("ring.png");
 ring.sprite = Sprite(ring.image);
 ring.x = col_x + (Math.Int(400 * s) - ring.image.GetWidth()) / 2;
 ring.y = subtitle.y + subtitle.image.GetHeight() + Math.Int(56 * s);
 ring.sprite.SetPosition(ring.x, ring.y, 3);
 
-# the card sits under the ring, below the text, so nothing overlaps
+# card under the ring and text, so nothing overlaps
 card_top = ring.y + ring.image.GetHeight() + Math.Int(64 * s);
 
 logo.image = scaled("logo.png");
@@ -59,14 +59,14 @@ spinner.y = ring.y + ring.image.GetHeight() + Math.Int(24 * s);
 spinner.x = ring.x + ring.image.GetWidth() / 2 - (7 * dot.size + 6 * spinner.gap) / 2;
 spinner.shown = 1;
 
-# the card, and the passphrase field inside it
+# card and passphrase field
 card.image = scaled("card.png");
 box.image = scaled("box.png");
 box.error = scaled("box-error.png");
 try_on.image = scaled("try-on.png");
 try_off.image = scaled("try-off.png");
 
-# the warnings under the field, and the hint at the bottom
+# warnings under the field, hint at the bottom
 caps.image = Image.Text("Caps Lock is on", @warningRgb@, 1, font + " " + Math.Int(14 * s));
 hint.image = Image.Text("enter to unlock", @subtextRgb@, 1, font + " " + Math.Int(14 * s));
 hint.sprite = Sprite(hint.image);
@@ -78,7 +78,7 @@ wipe.sprite = Sprite(wipe.image);
 wipe.sprite.SetPosition(-w, 0, 30);
 wipe.sprite.SetOpacity(0);
 
-# under the spinner once the passphrase is accepted, while the wipe runs
+# under the spinner after acceptance, during the wipe
 starting.image = Image.Text("starting...", @subtextRgb@, 1, font + " " + Math.Int(16 * s));
 starting.sprite = Sprite(starting.image);
 starting.sprite.SetPosition(spinner.x + (7 * dot.size + 6 * spinner.gap - starting.image.GetWidth()) / 2, spinner.y + Math.Int(28 * s), 4);
@@ -91,14 +91,14 @@ fun tries_text(n)
   return n + " tries left";
 }
 
-# where the dots sit, so they can move with the card
+# dot positions, so they move with the card
 bullet_n = 0;
 bullet_x = 0;
 bullet_y = 0;
 bullet_step = 0;
 card.h = card.image.GetHeight();
 
-# globals, so the sprites outlive the callbacks
+# globals, so sprites outlive callbacks
 form = null;
 bullets = null;
 message = null;
@@ -109,16 +109,16 @@ t = 0;
 progress = 0;
 shake = 0;
 flash = 0;
-# typing: the newest dot jumps for a moment; wrong passphrases are counted
+# typing: the newest dot jumps; wrong passphrases are counted
 pop = 0;
 last_count = 0;
 attempts = 0;
 tries_shown = 0;
 max_tries = 3;
-# on unlock: an accent wipe crosses the screen once
+# on unlock: one accent wipe
 wipe_t = 0;
 
-# boot progress, from 0 to 1: the spinner's dots light up as the system starts
+# boot progress 0 to 1: spinner dots light up as the system starts
 fun boot_progress(duration, p)
 {
   progress = p;
@@ -128,19 +128,17 @@ Plymouth.SetBootProgressFunction(boot_progress);
 fun refresh()
 {
   t++;
-  # the ring breathes
   ring.sprite.SetOpacity(0.35 + 0.65 * (0.5 + 0.5 * Math.Sin(t / 30)));
-  # the spinner's wave, while idle
   for (i = 0; i < 7; i++)
   {
     lift = Math.Max(Math.Sin(t / 9 - i * 0.6), 0);
     spinner[i].SetPosition(spinner.x + i * (dot.size + spinner.gap), spinner.y - lift * Math.Int(8 * s), 3);
-    # the dots up to the boot progress are lit, the rest dim
+    # dots up to the progress lit, the rest dim
     level = 0.25;
     if ((i + 1) / 7 <= progress) level = 1;
     spinner[i].SetOpacity(spinner.shown * level * (0.7 + 0.3 * lift));
   }
-  # the card rises in once, when the prompt first appears
+  # the card rises in once, on first prompt
   if (form_shown == 1 && reveal < 1)
   {
     reveal = Math.Min(1, reveal + 0.07);
@@ -149,7 +147,7 @@ fun refresh()
     form.box.SetOpacity(reveal);
   }
 
-  # on unlock the wipe crosses the screen, then fades
+  # the wipe crosses, then fades
   if (wipe_t > 0)
   {
     wipe_t++;
@@ -165,7 +163,7 @@ fun refresh()
     }
   }
 
-  # after a wrong passphrase the card and its dots shake, and the field flashes red
+  # wrong passphrase: card and dots shake, the field flashes red
   if (form_shown == 1)
   {
     dx = 0;
@@ -181,7 +179,7 @@ fun refresh()
     form.errbox.SetPosition(col_x + Math.Int(32 * s) + dx, card_top + Math.Int(70 * s), 6);
     form.errbox.SetOpacity(reveal * flash / 24);
 
-    # the caps lock warning, while Caps Lock is on
+    # while Caps Lock is on
     form.caps.SetPosition(col_x + Math.Int(32 * s) + dx, card_top + Math.Int(144 * s), 5);
     if (Plymouth.GetCapslockState()) form.caps.SetOpacity(reveal);
     else form.caps.SetOpacity(0);
@@ -193,7 +191,7 @@ fun refresh()
     }
     hint.sprite.SetOpacity(reveal * 0.7);
 
-    # the newest dot jumps up for a moment as it is typed
+    # newest dot jumps briefly
     if (pop > 0) pop--;
     for (i = 0; i < bullet_n; i++)
     {
@@ -205,7 +203,7 @@ fun refresh()
 }
 Plymouth.SetRefreshFunction(refresh);
 
-# text at the given size, smaller if needed so it fits in the field's width
+# text at a size, shrunk to fit the field's width
 fun fit_text(text, size, maxw)
 {
   img = Image.Text(text, @subtextRgb@, 1, font + " " + size);
@@ -237,7 +235,7 @@ fun show_form(prompt_text)
   form.box.SetPosition(col_x + Math.Int(32 * s), card_top + Math.Int(70 * s), 5);
   form.box.SetOpacity(0);
 
-  # the same field edged red, shown briefly after a wrong passphrase
+  # the red-edged field, briefly after a wrong passphrase
   form.errbox = Sprite(box.error);
   form.errbox.SetPosition(col_x + Math.Int(32 * s), card_top + Math.Int(70 * s), 6);
   form.errbox.SetOpacity(0);
@@ -252,7 +250,7 @@ fun password(prompt_text, count)
   last_count = count;
   show_form(prompt_text);
 
-  # one dot per character; once the field is full, the newest stay visible and the oldest scroll out
+  # a dot per character; when full the oldest scroll out
   max = Math.Int((box.image.GetWidth() - Math.Int(48 * s)) / (dot.size + Math.Int(8 * s)));
   shown = Math.Min(count, max);
   first = count - shown;
@@ -265,7 +263,7 @@ fun password(prompt_text, count)
   bullets = null;
   for (i = 0; i < shown; i++)
   {
-    # each dot keeps its palette colour from its place in the passphrase, so the colours keep changing
+    # each dot's palette colour follows its position, so colours keep shifting
     bullets[i] = Sprite(dot[(first + i) % 7]);
     bullets[i].SetPosition(bullet_x + i * bullet_step, bullet_y, 6);
   }
@@ -283,10 +281,10 @@ fun question(prompt_text, entry)
 }
 Plymouth.SetDisplayQuestionFunction(question);
 
-# systemd status lines, e.g. a wrong passphrase, under the card
+# systemd status lines (a wrong passphrase) under the card
 fun show_message(text)
 {
-  # a status line while the prompt is up means the passphrase was refused
+  # a status line while prompting means the passphrase was refused
   if (form_shown == 1)
   {
     shake = 24;
@@ -295,7 +293,7 @@ fun show_message(text)
     tries.image = Image.Text(tries_text(max_tries - attempts), @warningRgb@, 1, font + " " + Math.Int(14 * s));
     tries.sprite = Sprite(tries.image);
     tries_shown = 1;
-    # one dot per try: filled while it is still there
+    # a dot per try, filled while still available
     for (i = 0; i < max_tries; i++)
     {
       if (i < max_tries - attempts) tryd[i] = Sprite(try_on.image);
@@ -311,7 +309,7 @@ Plymouth.SetMessageFunction(show_message);
 
 fun normal()
 {
-  # the prompt was answered, so the passphrase was accepted
+  # prompt answered: the passphrase was accepted
   if (form_shown == 1) wipe_t = 1;
   form = null;
   bullets = null;

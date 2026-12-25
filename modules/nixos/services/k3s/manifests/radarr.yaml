@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # Movie automation as @username@: root folder /video/movies
 apiVersion: v1
 kind: Namespace

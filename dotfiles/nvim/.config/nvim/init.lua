@@ -1,8 +1,7 @@
--- Plugins: rocks.toml (rocks.nvim), each configured in lua/plugins/<name>.lua (rocks-config),
--- loaded late where rocks.toml says (rocks-lazy).
--- The rest is lua/config/. docs/neovim.md
+-- Plugins: rocks.toml (rocks.nvim), configured in lua/plugins/<name>.lua (rocks-config),
+-- lazy-loaded per rocks.toml (rocks-lazy). The rest is lua/config/. docs/neovim.md
 
--- for the dashboard's start-up time
+-- dashboard start-up time
 vim.g.start_time = vim.uv.hrtime()
 
 require("config.options")
@@ -14,12 +13,12 @@ local rocks_path = vim.fs.joinpath(vim.fn.stdpath("data"), "rocks")
 vim.g.rocks_nvim =
 {
   rocks_path = rocks_path,
-  -- Nix's, not one rocks.nvim builds for itself
+  -- Nix's, not one rocks.nvim builds
   luarocks_binary = "luarocks",
-  -- the loader asks Nix's luarocks where it lives, a 65ms process at every start; one
-  -- version of each rock, and package.path below, do without it
+  -- the loader would ask Nix's luarocks where it lives (65ms each start); one version per
+  -- rock plus package.path below avoid that
   enable_luarocks_loader = false,
-  -- a plugin added to rocks.toml gets installed at the next start; rebuild syncs on its own
+  -- rocks added to rocks.toml install at the next start; rebuild syncs on its own
   auto_sync = not vim.g.rocks_no_auto_sync,
 }
 package.path = table.concat({
@@ -34,8 +33,8 @@ package.cpath = table.concat({
 }, ";")
 vim.opt.runtimepath:append(vim.fs.joinpath(rocks_path, "lib", "luarocks", "rocks-5.1", "rocks.nvim", "*"))
 
--- first start: rocks.nvim itself, then auto_sync fetches the rest. rocks-binaries has its
--- toml-edit prebuilt; luarocks can't build it (Rust)
+-- first start: rocks.nvim, then auto_sync fetches the rest. rocks-binaries has toml-edit
+-- prebuilt; luarocks can't build it (Rust)
 if not pcall(require, "rocks") then
   vim.notify("Installing rocks.nvim…")
   local result = vim.system({

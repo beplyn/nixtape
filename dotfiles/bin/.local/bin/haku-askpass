@@ -1,15 +1,15 @@
 #!/bin/sh
-# sudo's askpass through haku's password card: SUDO_ASKPASS=~/.local/bin/haku-askpass
-# sudo -A ... The password comes back over a private pipe, never on a command line.
+# sudo askpass via haku's password card: SUDO_ASKPASS=~/.local/bin/haku-askpass sudo -A.
+# The password returns over a private pipe, never on a command line.
 dir=${XDG_RUNTIME_DIR:?}
 fifo=$(mktemp -u "$dir/haku-askpass.XXXXXXXX") || exit 1
 mkfifo -m 600 "$fifo" || exit 1
 trap 'rm -f "$fifo"' EXIT
 trap 'exit 1' INT TERM HUP
-# what's asking: sudo's own command line
+# sudo's command line
 cmd=$(tr '\0\n\t' '   ' < "/proc/$PPID/cmdline" 2>/dev/null | cut -c1-200)
 qs -c haku ipc call askpass ask "${1:-Password:}" "$fifo" "${cmd% }" >/dev/null 2>&1 || exit 1
-# blocks until the card answers; two minutes, then sudo gives up
+# blocks until answered; sudo gives up after two minutes
 pw=$(timeout 120 head -n 1 "$fifo") || exit 1
 [ -n "$pw" ] || exit 1
 printf '%s\n' "$pw"

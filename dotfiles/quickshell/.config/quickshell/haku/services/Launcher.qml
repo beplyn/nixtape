@@ -3,19 +3,19 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// apps from .desktop files, pins and launch counts in launcher.json;
-// systemd-run --scope so apps outlive quickshell
+// Apps from .desktop files; pins and launch counts in launcher.json; systemd-run
+// --scope so apps outlive quickshell.
 Singleton {
     id: root
 
-    // ids, in pin order
+    // ids in pin order
     property var pins: []
-    // id -> launches, for the order with no search
+    // id -> launches, for the unsearched order
     property var counts: ({})
     property bool loaded: false
-    // what the search starts with on the next open (":" for emoji, from the emoji bind)
+    // next open's starting search (":" from the emoji bind)
     property string preset: ""
-    // the ":" list leads with kaomoji and symbols, not emoji (Mod+period), for that open
+    // ":" leads with kaomoji and symbols, not emoji (Mod+period), for that open
     property bool charmsFirst: false
 
     // [{ key, kind: "app", entry, name, ... }], most launched first
@@ -32,7 +32,7 @@ Singleton {
                 generic: e.genericName,
                 comment: e.comment,
                 icon: e.icon,
-                // the words a search looks through, lowercased once
+                // searchable words, lowercased once
                 hay: [e.name, e.genericName, e.comment, e.id].concat(Array.from(e.keywords), Array.from(e.categories)).join(" ").toLowerCase()
             })
         }
@@ -50,7 +50,7 @@ Singleton {
         save()
     }
 
-    // an app or one of its actions, in a terminal when it asks for one
+    // app or action, in a terminal when it asks
     function launch(app, action) {
         const e = app.entry
         let cmd = Array.from((action ?? e).command)
@@ -64,7 +64,7 @@ Singleton {
         save()
     }
 
-    // a line for the shell, from the Run row
+    // shell line from the Run row
     function run(line) {
         spawn(["sh", "-c", line])
     }
@@ -98,13 +98,12 @@ Singleton {
             } catch (e) {}
             root.loaded = true
         }
-        // first run: nothing yet
         onLoadFailed: root.loaded = true
     }
 
     IpcHandler {
         target: "launcher"
-        // open on a mode: qs -c haku ipc call launcher open ">"   (":" "=" ">" "/" "!")
+        // qs -c haku ipc call launcher open ">"   (":" "=" ">" "/" "!")
         function open(text: string): void {
             root.preset = text
             Panels.open("launcher")

@@ -1,5 +1,5 @@
--- overseer tasks from the project's CMakePresets.json and CMakeUserPresets.json: configure,
--- build, test and workflow, one per preset (hidden ones left out), run where the file is
+-- overseer tasks from CMakePresets.json and CMakeUserPresets.json: configure, build, test
+-- and workflow per preset (hidden ones skipped), run where the file is
 local names = { "CMakePresets.json", "CMakeUserPresets.json" }
 local kinds = {
   { "configurePresets", { "cmake", "--preset" } },
@@ -18,7 +18,7 @@ return {
     return find(opts.dir)
   end,
   generator = function(opts, cb)
-    -- no presets here: no tasks, quietly (a message would be a checkhealth warning)
+    -- no presets: no tasks, quietly (a message would warn in checkhealth)
     local found = find(opts.dir)
     if not found or vim.fn.executable("cmake") == 0 then
       return cb({})

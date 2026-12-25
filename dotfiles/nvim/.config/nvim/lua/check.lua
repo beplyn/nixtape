@@ -1,9 +1,8 @@
 -- Start-up check, run by rebuild after the plugin sync (by hand: nvim --headless -c "lua require('check')").
--- Loads every lazy plugin too, so its config runs, then prints the errors and quits; the exit
--- code is the number of errors.
+-- Loads lazy plugins too so their configs run, prints errors and quits; exit code = error count.
 local errors = {}
 
--- every plugin in rocks.toml; the lazy ones load now (the rest are skipped)
+-- every plugin in rocks.toml; lazy ones load now
 for name in pairs(require("rocks.api").get_user_rocks()) do
   local ok, err = pcall(require("lz.n").trigger_load, name)
   if not ok then
@@ -21,7 +20,7 @@ for _, d in ipairs(require("rocks-config.internal").duplicate_configs_found) do
   table.insert(errors, ("lua/plugins/%s.lua (%s): a second config for it; neither ran"):format(d[2], d[1]))
 end
 
--- git plugins not at their rocks.toml rev (a sync that couldn't move them)
+-- git plugins not at their rocks.toml rev
 local packs = vim.fs.joinpath(vim.fn.stdpath("data"), "site", "pack", "rocks")
 for name, spec in pairs(require("rocks.api").get_user_rocks()) do
   if spec.git and spec.rev then
@@ -39,7 +38,7 @@ for name, spec in pairs(require("rocks.api").get_user_rocks()) do
   end
 end
 
--- treesitter queries that don't fit their parser: those files get Vim's syntax instead
+-- treesitter queries that don't fit their parser: those files fall back to Vim syntax
 local langs = {}
 for _, f in ipairs(vim.api.nvim_get_runtime_file("parser/*.so", true)) do
   langs[vim.fn.fnamemodify(f, ":t:r")] = true
@@ -53,7 +52,7 @@ for lang in pairs(langs) do
   end
 end
 
--- everything else: init.lua, lua/config/, plugins' own errors (as messages, or snacks' pop-ups)
+-- the rest: init.lua, lua/config/, plugin errors (messages or snacks pop-ups)
 for line in vim.gsplit(vim.api.nvim_exec2("messages", { output = true }).output, "\n") do
   if line:match("^E%d+:") or line:match("[Ee]rror") then
     table.insert(errors, line)

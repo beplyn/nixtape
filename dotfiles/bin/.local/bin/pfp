@@ -8,7 +8,7 @@ logo="$HOME/.config/fastfetch/logo.png"
 tmp="$(mktemp "$HOME/.cache/pfp.png.XXXXXX")"
 trap 'rm -f "$tmp"' EXIT
 if ! magick "$HOME/.pfp[0]" -resize 256x256^ -gravity center -extent 256x256 "png:$tmp" 2>/dev/null; then
-  # no ~/.pfp and no rendered logo (no magick, e.g. a headless host): nothing to show
+  # no ~/.pfp and no rendered logo (no magick, e.g. headless): nothing to show
   [ -e "$logo" ] || exit 1
   cp -f "$logo" "$tmp"
 fi

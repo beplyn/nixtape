@@ -3,14 +3,13 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Screenshots, taken and edited in the shell: the focused screen is captured at
-// once, frozen under an overlay (shot/ShotOverlay.qml) where a region is picked
-// and drawn on; Enter or Ctrl+C saves it to ~/Pictures/Screenshots and copies it.
+// Screenshots: the focused screen is captured and frozen under shot/ShotOverlay.qml for
+// picking and drawing; Enter or Ctrl+C saves to ~/Pictures/Screenshots and copies.
 Singleton {
     id: root
 
     property bool active: false
-    // the captured output: its name and place, and its windows (for click-to-pick)
+    // captured output: name, position, windows (for click-to-pick)
     property string output: ""
     property var monitor: null
     property var windows: []
@@ -27,12 +26,12 @@ Singleton {
         active = false
     }
 
-    // a window of the captured screen under a point (screen-local), front first
+    // captured screen's window under a point (screen-local), front first
     function windowAt(x, y) {
         return windows.find(w => x >= w.x && y >= w.y && x < w.x + w.width && y < w.y + w.height) ?? null
     }
 
-    // the stage (the region with its drawing) as a png: saved, copied, announced
+    // stage as png: saved, copied, announced
     function save(stage) {
         const path = dir + "/screenshot_" + Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH-mm-ss") + ".png"
         stage.grabToImage(result => {
@@ -55,7 +54,7 @@ Singleton {
         })
     }
 
-    // the focused output into the cache, with the monitors and windows as they are
+    // focused output into the cache, with current monitors and windows
     Process {
         id: capture
         command: ["sh", "-c", `

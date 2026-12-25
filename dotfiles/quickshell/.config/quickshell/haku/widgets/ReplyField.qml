@@ -1,8 +1,8 @@
 import QtQuick
 import qs.services
 
-// A notification's inline reply (a chat app's "Reply"): type, Enter sends it through
-// the notification, Esc lets go. Shown only when the sender asked for one.
+// Inline notification reply: type, Enter sends via the notification, Esc lets go. Only
+// when the sender asked for one.
 Rectangle {
     id: root
 

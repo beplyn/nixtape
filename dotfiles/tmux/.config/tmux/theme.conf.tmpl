@@ -2,50 +2,37 @@
 # Scheme author: @scheme_author@
 # Template author: Tinted Theming: (https://github.com/tinted-theming)
 
-# default statusbar colors
 set-option -g status-style "fg=@foreground@,bg=@background@"
 
-# default window title colors
 set-window-option -g window-status-style "fg=@foreground@,bg=@background@"
 
-# active window title colors
 set-window-option -g window-status-current-style "fg=@yellow@,bg=@background@"
 
-# pane border
 set-option -g pane-border-style "fg=@mantle@"
 set-option -g pane-active-border-style "fg=@subtext@"
 
-# message text
 set-option -g message-style "fg=@bright@,bg=@mantle@"
 
-# pane number display
 set-option -g display-panes-active-colour "@subtext@"
 set-option -g display-panes-colour "@mantle@"
 
-# clock
 set-window-option -g clock-mode-colour "@blue@"
 
-# copy mode highlight
 set-window-option -g mode-style "fg=@subtext@,bg=@mantle@"
 
-# bell
 set-window-option -g window-status-bell-style "fg=@background@,bg=@red@"
 
-# style for window titles with activity
 set-window-option -g window-status-activity-style "fg=@foreground@,bg=@background@"
 
-# style for command messages
 set-option -g message-command-style "fg=@bright@,bg=@mantle@"
 
 # Optional active/inactive pane state
-# BASE16_TMUX_OPTION_ACTIVE is a legacy variable
 if-shell '[ "$TINTED_TMUX_OPTION_ACTIVE" = "1" ] || [ "$BASE16_TMUX_OPTION_ACTIVE" = "1" ]' {
   set-window-option -g window-active-style "fg=@foreground@,bg=@background@"
   set-window-option -g window-style "fg=@foreground@,bg=@background@"
 }
 
 # Optional statusbar
-# BASE16_TMUX_OPTION_STATUSBAR is a legacy variable
 if-shell '[ "$TINTED_TMUX_OPTION_STATUSBAR" = "1" ] || [ "$BASE16_TMUX_OPTION_STATUSBAR" = "1" ]' {
   set-option -g status "on"
   set-option -g status-justify "left"

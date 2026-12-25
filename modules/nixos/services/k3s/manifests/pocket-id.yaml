@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # passkey-only OIDC provider; first admin at https://@pocket-id.host@/setup
 apiVersion: v1
 kind: Namespace

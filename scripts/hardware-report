@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# hardware-report [HOST]: scan this machine with nixos-facter into hosts/HOST/facter.json
-# (default: this machine's hostname). lib/mkHost.nix feeds it to nixpkgs' hardware.facter,
-# which picks the initrd drivers, microcode, KVM, GPU and firmware from it (docs/disks.md).
-# Run it again after swapping hardware, then rebuild. Uses sudo for the scan.
+# hardware-report [HOST]: nixos-facter scan into hosts/HOST/facter.json (default: this
+# hostname). lib/mkHost.nix feeds it to hardware.facter, which picks initrd drivers,
+# microcode, KVM, GPU and firmware (docs/disks.md). Rerun after hardware swaps, then
+# rebuild. Uses sudo.
 set -Eeuo pipefail
 
 die() { printf 'hardware-report: %s\n' "$*" >&2; exit 1; }
@@ -13,7 +13,7 @@ host="${1:-$(hostname)}"
 out="$repo/hosts/$host/facter.json"
 
 export NIX_CONFIG="${NIX_CONFIG:-}"$'\n'"experimental-features = nix-command flakes"
-# tool COMMAND PACKAGE: the installed one, else nixpkgs' from the store
+# tool COMMAND PACKAGE: installed, else nixpkgs' from the store
 tool() {
   if command -v "$1" > /dev/null; then
     command -v "$1"
@@ -29,7 +29,7 @@ tmp="$(mktemp -d)"
 trap 'sudo rm -rf "$tmp"' EXIT
 sudo "$facter" -o "$tmp/report.json" || die "nixos-facter failed (see above)"
 
-# the report is committed: serial numbers, UUIDs and MAC addresses stay out (no module reads them)
+# committed, so serials, UUIDs and MACs stay out (no module reads them)
 sudo cat "$tmp/report.json" \
   | "$jq" --indent 2 'walk(if type == "object" then with_entries(select(.key | test("serial|uuid|^mac$|mac_?addr|hw_?addr|permanent"; "i") | not)) else . end)' \
   > "$tmp/clean.json" \

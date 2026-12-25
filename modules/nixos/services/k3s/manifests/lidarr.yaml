@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # music automation as @username@: root folder /music, the same tree navidrome and jellyfin read
 # LinuxServer image: starts as root to set up /config, then runs as PUID/PGID
 apiVersion: v1

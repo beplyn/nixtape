@@ -4,8 +4,7 @@ import Quickshell
 import qs.services
 import qs.widgets
 
-// Home, top left: the time, the date, and how far through the day we are (the
-// year is on the Calendar tab).
+// Time, date and progress through the day.
 Pane {
     id: root
 

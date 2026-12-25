@@ -5,7 +5,7 @@
   ...
 }:
 
-# Maple Mono NF (the Stylix monospace) is installed by Stylix itself.
+# Maple Mono NF (Stylix monospace) comes from Stylix.
 {
   fonts.packages = with pkgs;
   [
@@ -20,7 +20,6 @@
     noto-fonts
     noto-fonts-color-emoji
   ]
-  # the MS Office fonts themselves are unfree
   ++ lib.optionals config.unfree.enable
   [
     corefonts

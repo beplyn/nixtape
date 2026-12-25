@@ -3,8 +3,8 @@ set -o errexit
 set -o nounset
 set -o pipefail
 
-# no-binaries: global pre-commit hook. newly added files git sees as binary
-# (images and video excepted) get unstaged and written to .git/info/exclude
+# no-binaries: global pre-commit hook. New files git sees as binary (images and video
+# excepted) are unstaged and added to .git/info/exclude
 exclude="$(git rev-parse --git-path info/exclude)"
 mkdir -p "$(dirname "$exclude")"
 

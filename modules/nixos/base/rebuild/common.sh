@@ -1,14 +1,14 @@
 # shellcheck shell=bash
-# shared by rebuild and keys: messages, the error trap and hidden input
+# shared by rebuild and keys: messages, error trap, hidden input
 
-# nerd font glyphs: info, warning, error, secret and yes/no prompts
+# glyphs: info, warning, error, secret, prompts
 info() { printf '\e[34m\e[0m %s\n' "$*"; }
 warn() { printf '\e[33m\e[0m %s\n' "$*" >&2; }
 err() { printf '\e[31m\e[0m %s\n' "$*" >&2; }
 upload() { printf '\e[36m\e[0m %s\n' "$*"; }
 key=$'\e[35m'""$'\e[0m'
 
-# a failed command (also inside functions) names itself and its line, then stops
+# a failed command (also in functions) names itself and its line, then stops
 set -E
 trap 'err "stopped at line $LINENO: $BASH_COMMAND (fix it and run ${0##*/} again)"' ERR
 trap 'err "stopped by you"; exit 130' INT
@@ -18,11 +18,11 @@ if [ "$(id -un)" != "@username@" ]; then
   exit 1
 fi
 
-# per-host identities, kept in ~/.ssh and the gpg keyring, never in the repo
+# per-host identities in ~/.ssh and gpg, never the repo
 uid="@username@ (@hostName@) <@email@>"
 sshKey="$HOME/.ssh/id_ed25519"
 
-# read_hidden VAR PROMPT: read -s with a * per character; backspace works
+# read_hidden VAR PROMPT: read -s echoing *; backspace works
 read_hidden() {
   local -n into="$1"
   local ch

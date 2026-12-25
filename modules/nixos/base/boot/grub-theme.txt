@@ -1,5 +1,5 @@
-# @name@ comes from grub-theme.nix
-# a left column for the menu, the picked wallpaper on the rest of the screen
+# @name@ from grub-theme.nix
+# menu column on the left, the wallpaper on the rest
 title-text: ""
 desktop-image: "background.png"
 desktop-image-scale-method: "crop"
@@ -36,7 +36,7 @@ terminal-height: "@px480@"
   color = "@subtext@"
 }
 
-# the column: one tall card holding the entries
+# the column: one tall card of entries
 + boot_menu
 {
   left = 6%
@@ -65,7 +65,7 @@ terminal-height: "@px480@"
   scrollbar_thumb = "thumb_*.png"
 }
 
-# the countdown, a thin bar under the column
+# countdown bar under the column
 + progress_bar
 {
   id = "__timeout__"

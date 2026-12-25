@@ -1,15 +1,13 @@
 #!/usr/bin/env bash
 # install.sh: put a nixtape host on a machine (docs/install.md).
-#   From the NixOS installer (nixos.org's ISO on a USB stick): erases the disk you pick,
-#   partitions it and runs nixos-install onto it.
-#   On an installed NixOS: builds the host and installs it there for the next boot.
-# Every question comes first and the host is evaluated before anything changes; one last
-# confirmation, then the work. Run it again after a failure: a disk an earlier run prepared is
-# used again, not erased. Works from a checkout or `curl -fsSL <url> | bash -s -- [OPTIONS]`.
-#   --dry-run    ask, scan and evaluate, then stop; no disk, file or system is changed
-#   --repo URL   the repo to install from (default: the checkout this runs from, or asked)
+# From the NixOS installer: erases the chosen disk, partitions it, runs nixos-install.
+# On an installed NixOS: builds the host and installs it for the next boot.
+# Questions and evaluation come first; a rerun reuses a disk an earlier run prepared.
+# Works from a checkout or `curl -fsSL <url> | bash -s -- [OPTIONS]`.
+#   --dry-run    ask, scan and evaluate, change nothing
+#   --repo URL   repo to install from (default: this checkout, or asked)
 set -Eeuo pipefail
-# a failing command inside $(...) stops the script too, not just the subshell
+# errexit inside $(...) too
 shopt -s inherit_errexit
 
 REPO_URL="${REPO_URL:-}"
@@ -19,7 +17,7 @@ while (( $# )); do
     --dry-run) dry_run=true ;;
     --repo) REPO_URL="${2:?--repo needs a URL}"; shift ;;
     --repo=*) REPO_URL="${1#--repo=}" ;;
-    -h | --help) sed -n '2,10s/^# \{0,1\}//p' "${BASH_SOURCE[0]:-/dev/null}" 2> /dev/null || true; exit 0 ;;
+    -h | --help) sed -n '2,8s/^# \{0,1\}//p' "${BASH_SOURCE[0]:-/dev/null}" 2> /dev/null || true; exit 0 ;;
     *) printf 'install.sh: unknown option %s (try --help)\n' "$1" >&2; exit 2 ;;
   esac
   shift
@@ -28,13 +26,13 @@ done
 NIX_CONFIG="${NIX_CONFIG:-}"$'\n'"experimental-features = nix-command flakes"
 export NIX_CONFIG
 
-# everything this run prints, for when it goes wrong; copied onto the new system at the end
+# log of the run, copied onto the new system at the end
 log="/tmp/nixtape-install-$(date +%Y%m%d-%H%M%S).log"
 exec > >(tee -a "$log") 2>&1
 
 info() { printf '\033[1;34m::\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m!!\033[0m %s\n' "$*" >&2; }
-# stops the whole install, also when called from inside $(...)
+# stops the whole install, also from inside $(...)
 die() {
   printf '\033[1;31mxx\033[0m %s\n' "$*" >&2
   printf '   The whole run is in %s.\n' "$log" >&2
@@ -44,13 +42,13 @@ die() {
 
 trap 'warn "stopped at line $LINENO: $BASH_COMMAND (the log: $log)"' ERR
 trap 'warn "stopped by you"; exit 130' INT
-# die signals the main shell from inside $(...); exit with failure, not "terminated"
+# die signals the main shell; exit with failure, not "terminated"
 trap 'exit 1' TERM
 
 # sudo resets the environment, so pass the nix settings through
 sudo_nix() { sudo env NIX_CONFIG="$NIX_CONFIG" nix "$@"; }
 
-# Read from the terminal so prompts still work under `curl | bash`.
+# read from the terminal so prompts work under `curl | bash`
 ask() {
   local prompt="$1" default="${2:-}" reply
   read -r -p "$prompt" reply < /dev/tty || die "No answer: the terminal closed."
@@ -63,7 +61,7 @@ confirm() {
   [[ "$reply" =~ ^[Yy] ]]
 }
 
-# Pick one entry from a list, by number or by name.
+# pick one entry from a list, by number or name
 choose() {
   local prompt="$1"; shift
   local options=("$@") i reply
@@ -82,7 +80,7 @@ choose() {
   done
 }
 
-# run a command that changes something; --dry-run only shows it
+# run a changing command; --dry-run only prints it
 act() {
   if $dry_run; then
     printf '   would run: %s\n' "$*"
@@ -91,8 +89,7 @@ act() {
   fi
 }
 
-# retry DESCRIPTION COMMAND...: a long step that fails for passing reasons (a dropped network,
-# a cache timing out) is offered again instead of losing the run
+# retry DESCRIPTION COMMAND...: offer a failed long step again (network, cache timeouts)
 retry() {
   local what="$1"; shift
   until "$@"; do
@@ -105,7 +102,7 @@ need() {
   command -v "$1" > /dev/null || die "$1 is not installed${2:+ ($2)}"
 }
 
-# a temporary tool from nixpkgs when it's not installed: ensure_tool COMMAND PACKAGE
+# ensure_tool COMMAND PACKAGE: a temporary tool from nixpkgs when missing
 ensure_tool() {
   command -v "$1" > /dev/null && return 0
   info "$1 not found, fetching a temporary one from the Nix store"
@@ -117,7 +114,7 @@ ensure_tool() {
   export PATH
 }
 
-# edit a host's default.nix: the line goes after networking.hostName
+# edit a host's default.nix, after networking.hostName
 insert_after_hostname() {
   local file="$1" line="$2"
   grep -q 'networking\.hostName' "$file" \
@@ -125,7 +122,7 @@ insert_after_hostname() {
   sed -i "/networking\.hostName/a\\  $line" "$file"
 }
 
-# wait_for PATH...: udev makes the by-partlabel links a moment after the partition table changes
+# wait_for PATH...: udev adds by-partlabel links a moment after repartitioning
 wait_for() {
   local i p missing
   for i in $(seq 1 20); do
@@ -144,11 +141,11 @@ wait_for() {
 [[ -n "${HOME:-}" ]] || die "HOME is not set"
 user_name="${USER:-$(id -un)}"
 
-# every question is asked on the terminal, so there has to be one
+# questions need a terminal
 (: < /dev/tty) 2> /dev/null \
   || die "No terminal to ask on. Run this from a terminal, not from a script or a cron job."
 
-# nixos.org's installer images say so in os-release; anything else installs onto itself
+# nixos.org's installer says so in os-release; anything else installs onto itself
 variant="$( . /etc/os-release 2> /dev/null && printf '%s' "${VARIANT_ID:-}")" || variant=""
 installer=false
 if [[ "$variant" == installer ]]; then
@@ -156,7 +153,7 @@ if [[ "$variant" == installer ]]; then
 elif [[ ! -e /etc/NIXOS ]]; then
   die "This isn't NixOS. Boot the NixOS installer from a USB stick (nixos.org/download), or on another Linux use dotfiles/install.sh for the dotfiles alone."
 fi
-# where the new system is mounted from the installer; empty on an installed NixOS
+# new system's mountpoint from the installer; empty on an installed NixOS
 target_root=""
 $installer && target_root=/mnt
 
@@ -172,12 +169,12 @@ sudo -v || die "sudo failed (wrong password, or your user cannot use sudo)."
 if $installer; then
   [[ -d /sys/firmware/efi ]] \
     || die "The stick booted in legacy BIOS mode; these hosts boot with UEFI. Pick the stick's UEFI entry in the firmware's boot menu."
-  # nixpkgs, the inputs and the build all come over the network
+  # nixpkgs, inputs and the build come over the network
   if ! curl -fsS --max-time 15 -o /dev/null https://cache.nixos.org/nix-cache-info; then
     die "No network: cache.nixos.org can't be reached. Connect first: a cable, or Wi-Fi with \`nmtui\` (graphical installer: the network icon), then run this again."
   fi
   mem_kb="$(awk '/^MemTotal:/ { print $2 }' /proc/meminfo)"
-  # the flake's inputs are fetched into the installer's store, which is in RAM
+  # inputs are fetched into the installer's store, in RAM
   (( mem_kb >= 3500000 )) || warn "This machine has under 4 GB of RAM; fetching the flake's inputs into the installer may run out."
 fi
 
@@ -186,7 +183,7 @@ ensure_tool yq yq-go
 
 # --- 1. The repo ------------------------------------------------------------
 
-# the checkout this runs from; empty under `curl | bash`
+# this checkout; empty under `curl | bash`
 src=""
 if [[ -n "${BASH_SOURCE[0]:-}" && -f "$(dirname "${BASH_SOURCE[0]}")/flake.nix" ]]; then
   src="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -202,9 +199,8 @@ if [[ -n "$REPO_URL" ]]; then
 fi
 repo_name="$(basename "${REPO_URL:-$src}" .git)"
 
-# where the questions, the scan and the evaluation work. From the installer that's a clone in
-# /tmp, copied onto the new disk once it's ready; on an installed system it's the checkout in
-# ~/Projects/.config, where it stays.
+# work dir: from the installer a /tmp clone, copied onto the disk later;
+# on an installed system the checkout in ~/Projects/.config
 if $installer; then
   work="/tmp/nixtape-install/$repo_name"
   if [[ -n "$REPO_URL" ]]; then
@@ -213,7 +209,7 @@ if $installer; then
     info "Cloning $REPO_URL"
     retry "Cloning $REPO_URL" git clone --quiet "$REPO_URL" "$work"
   else
-    # a checkout on the stick (cloned by hand): a copy, so this run's edits stay out of it
+    # a checkout on the stick: copied, so this run's edits stay out of it
     [[ -d "$src/.git" ]] || die "$src is not a git checkout; clone the repo with git, or give --repo URL."
     rm -rf "$work"
     mkdir -p "$(dirname "$work")"
@@ -227,7 +223,7 @@ else
     [[ -f "$work/flake.nix" ]] || die "$work exists but is not this repo; move it out of the way first."
     warn "$work already exists, using it as is"
   elif $dry_run; then
-    # nothing goes into ~ on a dry run; the checkout or a temporary clone is looked at instead
+    # dry run: nothing in ~; look at the checkout or a temporary clone
     if [[ -n "$src" ]]; then
       work="$src"
     else
@@ -278,7 +274,7 @@ user="$(yq -p toml -o json -r '.username // ""' vars/vars.toml)" || die "vars/va
 [[ -n "$user" ]] || die "vars/vars.toml has no username."
 $installer || [[ "$user_name" == "$user" ]] || warn "You are '$user_name', but the config sets up the user '$user'."
 
-# the host's files are snapshotted before they are edited; a failed or dry run puts them back
+# host files are snapshotted before editing; a failed or dry run restores them
 snapshot="$(mktemp -d)"
 cp -a "$host_dir/." "$snapshot/"
 restore_host() {
@@ -326,7 +322,7 @@ if $installer; then
   fi
 
   if ! $reuse; then
-    # every disk but the stick this runs from
+    # every disk but the stick
     medium="$(findmnt -nvo SOURCE /iso 2> /dev/null || true)"
     medium_disk=""
     [[ -n "$medium" ]] && medium_disk="/dev/$(lsblk -ndo PKNAME "$medium" 2> /dev/null || true)"
@@ -346,11 +342,11 @@ if $installer; then
     size_gb=$(( $(lsblk -bndo SIZE "$disk") / 1000000000 ))
     (( size_gb >= 64 )) || warn "$disk is ${size_gb} GB; a desktop host needs about 64 GB."
 
-    # another disk with these names would make /dev/disk/by-partlabel ambiguous at boot
+    # duplicate names would make by-partlabel ambiguous at boot
     others="$(lsblk -nrpo NAME,PKNAME,PARTLABEL | awk -v d="$disk" '$2 != d && $3 ~ /^nixtape-/ { print $1 " (" $3 ")" }')"
     [[ -z "$others" ]] || die "Other disks have nixtape partitions: $others. Rename or wipe them first (sudo sfdisk --part-label), or install onto that disk."
 
-    # a disk an earlier run partitioned, after the stick was rebooted: use it again
+    # a disk an earlier run partitioned: reuse it
     labels="$(lsblk -nrpo PKNAME,PARTLABEL | awk -v d="$disk" '$1 == d { print $2 }')"
     if grep -qx nixtape-boot <<< "$labels" && grep -qx 'nixtape-\(crypt\|root\)' <<< "$labels" \
       && confirm "$disk already has nixtape partitions. Install over them without erasing the disk? [y/N]" n; then
@@ -383,11 +379,11 @@ fi
 
 # --- 4. Hardware, and the host's settings for it ----------------------------
 
-# no UUIDs: nixos-facter's report picks the drivers, the partitions go by their GPT names
+# no UUIDs: nixos-facter picks drivers, partitions go by GPT name
 echo
 info "Scanning this machine's hardware (nixos-facter)"
 bash scripts/hardware-report "$host" || die "The hardware scan failed (see above)."
-# flakes see only what git tracks; a dry run leaves the index alone (a new host's scan is skipped)
+# flakes see only tracked files; a dry run leaves the index alone
 $dry_run || git add "$host_dir/facter.json"
 
 sed -i '/^\s*\(encryption\.\(enable\|device\)\|disks\.rootFsType\)\s*=/d' "$host_dir/default.nix"
@@ -397,7 +393,7 @@ else
   insert_after_hostname "$host_dir/default.nix" "encryption.enable = false;"
   info "No LUKS: the encryption module is off"
 fi
-# a reused disk keeps its filesystem; otherwise ext4, or what the installed system has
+# a reused disk keeps its filesystem; otherwise ext4, or the installed system's
 if [[ -n "${fstype:-}" && "$fstype" != ext4 ]]; then
   insert_after_hostname "$host_dir/default.nix" "disks.rootFsType = \"$fstype\";"
   info "Root filesystem: $fstype"
@@ -407,7 +403,7 @@ fi
 
 echo
 info "Evaluating $target (a wrong host, theme or setting shows up here, before the disk is touched)"
-# the whole system's derivation, plus what the install needs from it
+# the system's derivation, plus what the install needs
 # shellcheck disable=SC2016 # a nix expression, not shell
 facts="$(nix eval --json "$work#nixosConfigurations.$target" --apply "s: let c = s.config; in {
   drv = c.system.build.toplevel.drvPath;
@@ -419,7 +415,7 @@ facts="$(nix eval --json "$work#nixosConfigurations.$target" --apply "s: let c =
 user_home="$(yq -p json -o json -r '.home' <<< "$facts")"
 [[ "$user_home" == /* ]] || die "$target gives $user no home directory (got '$user_home')."
 mapfile -t secrets < <(yq -p json -o json -r '.secrets[]' <<< "$facts")
-# the host's own binary caches (chonktop's CachyOS kernel), so the install doesn't compile them
+# the host's binary caches (chonktop's CachyOS kernel), to avoid compiling
 subs="$(yq -p json -o json -r '.substituters | join(" ")' <<< "$facts")"
 keys="$(yq -p json -o json -r '.keys | join(" ")' <<< "$facts")"
 NIX_CONFIG+=$'\n'"extra-substituters = $subs"$'\n'"extra-trusted-public-keys = $keys"
@@ -465,7 +461,7 @@ if $installer; then
 
   if ! $reuse; then
     info "Partitioning $disk: a 1 GiB EFI partition, the rest for /"
-    # nothing of the disk may stay in use: old mounts, swap, an open LUKS container
+    # free the disk: mounts, swap, open LUKS
     while read -r mp; do
       [[ -n "$mp" ]] && sudo umount -R "$mp" 2> /dev/null || true
     done < <(lsblk -nrpo MOUNTPOINTS "$disk" | sort -r)
@@ -511,21 +507,21 @@ if $installer; then
   fi
   info "$disk is mounted at $target_root"
 
-  # the repo goes where it lives on the new system, history and this run's edits included
+  # the repo moves to its place on the new system, with history and this run's edits
   repo_dir="$target_root$user_home/Projects/.config/$repo_name"
   sudo mkdir -p "$(dirname "$repo_dir")"
   sudo rm -rf "$repo_dir"
   sudo cp -a "$work" "$repo_dir" || die "Copying the repo to $repo_dir failed."
   sudo mkdir -p "$target_root/etc"
   sudo ln -sfn "${repo_dir#"$target_root"}" "$target_root/etc/nixos" || die "Could not link $target_root/etc/nixos."
-  # root builds from it while it's owned by another uid; git refuses that unless told
+  # root builds from a repo owned by another uid; git needs safe.directory
   sudo env HOME=/root git config --global --add safe.directory '*'
 
   info "Installing $target (nixos-install; the first time takes a while)"
   retry "nixos-install" sudo env HOME=/root NIX_CONFIG="$NIX_CONFIG" nixos-install --root "$target_root" \
     --no-root-passwd --no-channel-copy --flake "$repo_dir#$target"
 
-  # the account came with the install: the home and the repo become its, and it gets a password
+  # the installed account gets the home, the repo and a password
   uid="$(sudo nixos-enter --root "$target_root" -c "id -u $user" | tail -n1)"
   gid="$(sudo nixos-enter --root "$target_root" -c "id -g $user" | tail -n1)"
   [[ "$uid" =~ ^[0-9]+$ && "$gid" =~ ^[0-9]+$ ]] || die "The new system has no user $user."
@@ -574,7 +570,7 @@ else
   built=true
 fi
 
-# the edits are final from here on: a later failure must not undo them
+# edits are final from here: later failures don't undo them
 snapshot=""
 
 # --- 8. Next steps ----------------------------------------------------------

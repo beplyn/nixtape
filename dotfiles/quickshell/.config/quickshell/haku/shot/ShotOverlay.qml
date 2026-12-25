@@ -5,12 +5,12 @@ import Quickshell
 import Quickshell.Wayland
 import qs.services
 
-// The screenshot editor: the focused screen, frozen. Drag out a region (or click a
-// window, or press Enter for the whole screen); then draw on it straight away.
+// Screenshot editor on the frozen focused screen. Drag a region (click a window, or
+// Enter for the whole screen), then draw.
 //   v select / move   p pen   a arrow   r box   h highlighter   t text   b redact
 //   1-6 colour   [ ] thinner, thicker   Ctrl+Z undo
 //   Enter, Ctrl+C or Ctrl+S: save to ~/Pictures/Screenshots and copy   Esc: drop it
-// The handles at the region's corners and sides resize it with any tool.
+// Corner and side handles resize the region with any tool.
 Scope {
     Loader {
         active: Shot.active
@@ -32,22 +32,21 @@ Scope {
 
             readonly property string source: "file://" + Shot.file + "?" + Shot.stamp
 
-            // --- state -------------------------------------------------------------
             property rect sel: Qt.rect(0, 0, 0, 0)
             readonly property bool hasSel: sel.width >= 4 && sel.height >= 4
             property string tool: "select"
             readonly property var palette: [Theme.red, Theme.yellow, Theme.green, Theme.blue, Theme.accent, "#ffffff"]
             property color colour: palette[0]
             property int thickness: 4
-            // drawn so far: [{ tool, colour, width, pts: [{x, y}], text }], in screen pixels
+            // strokes: [{ tool, colour, width, pts: [{x, y}], text }], screen pixels
             property var shapes: []
             property var current: null
-            // a press in progress: "new" | "move" | "resize" | "draw" | ""
+            // current press: "new" | "move" | "resize" | "draw" | ""
             property string drag: ""
             property point origin
             property rect startSel
-            property string edges: ""     // for a resize: which of l, r, t, b
-            // the text being typed (tool t), where it goes
+            property string edges: ""     // l, r, t, b being resized
+            // text being typed (tool t) and its place
             property point textAt
             property bool typing: false
 
@@ -67,7 +66,7 @@ Scope {
             function inside(p, r) {
                 return p.x >= r.x && p.y >= r.y && p.x <= r.x + r.width && p.y <= r.y + r.height
             }
-            // which sides of the region a point is on, within grabbing reach
+            // sides of the region within grab reach of a point
             function edgesAt(p) {
                 if (!hasSel) return ""
                 const g = 10
@@ -107,7 +106,7 @@ Scope {
             function save() {
                 commitText()
                 if (!hasSel) sel = Qt.rect(0, 0, width, height)
-                // a frame for the stage to settle at its final size, then out
+                // one frame for the stage to settle, then out
                 Qt.callLater(() => Shot.save(stage))
             }
 
@@ -123,8 +122,8 @@ Scope {
                 color: Qt.rgba(0, 0, 0, win.hasSel ? 0.5 : 0.3)
             }
 
-            // the region: the screen undimmed, the drawing over it. This item is what
-            // gets saved, so nothing else (handles, toolbar) lives in it.
+            // the region: undimmed screen plus drawing. This item is what's saved, so
+            // handles and toolbar live elsewhere
             Item {
                 id: stage
                 x: win.sel.x
@@ -196,7 +195,7 @@ Scope {
                             const size = s.width * 4 + 12
                             ctx.font = "bold " + size + "px '" + Theme.font + "'"
                             ctx.textBaseline = "top"
-                            // a dark edge so it reads on anything
+                            // dark edge, readable on anything
                             ctx.lineWidth = Math.max(2, size / 8)
                             ctx.strokeStyle = "rgba(0,0,0,0.6)"
                             s.text.split("\n").forEach((line, i) => {
@@ -280,7 +279,7 @@ Scope {
                 }
 
                 onPressed: m => {
-                    // right click: back a step (undo), or out when there's nothing to undo
+                    // right click: undo, or out when nothing to undo
                     if (m.button === Qt.RightButton) {
                         if (win.typing || win.shapes.length > 0) win.undo()
                         else if (win.hasSel) win.sel = Qt.rect(0, 0, 0, 0)
@@ -337,12 +336,12 @@ Scope {
                     const was = win.drag
                     win.drag = ""
                     if (was === "new") {
-                        // a click, not a drag: the window under it, else nothing
+                        // click, not drag: the window under it, else nothing
                         if (!win.hasSel) {
                             const w = Shot.windowAt(m.x, m.y)
                             win.sel = w ? win.clampSel(Qt.rect(w.x, w.y, w.width, w.height)) : Qt.rect(0, 0, 0, 0)
                         }
-                        // the first region: straight to drawing
+                        // first region: straight to drawing
                         if (win.hasSel && win.tool === "select" && win.shapes.length === 0 && win.startSel.width === 0) win.tool = "pen"
                     } else if (was === "draw" && win.current) {
                         win.shapes = win.shapes.concat([win.current])
@@ -374,7 +373,7 @@ Scope {
                     border.color: Theme.alpha(Theme.foreground, 0.5)
                     radius: 4
                 }
-                // Enter places it, Shift+Enter a new line, Esc drops it
+                // Enter places, Shift+Enter newline, Esc drops
                 Keys.onPressed: event => {
                     if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !(event.modifiers & Qt.ShiftModifier)) {
                         win.commitText()
@@ -431,7 +430,7 @@ Scope {
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: win.setTool(t.modelData.id)
                             }
-                            // its name and key, on hover
+                            // name and key on hover
                             Rectangle {
                                 visible: tArea.containsMouse
                                 anchors.bottom: parent.top
@@ -474,7 +473,7 @@ Scope {
                         }
                     }
 
-                    // the stroke, its width as a dot; click for the next size
+                    // stroke width as a dot; click for the next
                     Rectangle {
                         implicitWidth: 36
                         implicitHeight: 36
@@ -549,7 +548,6 @@ Scope {
                 }
             }
 
-            // --- keys ----------------------------------------------------------------------------
             Item {
                 id: keys
                 focus: true

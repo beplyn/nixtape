@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # runs, rides and walks on maps (a Strava alternative). The first admin needs the setup_token
 # from the logs; Pocket ID is set up in its own admin settings (docs/pocket-id.md)
 apiVersion: v1

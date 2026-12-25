@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# update.sh: pull every running pod's image tag again; restart each workload whose pods
-# run an older digest than the tag now names. The manifests use tags that follow a
-# major version (vaultwarden:latest, forgejo:17-rootless), so this brings in the
-# patches; a new major is still a tag change in git.
+# update.sh: re-pull every running pod's image tag and restart workloads running an older
+# digest. Tags follow a major (vaultwarden:latest, forgejo:17-rootless), so this brings
+# patches; a new major is still a git change.
 set -euo pipefail
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
@@ -24,7 +23,7 @@ jq -r --slurpfile rs "$tmp/rs.json" '
      elif $o.kind == "StatefulSet" then "statefulset/\($o.name)"
      elif $o.kind == "DaemonSet" then "daemonset/\($o.name)"
      else empty end) as $w
-  # the tag from the spec: a status shows a bare sha256: once its tag moved to a newer image
+  # the tag from the spec: status shows a bare sha256: once the tag moved
   | (((.spec.containers // []) + (.spec.initContainers // []))
       | map({ key: .name, value: .image }) | from_entries) as $tag
   | ((.status.containerStatuses // []) + (.status.initContainerStatuses // []))[]
@@ -32,7 +31,7 @@ jq -r --slurpfile rs "$tmp/rs.json" '
   | [$m.namespace, $w, ($tag[.name] // .image), (.imageID | sub("^.*@"; ""))]
   | @tsv' "$tmp/pods.json" | sort -u > "$tmp/running.tsv"
 
-# an image pinned by digest never changes
+# digest-pinned images never change
 cut -f3 "$tmp/running.tsv" | grep -v '@sha256:' | sort -u > "$tmp/images" || true
 
 failed=0
@@ -47,7 +46,7 @@ while read -r image; do
     | jq -r --arg i "$image" '.status.repoDigests[] | [$i, sub("^.*@"; "")] | @tsv' >> "$tmp/fresh.tsv"
 done < "$tmp/images"
 
-# a workload is stale when one of its images has a running digest the tag no longer names
+# stale: an image's running digest is no longer the tag's
 restart="$(awk -F'\t' '
   NR == FNR { fresh[$1 "\t" $2] = 1; known[$1] = 1; next }
   ($3 in known) && !(($3 "\t" $4) in fresh) { print $1 "\t" $2 }
@@ -62,7 +61,7 @@ else
   done <<< "$restart"
 fi
 
-# the images the restarts left behind
+# images the restarts left behind
 crictl rmi --prune >/dev/null 2>&1 || true
 
 exit "$failed"

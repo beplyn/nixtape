@@ -2,8 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// Square glyph button, optionally with a label beside the glyph.
-// `tint` colors the hover and the `filled` state (e.g. red for power).
+// Square glyph button, optional label. `tint` colours hover and `filled` (red for power).
 Rectangle {
     id: root
 

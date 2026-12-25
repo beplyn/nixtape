@@ -3,12 +3,12 @@ set -o errexit
 set -o nounset
 set -o pipefail
 
-# clipboard <command> <store> ...: cliphist for the quickshell panel.
-# Stores: "history" (from wl-paste) and "pinned" (own db, survives wipes).
+# clipboard <command> <store> ...: cliphist for the quickshell panel. Stores: "history"
+# (from wl-paste) and "pinned" (own db, survives wipes).
 #
 #   list <store>               "<id>\t<preview>", newest first
-#   copy <store> <id> [mime]   back onto the clipboard through wl-copy
-#   text <store> <id>          the content, cut short for the preview pane
+#   copy <store> <id> [mime]   back onto the clipboard
+#   text <store> <id>          content, truncated for the preview
 #   thumb <store> <id> <ext>   decode an image once, print its path
 #   pin <store> <id>           copy an entry into the pins
 #   delete <store> <id>
@@ -64,7 +64,7 @@ case "${1:-}" in
     ;;
   wipe)
     "store_$store" wipe
-    # ids start over after a wipe, so the cached images would be wrong
+    # ids restart after a wipe, invalidating cached images
     rm -f "$thumbs/$store"-*
     ;;
   *)

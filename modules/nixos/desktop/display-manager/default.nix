@@ -1,4 +1,4 @@
-# SDDM on Wayland, logging into Hyprland, in the shell's look
+# SDDM on Wayland into Hyprland, in the shell's look
 {
   config,
   lib,
@@ -9,7 +9,7 @@
 
 let
   p = config.themes.palette;
-  # what sddm's weston gets by default, with the keyboard from the host
+  # sddm's weston defaults, with the host's keyboard
   westonIni = pkgs.writeText "weston.ini" ''
     [keyboard]
     keymap_layout=${config.services.xserver.xkb.layout}
@@ -18,11 +18,10 @@ let
     enable-tap=true
   '';
 
-  # #AARRGGBB, the alpha goes in front of the hex
+  # #AARRGGBB: alpha in front
   withAlpha = alpha: colour: "#${alpha}${lib.removePrefix "#" colour}";
 
-  # the accent is the palette's primary, which lib/themes.nix sets per scheme
-  # (the shell uses it too), so each variant picks its own colour
+  # accent is the palette's primary (lib/themes.nix, shared with the shell)
   themeQml = pkgs.writeText "Theme.qml" ''
     import QtQuick 2.15
 
@@ -49,7 +48,7 @@ let
         readonly property string mono: "${config.stylix.fonts.monospace.name}"
     }
   '';
-  # sddm looks for themes under share/sddm/themes; the background is the boot wallpaper
+  # themes live in share/sddm/themes; the background is the boot wallpaper
   theme = pkgs.runCommand "sddm-theme-rice" { } ''
     dir=$out/share/sddm/themes/rice
     mkdir -p $dir
@@ -59,11 +58,9 @@ let
     cp ${./sddm-theme/metadata.desktop} $dir/metadata.desktop
     cp ${./sddm-theme/theme.conf} $dir/theme.conf
   '';
-  # `sddm-preview`: the greeter in a window on this session, with the rice theme, to
-  # look at changes without logging out. Test mode: its login and power calls
-  # don't reach the system, but leave the power buttons alone all the same.
-  # the preview's copy of the theme: the power calls only print a line, so a preview
-  # never suspends or shuts anything down
+  # `sddm-preview`: the greeter in a window, to check changes without logging out. This
+  # copy of the theme only prints its power calls, so a preview never suspends or shuts
+  # down (test mode alone doesn't guarantee that).
   previewTheme = pkgs.runCommand "sddm-theme-rice-preview" { }
   ''
     mkdir -p $out/share/sddm/themes/rice
@@ -86,10 +83,10 @@ let
   };
 in
 {
-  # the greeter's cursor theme has to be installed system-wide, the same as the shell's
+  # the greeter's cursor theme must be installed system-wide
   environment.systemPackages = [ theme preview config.stylix.cursor.package ];
 
-  # weston reads the cursor from its environment, not from sddm's config
+  # weston reads the cursor from its environment, not sddm's config
   systemd.services.display-manager.environment =
   {
     XCURSOR_THEME = config.stylix.cursor.name;
@@ -111,14 +108,14 @@ in
           CursorTheme = config.stylix.cursor.name;
           CursorSize = config.stylix.cursor.size;
         };
-        # the greeter client draws its own cursor, from its own environment
+        # the greeter draws its own cursor from its environment
         General.GreeterEnvironment = lib.concatStringsSep "," [
           "XCURSOR_THEME=${config.stylix.cursor.name}"
           "XCURSOR_SIZE=${toString config.stylix.cursor.size}"
           "XCURSOR_PATH=${config.stylix.cursor.package}/share/icons"
         ];
       };
-      # the cursor is set on weston's own command line, sddm's helper doesn't pass the env on
+      # set on weston's command line: sddm's helper doesn't pass the env on
       wayland.compositorCommand = lib.concatStringsSep " " [
         "${pkgs.coreutils}/bin/env"
         "XCURSOR_THEME=${config.stylix.cursor.name}"

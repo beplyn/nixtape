@@ -5,8 +5,7 @@ import QtQuick.Shapes
 import qs.services
 import qs.widgets
 
-// The dashboard's Focus tab, left: the countdown (a timer or a pomodoro) as a ring,
-// its presets, and the stopwatch with its laps.
+// Countdown (timer or pomodoro) as a ring with presets, and the stopwatch with laps.
 ColumnLayout {
     id: root
 
@@ -43,7 +42,6 @@ ColumnLayout {
         }
     }
 
-    // --- the countdown --------------------------------------------------------
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.gapMd
@@ -159,7 +157,6 @@ ColumnLayout {
         color: Theme.track
     }
 
-    // --- the stopwatch --------------------------------------------------------
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.gapMd

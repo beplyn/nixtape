@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # own login (phone apps), first visit makes root. Libraries: /books (read-only), /podcasts
 apiVersion: v1
 kind: Namespace

@@ -23,15 +23,14 @@ import qs.tray
 import qs.screensaver
 import qs.wallpapers
 
-// haku: the bar with its centre island, the drawers that hang from it and the
-// lock screen. Drawers stay hidden until a bar module, a
-// Hyprland bind, the launcher or an event opens them.
+// haku: the bar with its island, drawers hanging from it, and the lock screen. Drawers
+// open from a bar module, a bind, the launcher or an event.
 ShellRoot {
-    // singletons load when first used: these only answer IPC (binds), so touch
-    // them here or their targets don't exist until something else reaches them
+    // singletons load on first use; these only answer IPC (binds), so touch them here
+    // or their targets don't exist
     readonly property var ipcOnly: [Tools, WallSwitch, Restore, Games, Replay, BluetoothPower]
 
-    // `theme` renders through the stow links, which the file watcher doesn't follow
+    // `theme` renders through stow links, which the file watcher doesn't follow
     IpcHandler {
         target: "shell"
         function reload(): void { Quickshell.reload(false) }

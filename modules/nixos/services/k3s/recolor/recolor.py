@@ -1,4 +1,4 @@
-# Recolor photos, GIFs and SVGs onto a palette, like lutgen. POST a file and a palette to /
+# Recolor photos, GIFs and SVGs onto a palette, like lutgen. POST a file and palette to /
 import email.parser
 import email.policy
 import io
@@ -13,7 +13,7 @@ import numpy as np
 from PIL import Image, ImageFilter, ImageSequence
 
 PORT = int(environ.get("RECOLOR_PORT", "8080"))
-# generated from lib/themes.nix: {"default": host theme, "presets": {name: [16 hex colors]}}
+# from lib/themes.nix: {"default": host theme, "presets": {name: [16 hex colors]}}
 with open(environ.get("RECOLOR_PRESETS", "/app/presets.json")) as f:
     _presets = json.load(f)
 DEFAULT_PRESET = _presets["default"]
@@ -22,7 +22,7 @@ MAX_BYTES = 100 * 1024 * 1024
 LUT_SIZE = 33  # grid points per channel, lutgen's HALD-style lookup
 OUT_FORMATS = ("PNG", "JPEG", "WEBP", "GIF", "BMP", "TIFF")
 
-# sRGB <-> CIELAB (D65), so distances match what the eye sees
+# sRGB <-> CIELAB (D65), so distances match perception
 WHITE = np.array([0.95047, 1.0, 1.08883])
 RGB_TO_XYZ = np.array([
     [0.4124, 0.3576, 0.1805],
@@ -53,7 +53,7 @@ def lab_to_srgb(lab):
 
 
 def map_lab(lab, palette_lab, mode):
-    # nearest: the closest palette color; blend: inverse-distance mix of all of them
+    # nearest: closest palette colour; blend: inverse-distance mix of all
     d = np.linalg.norm(lab[:, None, :] - palette_lab[None, :, :], axis=2)
     if mode == "nearest":
         return palette_lab[np.argmin(d, axis=1)]

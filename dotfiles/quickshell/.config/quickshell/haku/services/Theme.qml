@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// palette from the generated Stylix.qml; never use literal colors
+// palette from generated Stylix.qml; never literal colours
 Singleton {
     id: root
 
@@ -25,17 +25,16 @@ Singleton {
     readonly property real fontSize: Stylix.fontSize
     readonly property real popupFontSize: Stylix.popupFontSize
 
-    // cards and panels; buttons, inputs and tiles use innerRadius (theme/shell.nix)
+    // cards and panels; buttons, inputs, tiles use innerRadius (theme/shell.nix)
     readonly property int radius: Stylix.radius
     readonly property int innerRadius: Stylix.innerRadius
     readonly property int radiusSm: Stylix.innerRadius
     readonly property real glass: Stylix.opacity
-    // Panels float this far from the screen edges and from the bar,
-    // matching Hyprland's window gaps.
+    // panel gap from screen edges and the bar, matching Hyprland's gaps
     readonly property int gap: Stylix.gap
-    // the top bar's height; the drawers hang below it (theme/shell.nix)
+    // top bar height; drawers hang below it (theme/shell.nix)
     readonly property int barHeight: Stylix.barHeight
-    // spacing between items, and padding inside surfaces
+    // item spacing and surface padding
     readonly property int gapXs: 4
     readonly property int gapSm: 8
     readonly property int gapMd: 12
@@ -47,7 +46,7 @@ Singleton {
     readonly property int padMd: 14
     readonly property int padLg: 20
     readonly property int pad: padMd
-    // from the screen edges, matching Hyprland's window gap
+    // from screen edges, matching Hyprland's gap
     readonly property int screenMargin: gap
 
     // Nerd Font glyph sizes, relative to popupFontSize
@@ -55,63 +54,63 @@ Singleton {
     readonly property int iconMd: popupFontSize + 4
     readonly property int iconLg: popupFontSize + 8
     readonly property int iconXl: popupFontSize + 14
-    // fixed glyph width, so icons don't shift the text beside them
+    // fixed glyph width so icons don't shift text
     readonly property int iconBox: 24
 
-    // courier: shows the power-profile tile.
+    // courier: the power-profile tile
     readonly property bool laptop: Stylix.laptop
 
-    // the calendar folder Events reads and writes (calendar.nix)
+    // calendar folder for Events (calendar.nix)
     readonly property string calendarDb: Stylix.calendarDb
 
-    // the recoloured wallpapers (quickshell/wallpaper.nix)
+    // recoloured wallpapers (quickshell/wallpaper.nix)
     readonly property string wallpapers: Stylix.wallpapers
     readonly property string wallpaperThumbs: Stylix.wallpaperThumbs
 
     readonly property var bin: Stylix.bin
     // usernames from vars.toml (docs/vars.md)
     readonly property var accounts: Stylix.accounts
-    // [{ name, binds: [{ key, title }] }], titled binds by section
+    // [{ name, binds: [{ key, title }] }] by section
     readonly property var hotkeys: Stylix.hotkeys
 
-    // hakuspace eases everything with cubic-bezier(0, 0.5, 0.35, 1).
+    // hakuspace eases with cubic-bezier(0, 0.5, 0.35, 1)
     readonly property var easing: [0, 0.5, 0.35, 1, 1, 1]
     readonly property int quick: 120
     readonly property int fast: 180
     readonly property int slow: 420
-    // stat ring sweep; progress bars glide between polls
+    // ring sweep; progress bars glide between polls
     readonly property int ring: 600
     readonly property int progress: 1000
 
-    // tabular figures for clocks, percentages and counters
+    // tabular figures for clocks and counters
     readonly property var numeric: ({ "tnum": 1 })
 
-    // One card for every panel and popup, the same as the
-    // greeter's: mantle at 85%, a surface-coloured hairline.
+    // one card for every panel and popup, as the greeter: mantle at 85%, a surface
+    // hairline
     readonly property real surfaceOpacity: 0.85
     readonly property color cardColor: alpha(mantle, surfaceOpacity)
     readonly property color cardBorder: surface
-    // the bar islands' glass and edge, so a panel pill is one of them
+    // the bar islands' glass and edge
     readonly property color islandColor: alpha(background, 0.80)
     readonly property color islandBorder: alpha(accent, 0.30)
-    // the bar and the drawers that hang from it: one surface, so one colour
+    // bar and drawers are one surface, one colour
     readonly property color barColor: alpha(background, 0.88)
-    // no recessed wells; sections are separated by dividers, not boxes
+    // no wells; dividers, not boxes
     readonly property color well: "transparent"
-    // tracks under progress, rings and sliders, and text fields: they need a body
+    // tracks under progress, rings, sliders and text fields
     readonly property color track: alpha(surface, 0.85)
     readonly property color idleBorder: surface
     readonly property color hover: alpha(foreground, 0.05)
 
-    // Active = base0D: a faint tint and a hairline, never a solid fill.
+    // Active = base0D: faint tint and hairline, never solid
     readonly property color activeColor: blue
     readonly property color activeTint: alpha(blue, 0.14)
 
-    // hairlines everywhere; strong for selected and focused edges
+    // hairlines; strong for selected and focused
     readonly property int borderWidth: 1
     readonly property int borderWidthStrong: 2
     readonly property color borderColor: cardBorder
-    // slider and progress bars: flat, thin, no knob
+    // flat, thin, no knob
     readonly property int trackHeight: 2
     readonly property int dotSize: 4
 
@@ -123,7 +122,7 @@ Singleton {
         return Qt.rgba(c.r, c.g, c.b, a)
     }
 
-    // For untrusted strings shown in StyledText labels.
+    // for untrusted strings in StyledText
     function plain(s) {
         return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     }

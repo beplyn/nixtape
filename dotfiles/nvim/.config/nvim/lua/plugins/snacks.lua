@@ -1,30 +1,29 @@
--- the start screen: shortcuts on the left; recent files, projects and the repo's
--- git status on the right
+-- start screen: shortcuts left; recent files, projects and git status right
 require("snacks").setup({
-  -- files, grep, buffers (lua/config/keymaps.lua), and the tree in place of netrw
-  -- frecency and history in SQLite (Nix's, from NVIM_SQLITE; else the system's)
+  -- files, grep, buffers (lua/config/keymaps.lua), and the tree instead of netrw
+  -- frecency and history in SQLite (NVIM_SQLITE from Nix, else the system's)
   picker = { enabled = true, db = { sqlite3_path = vim.env.NVIM_SQLITE } },
-  -- a file given on the command line shows before the plugins have loaded
+  -- a file from the command line shows before plugins load
   quickfile = { enabled = true },
   -- animated <C-d> / <C-u> / wheel scrolling
   scroll = { enabled = true },
-  -- the gutter: marks and diagnostics left of the numbers, folds and git changes right
+  -- gutter: marks and diagnostics left of numbers, folds and git right
   statuscolumn = { enabled = true },
-  -- the current indent scope (the indent guides use it); [i / ]i jump to its edges. No ii / ai:
-  -- those are the treesitter conditional (lua/plugins/treesitter-textobjects.lua)
+  -- current indent scope; [i / ]i jump to its edges. No ii / ai: those are treesitter's
+  -- conditional (treesitter-textobjects.lua)
   scope = { enabled = true, keys = { textobject = {} } },
   explorer = { enabled = true },
-  -- indent guides with the current scope, highlights of the word under the cursor ([[ ]])
+  -- indent guides with scope, word-under-cursor highlights ([[ ]])
   indent = { enabled = true },
   words = { enabled = true },
-  -- vim.notify as pop-ups; huge files open without treesitter and LSP
+  -- vim.notify as pop-ups; huge files skip treesitter and LSP
   notifier = { enabled = true },
   bigfile = { enabled = true },
   -- vim.ui.input (LSP rename, the debugger's "Program:") in a small float
   input = { enabled = true },
   -- <leader>gg, in the theme's colours
   lazygit = {},
-  -- <C-/> (lua/config/terminal.lua); Esc twice is that file's, for every terminal
+  -- <C-/> (lua/config/terminal.lua); double Esc is that file's, for every terminal
   terminal = { win = { keys = { term_normal = false } } },
   dashboard = {
     enabled = true,
@@ -49,7 +48,7 @@ require("snacks").setup({
     sections = {
       { section = "header" },
       { section = "keys", gap = 1, padding = 1 },
-      -- snacks' own "startup" section reads lazy.nvim's stats; this is the same line without it
+      -- snacks' "startup" section reads lazy.nvim's stats; the same line without it
       function()
         local ms = (vim.uv.hrtime() - vim.g.start_time) / 1e6
         return {

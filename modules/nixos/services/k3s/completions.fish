@@ -1,6 +1,6 @@
-# k3s's subcommands and flags, asked of the binary itself (urfave/cli's --generate-bash-completion:
-# it only prints, and it doesn't unpack k3s's data dir). kubectl, crictl and ctr after `k3s` get
-# their own completions; a value with no candidates, such as `--config <TAB>`, gets paths
+# k3s's subcommands and flags from the binary (urfave/cli's --generate-bash-completion only
+# prints, without unpacking the data dir). kubectl, crictl and ctr get their own; values
+# without candidates (`--config <TAB>`) get paths
 function __k3s_complete
     set -l tokens (commandline -xpc)
     set -l cur (commandline -ct)
@@ -16,7 +16,7 @@ function __k3s_complete
     else
         set opts ($tokens --generate-bash-completion 2>/dev/null)
     end
-    # one-letter aliases (h, l) and short flags only repeat the long names
+    # one-letter aliases and short flags just repeat the long names
     set opts (string match -rv -- '^(.|-[^-].*)$' $opts)
 
     if set -q opts[1]

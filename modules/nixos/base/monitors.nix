@@ -1,6 +1,6 @@
 { lib, ... }:
 
-# Per-host display hardware: Hyprland and greeter layout (empty on VMs).
+# Per-host displays for Hyprland and the greeter (empty on VMs).
 let
   monitor = lib.types.submodule
   {

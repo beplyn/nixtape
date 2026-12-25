@@ -6,16 +6,15 @@ import Quickshell.Widgets
 import qs.services
 import qs.widgets
 
-// What's playing, in full: a page inside the dashboard (from the media card). The
-// art large, the controls under it, and the synced lyrics scrolling beside it with
-// the line being sung lit; a big spectrum under all of it.
+// Now Playing page (from the media card): large art, controls, synced lyrics with the
+// current line lit, a big spectrum below.
 Item {
     id: root
 
     readonly property var player: Media.player
     readonly property bool playing: Media.playing
 
-    // lyrics follow to the quarter second, so the position is asked for often
+    // lyrics follow to the quarter second, so poll position often
     Timer {
         running: root.visible && root.playing
         interval: 250
@@ -23,7 +22,6 @@ Item {
         onTriggered: root.player?.positionChanged()
     }
 
-    // --- spectrum, faint, along the bottom ------------------------------------
     Row {
         anchors.bottom: parent.bottom
         anchors.left: parent.left
@@ -61,7 +59,6 @@ Item {
         visible: root.player !== null
         spacing: Theme.gapXl
 
-        // --- art, track, controls ------------------------------------------------
         ColumnLayout {
             Layout.preferredWidth: 380
             Layout.maximumWidth: 380
@@ -129,7 +126,7 @@ Item {
                     anchors.fill: parent
                     enabled: root.player?.canSeek ?? false
                     cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    // where it's clicked is the point: no hint for it
+                    // the click position is the point: no hint
                     property bool hint: false
                     onClicked: m => root.player.position = m.x / width * root.player.length
                 }
@@ -192,7 +189,6 @@ Item {
             Item { Layout.fillHeight: true }
         }
 
-        // --- lyrics -------------------------------------------------------------
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -217,7 +213,7 @@ Item {
                 model: Lyrics.lines
                 spacing: Theme.gapSm
                 interactive: false
-                // the sung line stays a third of the way down
+                // sung line stays a third down
                 preferredHighlightBegin: height * 0.33
                 preferredHighlightEnd: height * 0.33 + 40
                 highlightRangeMode: ListView.StrictlyEnforceRange
@@ -240,7 +236,7 @@ Item {
                     Behavior on opacity {
                         NumberAnimation { duration: Theme.fast }
                     }
-                    // a click on a line seeks to it
+                    // click a line to seek to it
                     MouseArea {
                         anchors.fill: parent
                         enabled: root.player?.canSeek ?? false

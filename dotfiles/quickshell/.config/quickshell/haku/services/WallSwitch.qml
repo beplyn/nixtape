@@ -3,20 +3,18 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Changing the wallpaper with a transition. hyprpaper swaps at once, so the new
-// picture is first drawn over the old by the shell (wallpapers/WallTransition: a
-// slanted wipe on every monitor, under the windows); once it covers the screen,
-// `wallpaper set` hands it to hyprpaper and the drawing goes away.
+// Wallpaper changes with a transition: hyprpaper swaps at once, so the shell draws the
+// new picture over the old (WallTransition, under the windows), then `wallpaper set`
+// hands it to hyprpaper and the drawing goes.
 Singleton {
     id: root
 
-    // the picture coming in, while a transition runs
+    // incoming picture during a transition
     property string source: ""
     property bool active: false
-    // monitors whose wipe has finished
+    // monitors whose wipe finished
     property int done: 0
-    // how this one comes in: "wipe" (the slanted sweep) or "dissolve" (burning
-    // through noise, shaders/dissolve.frag), picked at random each time
+    // "wipe" (slanted sweep) or "dissolve" (noise burn, shaders/dissolve.frag), random
     property string style: "wipe"
 
     function change(path) {
@@ -28,7 +26,7 @@ Singleton {
         safety.restart()
     }
 
-    // the compiled shaders (shaders/build.sh, at startup: the repo keeps no binaries)
+    // shaders compiled at startup (shaders/build.sh): no binaries in the repo
     readonly property string shaderDir: Quickshell.cachePath("shaders")
     property bool shadersReady: false
     Process {
@@ -37,18 +35,17 @@ Singleton {
         onExited: code => root.shadersReady = code === 0
     }
 
-    // --- parallax (wallpapers/WallParallax) ---------------------------------
-    // The shell draws the wallpaper itself, a little larger than the screen, and
-    // slides it as the workspaces go up and down. hyprpaper stays under it.
-    // the picture now, as `wallpaper set` linked it
+    // The shell draws the wallpaper slightly oversized and slides it with the workspaces;
+    // hyprpaper stays under it.
+    // current picture, as `wallpaper set` linked it
     property string current: ""
-    // how much larger than the screen: the room it has to slide in
+    // oversize: the room to slide
     readonly property real zoom: 0.06
-    // where in that room a monitor's workspace puts it: 0 for the first, 1 for the ninth
+    // position per workspace: 0 first, 1 ninth
     function shift(monitor) {
         return (Math.min(9, Wm.activeWorkspaceNumber(monitor)) - 1) / 8
     }
-    // still while gaming: GameMode drops the drawing for hyprpaper's
+    // still while gaming: GameMode hands over to hyprpaper
     readonly property bool parallax: !GameMode.active
 
     Process {
@@ -59,7 +56,7 @@ Singleton {
             onStreamFinished: if (text.trim() !== "") root.current = text.trim()
         }
     }
-    // changed by `wallpaper` from a terminal too: look again now and then
+    // `wallpaper` may change it from a terminal: recheck now and then
     Timer {
         running: true
         repeat: true
@@ -67,12 +64,12 @@ Singleton {
         onTriggered: readCurrent.running = true
     }
 
-    // a random one of the folder, like `wallpaper random`, but through the wipe
+    // random from the folder, like `wallpaper random`, with the wipe
     function random() {
         if (!pick.running) pick.running = true
     }
 
-    // a monitor's wipe is over; when all are, the real wallpaper follows
+    // one monitor done; when all are, the real wallpaper follows
     function screenDone() {
         root.done++
         if (root.done >= Quickshell.screens.length) root.commit()
@@ -86,7 +83,7 @@ Singleton {
     Process {
         id: setter
         command: [Theme.bin.wallpaper, "set", root.source]
-        // hyprpaper decodes it after the call returns: a moment more before letting go
+        // hyprpaper decodes after the call returns: wait a moment
         onExited: {
             root.current = root.source
             release.restart()

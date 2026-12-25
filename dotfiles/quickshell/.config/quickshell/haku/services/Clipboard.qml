@@ -11,7 +11,7 @@ Singleton {
     property var history: []
     property var pinned: []
 
-    // previews of the pins, to mark pinned entries in the history
+    // pin previews, to mark pinned entries in history
     readonly property var pinnedPreviews: {
         const m = {}
         for (const e of pinned) m[e.preview] = e.id
@@ -22,7 +22,7 @@ Singleton {
         return entry.store === "pinned" || pinnedPreviews[entry.preview] !== undefined
     }
 
-    // What an entry looks like from its preview; images carry their size.
+    // an entry's kind from its preview; images carry their size
     function classify(preview) {
         const img = preview.match(/^\[\[ binary data (.+) (\w+) (\d+)x(\d+) \]\]$/)
         if (img) return { kind: "image", size: img[1], ext: img[2], width: +img[3], height: +img[4] }
@@ -82,7 +82,7 @@ Singleton {
         else history = history.filter(e => e.id !== entry.id)
     }
 
-    // One `clipboard` call at a time, in order, then a reload.
+    // one `clipboard` call at a time, then a reload
     property var queue: []
 
     function run(args) {
@@ -121,7 +121,6 @@ Singleton {
         }
     }
 
-    // --- image thumbnails: decoded once each, one at a time, kept by key ---------
     property var thumbs: ({})
     property var thumbQueue: []
     function thumb(entry) {

@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Quick notes: a few plain-text pages, saved a moment after each edit.
+// Quick notes: plain-text pages, saved shortly after each edit.
 Singleton {
     id: root
 
@@ -61,7 +61,7 @@ Singleton {
 
     IpcHandler {
         target: "notes"
-        // a line from anywhere into a new note: qs -c haku ipc call notes add "buy milk"
+        // qs -c haku ipc call notes add "buy milk"
         function add(text: string): void { root.add(text) }
     }
 }

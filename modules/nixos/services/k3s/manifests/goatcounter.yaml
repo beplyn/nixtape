@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # GoatCounter: cookie-free web stats in SQLite; the counter is public, the dashboard has its own
 # login. First site: see docs/apps.md
 apiVersion: v1

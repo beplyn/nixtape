@@ -1,4 +1,4 @@
-# `grub-preview`: the boot menu in a window, from the theme the host builds
+# `grub-preview`: the boot menu in a window, with this host's theme
 {
   pkgs,
   subst,

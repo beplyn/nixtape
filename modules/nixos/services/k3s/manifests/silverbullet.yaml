@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # Markdown wiki, pages are .md files in @bulk@/notes owned by @username@. Behind tinyauth
 apiVersion: v1
 kind: Namespace

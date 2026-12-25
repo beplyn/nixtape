@@ -6,7 +6,7 @@
   ...
 }:
 
-# nginx behind Cloudflare, no tunnel; secrets stay in /var/secrets, out of the store
+# nginx behind Cloudflare, no tunnel; secrets in /var/secrets, not the store
 let
   cfg = config.proxy;
   secrets = "/var/secrets";
@@ -52,7 +52,7 @@ let
         sslCertificateKey = "${creds}/key.pem";
       };
 
-  # cats theme of https://github.com/tarampampam/error-pages, pre-rendered, served from the store
+  # cats theme of tarampampam/error-pages, pre-rendered, from the store
   catsPages = pkgs.fetchzip
   {
     url = "https://github.com/tarampampam/error-pages/releases/download/v4.2.8/error-pages-static.zip";
@@ -62,7 +62,7 @@ let
 
   errorCodes = [ 400 404 405 408 413 429 500 502 503 504 ];
 
-  # no "=": that would send the page's 200 instead of the error code
+  # no "=": it would send the page's 200 instead of the error
   errorPageDirectives =
   lib.concatMapStrings (code: "error_page ${toString code} /_errors/${toString code}.html;\n") errorCodes;
 
@@ -77,18 +77,18 @@ let
     };
   };
 
-  # Host, X-Real-IP, X-Forwarded-* via recommendedProxySettings
+  # Host, X-Real-IP, X-Forwarded-* from recommendedProxySettings
   upstream = host: extra:
   {
     proxyPass = "http://${host.address}:${toString host.port}";
     # Upgrade + Connection
     proxyWebsockets = host.websockets;
     extraConfig = extra + lib.optionalString host.errorPages (errorPageDirectives
-    # upstream errors only reach error_page when intercepted; auth hosts keep their own 401/403
+    # intercept upstream errors for error_page; auth hosts keep their own 401/403
     + lib.optionalString (!host.auth) "proxy_intercept_errors on;\n");
   };
 
-  # "@" is no valid instance name
+  # "@" isn't a valid instance name
   anubisName = name: if name == "@" then "apex" else name;
   anubisSocket = name: "/run/anubis/anubis-${anubisName name}/anubis.sock";
 
@@ -100,17 +100,17 @@ let
     text = builtins.readFile ./anubis-key.sh;
   };
 
-  # anubis hosts: "/" goes to their anubis socket, which forwards to the upstream
+  # anubis hosts: "/" goes to the anubis socket, which forwards upstream
   front = name: host: extra:
   (upstream host extra)
   // lib.optionalAttrs host.anubis { proxyPass = "http://unix:${anubisSocket name}"; };
 
-  # GoatCounter in every HTML page: count.js from proxy.analytics, after a same-origin script
-  # (so a "script-src 'self'" CSP still runs it) that puts the host in front of each path
+  # GoatCounter's count.js in every HTML page, after a same-origin script that prefixes
+  # the host to each path (so a "script-src 'self'" CSP still runs it)
   analyticsConfig = pkgs.writeText "goatcounter-path.js"
     "window.goatcounter = { path: function (p) { return location.host + p; } };\n";
   analytics = host: lib.optionalString (cfg.analytics != null && host.analytics) ''
-    # uncompressed, or sub_filter can't read it; nginx gzips it again
+    # uncompressed for sub_filter; nginx gzips it again
     proxy_set_header Accept-Encoding "";
     sub_filter_once on;
     sub_filter '</head>' '<script src="/_goatcounter.js"></script><script data-goatcounter="${cfg.analytics}/count" async src="${cfg.analytics}/count.js"></script></head>';
@@ -137,9 +137,9 @@ let
       forceSSL = true;
       locations =
       {
-        # logged out: redirect to login. Remote-* are overwritten, so clients can't fake them
-        # fake them (cleared without auth)
-        # no forwardedFor: the recommended headers add X-Forwarded-For back, so set the rest by hand
+        # logged out: redirect to login. Remote-* are overwritten (cleared without auth),
+        # so clients can't fake them
+        # no forwardedFor: recommended headers would add X-Forwarded-For back
         "/" = (front name host ((if !host.auth then noRemoteUser else ''
           auth_request /tinyauth;
           auth_request_set $auth_location $upstream_http_x_tinyauth_location;
@@ -155,7 +155,7 @@ let
           proxy_set_header X-Forwarded-Host $host;
         ''))
         // lib.optionalAttrs (!host.forwardedFor) { recommendedProxySettings = false; };
-        # tinyauth rejects X-Forwarded-Host/-Uri, so no recommendedProxySettings
+        # tinyauth rejects X-Forwarded-Host/-Uri: no recommendedProxySettings
         "= /tinyauth" = lib.mkIf host.auth
         {
           proxyPass = cfg.authRequest;
@@ -171,18 +171,18 @@ let
             proxy_set_header X-Forwarded-Host "";
             proxy_set_header X-Forwarded-Uri "";
           ''
-          # an API token or basic auth: the app checks it, so no Remote-* from here
+          # API token or basic auth: the app checks it, no Remote-* from here
           + lib.optionalString host.authSkipToken ''
             if ($http_authorization != "") { return 200; }
           '';
         };
       }
-      # apps with their own clients log in themselves; still no Remote-User from here
+      # apps with their own clients log in themselves; no Remote-User
       // lib.genAttrs (lib.optionals host.auth host.authSkip) (_: upstream host noRemoteUser)
       // analyticsLocations host
       // errorLocations;
       extraConfig = lib.optionalString cfg.cloudflareOnly ''
-        # skipped Cloudflare and isn't on the LAN
+        # skipped Cloudflare and not on the LAN
         if ($allowed_peer = 0) { return 444; }
       ''
       + lib.optionalString (host.maxBodySize != null) ''
@@ -401,17 +401,17 @@ in
 
     networking.firewall.allowedTCPPorts = [ 80 443 ];
 
-    # one instance per anubis host, forwarding to its upstream over a socket nginx can reach
+    # an anubis instance per host, forwarding upstream over a socket nginx reaches
     services.anubis.instances = lib.mapAttrs' (name: host: lib.nameValuePair (anubisName name)
     {
       settings =
       {
         BIND = anubisSocket name;
         TARGET = "http://${host.address}:${toString host.port}";
-        # a random key per start would void every pass cookie on each restart
+        # a random key per start would void every pass cookie on restart
         ED25519_PRIVATE_KEY_HEX_FILE = "/var/lib/anubis-${anubisName name}/key";
       };
-      # browsers fetch web-app manifests without cookies, so they could never pass
+      # browsers fetch manifests without cookies, so they'd never pass
       policy.extraBots =
       [
         {
@@ -502,7 +502,7 @@ in
         ]
         ++ lib.optional cfg.originPulls "origin-pull-ca.pem:${secrets}/certs/origin-pull-ca.pem";
     }
-    # the key lives in the instance's state dir, made before the first start
+    # key in the instance's state dir, made before the first start
     // lib.mapAttrs' (name: _: lib.nameValuePair "anubis-${anubisName name}"
     {
       serviceConfig =
@@ -520,9 +520,9 @@ in
       recommendedOptimisation = true;
       recommendedGzipSettings = true;
 
-      # real client IP, taken from CF-Connecting-IP only when Cloudflare sent it;
+      # real client IP from CF-Connecting-IP only when Cloudflare sent it;
       # $allowed_peer checks the actual peer
-      # buffers outside /tmp: nginx's private /tmp loses them, and uploads then 500
+      # buffers outside /tmp: nginx's private /tmp loses them and uploads 500
       commonHttpConfig = ''
         client_body_temp_path /var/cache/nginx/client_body;
         proxy_temp_path /var/cache/nginx/proxy;
@@ -540,7 +540,7 @@ in
 
       virtualHosts =
       {
-        # unknown Host (no service behind it): 404 page; bare IPs and non-Cloudflare peers still dropped
+        # unknown Host: 404 page; bare IPs and non-Cloudflare peers still dropped
         "_" = tls //
         {
           default = true;

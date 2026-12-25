@@ -1,3 +1,3 @@
 #!/usr/bin/env bash
-# gpg-agent's pinentry (gpg-agent.conf): the terminal one, from wherever PATH has it
+# gpg-agent's pinentry: the terminal one, wherever PATH has it
 exec pinentry-curses "$@"

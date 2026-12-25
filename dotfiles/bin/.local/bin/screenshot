@@ -3,7 +3,7 @@ set -o errexit
 set -o nounset
 set -o pipefail
 
-# the theme's colours (written by `theme`) for the selection
+# theme colours (from `theme`) for the selection
 theme_background=1d2021
 theme_accent=fe8019
 # shellcheck source=/dev/null
@@ -16,11 +16,11 @@ mkdir -p "$dir"
 
 case "$mode" in
   area)
-    # the shell's own editor when it's running: select, draw, Enter saves and copies
+    # the shell's editor when running: select, draw, Enter saves and copies
     if qs -c haku ipc call shot area 2>/dev/null; then
       exit 0
     fi
-    # freeze the screen so the selection and capture see the same frame
+    # freeze so selection and capture see the same frame
     wayfreeze & freeze=$!
     trap 'kill "$freeze" 2>/dev/null' EXIT
     sleep 0.1
@@ -31,7 +31,7 @@ case "$mode" in
       -B "#${theme_background}00" \
       -w 2)" || exit 0
     grim -g "$geometry" "$file"
-    # unfreeze now, the notification below blocks until dismissed
+    # unfreeze now: the notification blocks until dismissed
     kill "$freeze"
     ;;
   output)

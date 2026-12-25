@@ -11,7 +11,7 @@
 let
   theme = themeTable.${themeName};
   scheme = "${pkgs.base16-schemes}/share/themes/${theme.scheme}.yaml";
-  # base0D (blue) and base0E (accent) both take the primary, so highlights show it
+  # base0D (blue) and base0E (accent) both take the primary
   withPrimary = pkgs.runCommand "${theme.scheme}-${theme.primary or "base"}" { }
     ''
       mkdir $out
@@ -24,9 +24,8 @@ in
   stylix =
   {
     enable = true;
-    # stylix has no 27.05 release yet; nixpkgs is 27.05
+    # stylix has no 27.05 release yet
     enableReleaseChecks = false;
-    # all schemes are dark
     polarity = "dark";
     image = lib.mkIf (!headless) (import ./wallpaper.nix { inherit config pkgs; });
     base16Scheme = if theme ? primary then "${withPrimary}/${theme.scheme}.yaml" else scheme;
@@ -34,7 +33,6 @@ in
     [
       # own theme: modules/nixos/base/boot/grub-theme.nix
       { grub.enable = false; }
-      # only with a display
       (lib.mkIf headless
       {
         gtk.enable = false;
@@ -44,7 +42,7 @@ in
         fontconfig.enable = false;
       })
     ];
-    # JetBrains Mono for every role, so UI text matches the terminal, the greeter and the boot screens
+    # JetBrains Mono everywhere, matching terminal, greeter and boot screens
     fonts.monospace =
     {
       name = "JetBrainsMono Nerd Font";
@@ -61,7 +59,6 @@ in
       package = pkgs.nerd-fonts.jetbrains-mono;
     };
     opacity.terminal = 0.80;
-    # quickshell
     opacity.desktop = 0.82;
     cursor = lib.mkIf (!headless)
     {

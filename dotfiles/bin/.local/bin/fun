@@ -3,23 +3,23 @@ set -o errexit
 set -o nounset
 set -o pipefail
 
-# the theme's colours (written by `theme`)
+# the theme's colours (from `theme`)
 # shellcheck source=/dev/null
 [ -r "$HOME/.config/theme/colors.sh" ] && . "$HOME/.config/theme/colors.sh"
 FUN_ACCENT=${FUN_ACCENT:-${theme_accent:-fe8019}}
 FUN_ACCENT2=${FUN_ACCENT2:-${theme_blue:-83a598}}
 
-# fun: roll a random terminal toy, alone or as a pipeline like
-# `fortune | cowsay | lolcat`. -n prints the roll without running it
+# fun: roll a random terminal toy, alone or as a pipeline like `fortune | cowsay | lolcat`.
+# -n prints the roll without running it
 pick()
 {
   local items=("$@")
   printf "%s" "${items[RANDOM % $#]}"
 }
 
-# full-screen ones, run on their own; q or ctrl-c quits
+# full-screen ones, alone; q or ctrl-c quits
 solo=(
-  # one entry per toy, its flags rolled here, so every toy is as likely
+  # an entry per toy with flags rolled here, so every toy is equally likely
   "sl$(pick "" " -a" " -l" " -F" " -c" " -alF")"
   "cmatrix$(pick " -ab" " -r")"
   "pipes-rs"
@@ -43,7 +43,7 @@ sources=(
   "date +%A"
 )
 
-# short text only, banners get wide
+# short text only: banners get wide
 short_sources=(
   "date +%A"
   "date +%H:%M"

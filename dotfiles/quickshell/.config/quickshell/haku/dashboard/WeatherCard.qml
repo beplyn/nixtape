@@ -5,8 +5,8 @@ import Quickshell
 import qs.services
 import qs.widgets
 
-// Home, left: the weather now, the next hours, the next days, and the sun's arc for
-// today (from the night light's sunrise and sunset). Click for the full forecast.
+// Weather now, next hours and days, and today's sun arc (from the night light's
+// sunrise and sunset). Click for the full forecast.
 Pane {
     id: root
 
@@ -90,7 +90,7 @@ Pane {
                 id: hour
                 required property var modelData
                 Layout.fillWidth: true
-                // a layout is no wider than its texts unless told
+                // layouts are no wider than their texts unless told
                 Layout.maximumWidth: 9999
                 spacing: 2
                 Text {
@@ -118,7 +118,6 @@ Pane {
         }
     }
 
-    // --- the next days: each one's range within the week's ---------------------
     readonly property real lo: Math.min(...Weather.days.map(d => d.min))
     readonly property real hi: Math.max(...Weather.days.map(d => d.max))
     Repeater {

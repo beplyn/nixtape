@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # PDF tools behind tinyauth; keeps nothing (all in emptyDirs)
 apiVersion: v1
 kind: Namespace

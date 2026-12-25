@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import qs.services
 
-// A rounded one-line field for the phone drawer's messages; Enter is accepted().
+// One-line field for phone messages; Enter is accepted().
 Rectangle {
     property alias text: input.text
     property alias placeholder: input.placeholderText

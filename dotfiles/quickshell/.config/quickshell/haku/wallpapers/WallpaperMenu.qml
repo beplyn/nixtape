@@ -5,22 +5,20 @@ import Quickshell.Io
 import Quickshell.Wayland
 import qs.services
 
-// Mod+W: wallpaper carousel of slanted strips, the picked one wide. h/l, arrows, Tab or wheel cycle, Enter or
-// click sets, R random, Esc closes. / searches Wallhaven (SFW, 16:9, at least
-// 1920×1080): its results take over the carousel, and Enter downloads one into
-// the repo's wallpapers/, recolours it like the rest (theme) and sets it; Esc
-// goes back to your own. S keeps the picked one's original, uncoloured, in
-// ~/Pictures/wallpapers.
+// Mod+W: carousel of slanted strips. h/l, arrows, Tab or wheel cycle, Enter or click
+// sets, R random, Esc closes. / searches Wallhaven (SFW, 16:9, ≥1920×1080); Enter
+// downloads into wallpapers/, recolours (theme) and sets it; Esc goes back. S keeps
+// the original in ~/Pictures/wallpapers.
 PanelWindow {
     id: root
 
     readonly property bool open: Panels.current === "wallpapers"
     readonly property string thumbs: Theme.wallpaperThumbs
 
-    // the one showing, so the carousel opens on it
+    // current one, so the carousel opens on it
     property string current: ""
 
-    // Wallhaven results instead of the folder: [{ id, full, thumb, res }]
+    // Wallhaven results: [{ id, full, thumb, res }]
     property bool web: false
     property var results: []
     property string query: ""
@@ -75,7 +73,7 @@ PanelWindow {
         if (root.count === 0) return
         view.currentIndex = (view.currentIndex + by + root.count) % root.count
         if (!fetcher.running && !download.running && !keeper.running) root.status = ""
-        // near the end of the results: the next page
+        // near the end: next page
         if (web && view.currentIndex >= root.count - 4 && root.page < root.lastPage && !fetcher.running) {
             root.page++
             root.fetch()
@@ -106,7 +104,7 @@ PanelWindow {
         Panels.close()
     }
 
-    // the original, as Wallhaven or the repo has it, into ~/Pictures/wallpapers
+    // original into ~/Pictures/wallpapers
     function keep() {
         if (keeper.running) return
         if (web) {
@@ -144,7 +142,7 @@ PanelWindow {
             status = ""
             return
         }
-        // seen before the answer comes back; land() moves on from there
+        // seen before the answer; land() moves on
         land()
         which.running = true
     }
@@ -158,7 +156,7 @@ PanelWindow {
         onCountChanged: if (root.open && !root.web) root.land()
     }
 
-    // qs -c haku ipc call wallpapers search "misty forest": the picker, on Wallhaven
+    // qs -c haku ipc call wallpapers search "misty forest"
     IpcHandler {
         target: "wallpapers"
         function search(words: string): void {
@@ -265,7 +263,7 @@ PanelWindow {
             e.accepted = true
         }
 
-        // the picked one in full
+        // picked one in full
         Item {
             id: preview
             anchors.fill: parent
@@ -282,7 +280,7 @@ PanelWindow {
                 else next.source = src
             }
 
-            // the thumbnail, at once, under the full picture while it decodes
+            // thumbnail under the full picture while it decodes
             Image {
                 id: base
                 anchors.fill: parent
@@ -336,7 +334,7 @@ PanelWindow {
             }
         }
 
-        // darker towards the carousel, so it reads over any picture
+        // darker toward the carousel, readable over any picture
         Rectangle {
             anchors.fill: parent
             gradient: Gradient {
@@ -351,7 +349,7 @@ PanelWindow {
             onClicked: Panels.close()
         }
 
-        // the Wallhaven search, on / (Enter searches, empty for the month's top list)
+        // Wallhaven search (Enter searches; empty for the month's top)
         Rectangle {
             id: searchBox
             readonly property bool shown: searchField.activeFocus || root.web
@@ -418,16 +416,15 @@ PanelWindow {
         Item {
             id: strip
 
-            // slanted strips, packed side by side: the picked one opens into a wide
-            // card, the rest stay thin slices of their pictures, fading to the edges
+            // slanted strips side by side: the picked one wide, the rest thin slices fading out
             readonly property real cardHeight: Math.min(root.height * 0.36, 520)
             readonly property real wideWidth: Math.min(cardHeight * 16 / 9, root.width * 0.38)
             readonly property real sliceWidth: Math.max(wideWidth * 0.15, 90)
             readonly property real gap: Theme.gapSm * 2
-            // how far the top leans right of the bottom, per pixel of height
+            // top's lean right per pixel of height
             readonly property real lean: 0.2
             readonly property real slant: lean * cardHeight
-            // slices that fit on each side
+            // slices per side
             readonly property int side: Math.ceil((root.width / 2 - wideWidth / 2) / (sliceWidth + gap)) + 1
 
             anchors.left: parent.left
@@ -448,8 +445,7 @@ PanelWindow {
                 NumberAnimation { duration: Theme.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easing }
             }
 
-            // each strip sits in its slot round the current index and animates
-            // there, widening or narrowing on the way, so moving never snaps
+            // strips animate to their slots, widening or narrowing, never snapping
             Item {
                 id: view
 
@@ -462,7 +458,7 @@ PanelWindow {
 
                 onCurrentIndexChanged: if (root.open) settle.restart()
 
-                // signed distance from the current index, wrapped round the list
+                // signed distance from the current index, wrapped
                 function rel(i) {
                     const n = root.count
                     if (n === 0) return 0
@@ -493,7 +489,7 @@ PanelWindow {
                          : centre - strip.wideWidth / 2 - absRel * (strip.sliceWidth + strip.gap)
                         opacity: absRel === 0 ? 1 : Math.max(0, 1 - absRel / (strip.side + 1))
                         z: 100 - absRel
-                        // past the edges: out of sight, so a wrap round the list never shows
+                        // past the edges: hidden, so wraps never show
                         visible: absRel <= strip.side
 
                         Behavior on x {
@@ -509,7 +505,7 @@ PanelWindow {
                             NumberAnimation { duration: Theme.slow }
                         }
 
-                        // the lean: x moves with height, the middle line stays put
+                        // lean: x moves with height, middle stays
                         transform: Matrix4x4 {
                             matrix: Qt.matrix4x4(1, -strip.lean, 0, strip.lean * card.height / 2,
                                                  0, 1, 0, 0,
@@ -517,7 +513,7 @@ PanelWindow {
                                                  0, 0, 0, 1)
                         }
 
-                        // a parallelogram window onto an upright picture
+                        // parallelogram window onto an upright picture
                         Item {
                             anchors.fill: parent
                             clip: true
@@ -528,7 +524,7 @@ PanelWindow {
                             }
 
                             Image {
-                                // leaned back the other way, and wide enough to fill the corners
+                                // leaned back, wide enough to fill the corners
                                 x: -strip.slant / 2
                                 width: parent.width + strip.slant
                                 height: parent.height
@@ -544,7 +540,7 @@ PanelWindow {
                                 }
                             }
 
-                            // the others a shade darker, less on hover
+                            // others darker, less on hover
                             Rectangle {
                                 anchors.fill: parent
                                 color: Theme.background
@@ -565,7 +561,7 @@ PanelWindow {
                             }
                         }
 
-                        // the one on screen now: a bar along the top edge
+                        // current one: a bar on the top edge
                         Rectangle {
                             visible: card.showing
                             anchors.top: parent.top

@@ -4,16 +4,14 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 
-// Game mode: Hyprland's animations, blur and shadows off, and do not disturb on.
-// What they were before is read first and kept on disk, so turning it off (or a
-// reload in between) puts back exactly that. While it's on it survives a shell
-// restart and a Hyprland config reload (a rebuild does one): the look is put off
-// again each time, and do not disturb back on.
+// Game mode: animations, blur and shadows off, do not disturb on. The previous state is
+// saved to disk, so turning it off restores exactly that. Survives shell restarts and
+// config reloads (rebuilds do one) by reapplying.
 Singleton {
     id: root
 
     property bool active: false
-    // { animations, blur, shadow, dnd } from before it went on
+    // { animations, blur, shadow, dnd } from before
     property var saved: null
 
     readonly property var options: ({
@@ -41,7 +39,7 @@ Singleton {
         }
     }
 
-    // the look as it is now, then off
+    // save the current look, then turn it off
     Process {
         id: read
         command: ["sh", "-c", Object.values(root.options).map(o => Theme.bin.hyprctl + " getoption " + o + " -j").join("; ")]
@@ -64,7 +62,7 @@ Singleton {
         }
     }
 
-    // on, after a restart or a config reload: off again
+    // on after a restart or reload: reapply
     function reassert() {
         if (!active) return
         apply({ animations: false, blur: false, shadow: false })

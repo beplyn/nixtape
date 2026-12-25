@@ -3,8 +3,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// cpu / memory / temperature / gpu / uptime from procfs and sysfs every 2s;
-// two minutes of history for the graphs.
+// cpu / memory / temperature / gpu / uptime from procfs and sysfs every 2 s, with two
+// minutes of history.
 Singleton {
     id: root
 
@@ -25,14 +25,14 @@ Singleton {
     property var cpuHistory: []
     property var memHistory: []
     property var tempHistory: []
-    // network, all interfaces but lo: KB/s down and up, and their history
+    // all interfaces but lo: KB/s down and up, and history
     property real netDown: 0
     property real netUp: 0
     property var downHistory: []
     property var upHistory: []
     property var lastNet: null
 
-    // A new array each time, so bindings on the history update.
+    // a new array each time, so bindings update
     function push(list, v) {
         const a = list.concat([v])
         return a.length > historyLength ? a.slice(a.length - historyLength) : a
@@ -142,7 +142,7 @@ Singleton {
         }
     }
 
-    // A CPU hwmon sensor if there is one, else the first thermal zone.
+    // a CPU hwmon sensor, else the first thermal zone
     property string sensor: ""
     readonly property bool hasTemperature: sensor !== ""
 
@@ -168,7 +168,7 @@ Singleton {
         }
     }
 
-    // The amdgpu card with the most VRAM (the discrete one), busy % and VRAM.
+    // the amdgpu card with most VRAM (discrete): busy % and VRAM
     property string gpuDir: ""
     readonly property bool hasGpu: gpuDir !== ""
     property int gpu: 0

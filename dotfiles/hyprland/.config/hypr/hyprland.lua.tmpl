@@ -1,7 +1,7 @@
--- See https://wiki.hypr.land/Configuring/Start/
+-- https://wiki.hypr.land/Configuring/Start/
 
--- plugins built for this Hyprland: NixOS links them to /etc/hypr-plugins (HYPR_PLUGIN_DIR
--- overrides it); haku.plugins sets them up only if they loaded
+-- plugins built for this Hyprland, linked to /etc/hypr-plugins (HYPR_PLUGIN_DIR
+-- overrides); haku.plugins sets up only the loaded ones
 local plugin_dir = os.getenv("HYPR_PLUGIN_DIR") or "/etc/hypr-plugins"
 local function exists(path)
     local f = io.open(path, "r")
@@ -16,15 +16,14 @@ if HAKU_PLUGINS then
     hl.plugin.load(plugin_dir .. "/libborders-plus-plus.so")
 end
 
--- the stowed scripts, for the binds: a login puts ~/.local/bin on PATH, but a session
--- started before that (or by a watchdog restart) lacks it; once only, as reloads repeat this
+-- stowed scripts for binds: sessions started before login set PATH (or by a watchdog)
+-- lack ~/.local/bin; once only, as reloads rerun this
 local home = os.getenv("HOME") or ""
 local path = os.getenv("PATH") or ""
 if home ~= "" and not (":" .. path .. ":"):find(":" .. home .. "/.local/bin:", 1, true) then
     hl.env("PATH", home .. "/.local/bin:" .. path)
 end
 
--- the haku modules next to this file
 local config_home = os.getenv("XDG_CONFIG_HOME") or "@home@/.config"
 package.path = config_home .. "/hypr/?.lua;" .. config_home .. "/hypr/?/init.lua;" .. package.path
 require("haku.binds")
@@ -33,7 +32,6 @@ require("haku.plugins")
 require("haku.rules")
 require("haku.session")
 require("haku.workspaces")
--- settings.config
 hl.config({
   ["decoration"] = {
     ["shadow"] = {
@@ -59,12 +57,10 @@ hl.config({
   }
 })
 
--- startup
 hl.on("hyprland.start", function()
   hl.exec_cmd("dbus-update-activation-environment --systemd DISPLAY HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE && systemctl --user stop graphical-session.target && systemctl --user reset-failed && systemctl --user start hyprland-session.target && session-watch && startup-timing &")
 end)
 
--- shutdown
 hl.on("hyprland.shutdown", function()
   os.execute("systemctl --user stop hyprland-session.target && sleep 0.1")
 end)

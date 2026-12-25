@@ -3,9 +3,7 @@ import QtQuick.Layouts
 import qs.services
 import qs.widgets
 
-// The battery in full, a page inside the dashboard (from the battery pill on the
-// bar, on laptops): the charge and wear as gauges, how the charge went over the
-// last hours.
+// Battery page (from the bar's battery pill): charge and wear gauges, charge history.
 ColumnLayout {
     id: root
 
@@ -24,7 +22,6 @@ ColumnLayout {
         font.pointSize: Theme.popupFontSize - 1
     }
 
-    // --- header ----------------------------------------------------------
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.gapMd
@@ -75,7 +72,6 @@ ColumnLayout {
         Layout.fillHeight: true
         spacing: Theme.gapMd
 
-        // --- gauges, stacked ------------------------------------------------------
         Surface {
             Layout.preferredWidth: 220
             Layout.fillHeight: true
@@ -105,7 +101,6 @@ ColumnLayout {
             Item { Layout.fillHeight: true }
         }
 
-        // --- history -----------------------------------------------------------
         Surface {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -151,7 +146,6 @@ ColumnLayout {
         }
     }
 
-    // --- details -----------------------------------------------------------
     GridLayout {
         Layout.fillWidth: true
         columns: 4

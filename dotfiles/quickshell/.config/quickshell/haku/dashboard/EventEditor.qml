@@ -3,21 +3,21 @@ import QtQuick.Layouts
 import qs.services
 import qs.widgets
 
-// add or edit an event. Times: "2026-11-24 10:00" or "tomorrow 9:00", empty
-// end = default length. Repeating: "This one" or "All" (not times)
+// Add or edit an event. Times: "2026-11-24 10:00" or "tomorrow 9:00"; empty end =
+// default length. Repeating: "This one" or "All" (not times)
 ColumnLayout {
     id: root
 
     required property date day
-    // null for a new event, else the row being edited
+    // null for new, else the edited row
     property var event: null
-    // Loads the fields each time this turns true.
+    // loads the fields each time this turns true
     property bool open: false
     signal closed()
 
     readonly property bool isNew: event === null
     readonly property bool recurring: !isNew && event.recurring
-    // For a repeating event: change every occurrence instead of this one.
+    // repeating event: change every occurrence
     property bool series: false
     readonly property bool timesLocked: recurring && series
 
@@ -25,7 +25,7 @@ ColumnLayout {
     property bool busy: false
     property bool confirmDelete: false
     property string error: ""
-    // field values as loaded, to send only the changes
+    // values as loaded, to send only changes
     property var initial: ({})
 
     function stamp(ts) {
@@ -40,14 +40,14 @@ ColumnLayout {
         const e = event
         let v
         if (e === null) {
-            // the next whole hour today, nine o'clock on other days
+            // next whole hour today, 9:00 on other days
             const now = new Date()
             const start = Events.key(day) === Events.key(now)
                 ? new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours() + 1)
                 : new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9)
             v = { title: "", allDay: false, start: Qt.formatDateTime(start, "yyyy-MM-dd HH:mm"), end: "", category: "", location: "", description: "", rrule: "" }
         } else if (e.all_day) {
-            // the calendar stores an exclusive end date; the field takes the last day
+            // stored end is exclusive; the field shows the last day
             const last = Events.addDays(Events.parseDate(e.end), -1)
             v = { title: e.title, allDay: true, start: e.start, end: Events.key(last), category: e.category ?? "", location: e.location ?? "", description: e.description, rrule: "" }
         } else {
@@ -120,7 +120,6 @@ ColumnLayout {
         Events.edit(event, f, recurring && !series ? event.occurrence : null, finish)
     }
 
-    // all: every occurrence of a repeating event, not just this one
     function remove(all) {
         busy = true
         Events.remove(event, recurring && !all ? event.occurrence : null, finish)
@@ -231,7 +230,6 @@ ColumnLayout {
         font.pointSize: Theme.popupFontSize - 1
     }
 
-    // --- actions ---------------------------------------------------------
     RowLayout {
         Layout.fillWidth: true
         Layout.topMargin: Theme.gapXs
@@ -252,7 +250,7 @@ ColumnLayout {
             filled: true
             onClicked: root.remove(false)
         }
-        // a repeating event offers both, whichever "Repeats" is set to
+        // repeating events offer both, whatever "Repeats" says
         IconButton {
             visible: root.confirmDelete && root.recurring
             size: 30
@@ -283,7 +281,7 @@ ColumnLayout {
         }
     }
 
-    // A labelled line of text; Enter saves, Escape leaves without saving.
+    // labelled text line; Enter saves, Escape leaves
     component Field: RowLayout {
         id: field
         property alias text: input.text

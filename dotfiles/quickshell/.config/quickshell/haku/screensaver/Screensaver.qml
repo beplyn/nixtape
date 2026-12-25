@@ -5,18 +5,17 @@ import Quickshell.Io
 import Quickshell.Wayland
 import qs.services
 
-// The screensaver, a few minutes before the lock: the theme's wallpapers drifting
-// and crossfading, dimmed, under a big clock and the track that plays. hypridle
-// shows it (180 s idle) and hides it on any input; a key that wakes it is
-// swallowed instead of typed into a window. Not over a game.
+// Screensaver before the lock: theme wallpapers drifting and crossfading, dimmed, under
+// a clock and the playing track. hypridle shows it at 180 s idle, any input hides it, and
+// the waking key is swallowed. Not over games.
 Scope {
     id: root
 
     property bool shown: false
-    // stays up while it fades out
+    // stays up while fading
     property bool mapped: false
     property var pictures: []
-    // the slideshow's place, shared so every screen shows a different picture
+    // slideshow position, shared so each screen shows a different picture
     property int step: 0
 
     function show() {
@@ -64,7 +63,7 @@ Scope {
             color: "transparent"
             WlrLayershell.namespace: "haku-screensaver"
             WlrLayershell.layer: WlrLayer.Overlay
-            // one screen takes the keys, so the waking key isn't typed anywhere
+            // one screen takes the keys, so the waking key goes nowhere
             WlrLayershell.keyboardFocus: win.index === 0 && root.shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
             Rectangle {
@@ -80,13 +79,13 @@ Scope {
                 }
                 onOpacityChanged: if (opacity === 0 && !root.shown) root.mapped = false
 
-                // two layers: the new picture fades in over the old one, each drifting
+                // two layers: the new picture fades over the old, each drifting
                 Repeater {
                     model: 2
                     Image {
                         id: pic
                         required property int index
-                        // layer 0 shows the even steps, layer 1 the odd ones
+                        // layer 0 even steps, layer 1 odd
                         readonly property bool front: (root.step % 2) === index
                         readonly property int nth: front ? root.step : root.step - 1
                         anchors.centerIn: parent
@@ -103,7 +102,7 @@ Scope {
                         Behavior on opacity {
                             NumberAnimation { duration: 3000; easing.type: Easing.InOutQuad }
                         }
-                        // a slow push in, from a side that changes each time
+                        // slow push-in from a changing side
                         scale: 1
                         transform: Translate {
                             id: drift
@@ -122,7 +121,7 @@ Scope {
                     }
                 }
 
-                // dim, darker towards the clock
+                // dimmed, darker toward the clock
                 Rectangle {
                     anchors.fill: parent
                     z: 2

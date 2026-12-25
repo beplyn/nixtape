@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # own password (set on first visit), not tinyauth
 apiVersion: v1
 kind: Namespace

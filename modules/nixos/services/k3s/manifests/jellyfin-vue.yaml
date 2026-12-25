@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # Alternative Jellyfin web frontend; stateless, talks to the Jellyfin server in the browser
 apiVersion: v1
 kind: Namespace

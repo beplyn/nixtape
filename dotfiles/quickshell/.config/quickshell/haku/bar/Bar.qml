@@ -11,9 +11,8 @@ import Quickshell.Widgets
 import qs.services
 import qs.widgets
 
-// The bar, one per screen: a strip flush with the top edge that flows into the screen's
-// sides through concave corners. Its modules open their panels as drawers right under
-// them (Panels.toggleAt); the clock sits in the centre island.
+// The bar, one per screen: a strip on the top edge flowing into the sides through
+// concave corners. Modules open drawers under themselves (Panels.toggleAt).
 Variants {
     model: Quickshell.screens
 
@@ -23,12 +22,11 @@ Variants {
         required property ShellScreen modelData
         screen: modelData
 
-        // Hyprland's view of this screen: its active workspace, whether it has focus
+        // this screen's active workspace and focus
         readonly property var monitor: Hyprland.monitorFor(modelData)
         readonly property bool focused: Hyprland.focusedMonitor === monitor
 
-        // hide for real fullscreen (bit 2) only, not maximize; match by
-        // workspace id so the other screen's same-named workspace doesn't count
+        // hide for real fullscreen (bit 2), not maximize; match by workspace id, not name
         readonly property int activeWorkspaceId: Wm.activeWorkspaceId(monitor)
         readonly property var fullscreenWindow: Hyprland.toplevels.values.find(t => {
             const ipc = t.lastIpcObject
@@ -45,17 +43,15 @@ Variants {
             left: true
             right: true
         }
-        // room under the strip for the corner flares and the island's tongue; only
-        // the strip reserves space
+        // room for the flares and the island's tongue; only the strip reserves space
         implicitHeight: Theme.barHeight + 280
         exclusiveZone: Theme.barHeight
         color: "transparent"
 
         WlrLayershell.namespace: "haku-bar"
-        // under a fullscreen window, island popups included: those wait in the
-        // notification centre
+        // under fullscreen, island popups included (they wait in the centre)
         WlrLayershell.layer: WlrLayer.Top
-        // the keys while its hints are up (Super + Alt + F)
+        // keys while hints are up (Super + Alt + F)
         readonly property bool hinting: Panels.hintScreen === screen
         WlrLayershell.keyboardFocus: hinting ? WlrKeyboardFocus.Exclusive
             : island.wantsKeys ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
@@ -68,14 +64,13 @@ Variants {
             if (!hints.active) Panels.hintScreen = null
             else hintKeys.forceActiveFocus()
         }
-        // a hint typed, or the last one ruled out: the keys go back
+        // hint typed or none left: give the keys back
         Connections {
             target: hints
             function onActiveChanged() { if (!hints.active && bar.hinting) Panels.hintScreen = null }
         }
 
-        // only the strip and the island's tongue take clicks (the flares below are
-        // paint); none of the strip while a window is fullscreen
+        // only the strip and the tongue take clicks; the strip none under fullscreen
         mask: Region {
             item: bar.shown ? strip : null
             Region {
@@ -89,7 +84,7 @@ Variants {
             }
         }
 
-        // a module's centre in screen x, where its drawer goes
+        // a module's centre in screen x, for its drawer
         function centreOf(item) {
             return item.mapToItem(null, item.width / 2, 0).x
         }
@@ -108,7 +103,7 @@ Variants {
             Behavior on y {
                 NumberAnimation { duration: Theme.slow; easing.type: Easing.OutCubic }
             }
-            // pull the bar down for the dashboard, like a shade
+            // pull down for the dashboard
             MouseArea {
                 anchors.fill: parent
                 property real pressY: 0
@@ -203,12 +198,12 @@ Variants {
                 }
             }
 
-            // a hovered workspace's windows, live, under its pill
+            // hovered workspace's windows, live
             WorkspacePeek {
                 id: peek
             }
 
-            // this monitor's workspaces (hyprsplit numbers them 1-9 on each)
+            // this monitor's workspaces (hyprsplit: 1-9 each)
             Row {
                 id: workspaces
                 Layout.alignment: Qt.AlignVCenter
@@ -227,7 +222,7 @@ Variants {
                         readonly property var apps: {
                             const seen = []
                             for (const t of Wm.windowsOn(modelData)) {
-                                // the live Wayland app id; Hyprland's class only as of the last refresh
+                                // live Wayland app id; Hyprland's class lags
                                 const id = t.wayland?.appId || t.lastIpcObject?.class || ""
                                 if (id && !seen.includes(id)) seen.push(id)
                             }
@@ -283,7 +278,7 @@ Variants {
                 }
             }
 
-            // the focused window, when it's on this monitor
+            // focused window on this monitor
             Label {
                 readonly property var win: Hyprland.activeToplevel
                 Layout.leftMargin: Theme.gapSm
@@ -321,9 +316,8 @@ Variants {
             anchors.verticalCenter: strip.verticalCenter
             spacing: Theme.gapXs
 
-            // privacy: an app hears the mic, watches the camera or sees a shared
-            // screen (Privacy); hover for which. A muted mic still being listened
-            // to shows struck through, in yellow.
+            // privacy: mic, camera or screen in use (hover for who); a muted mic still
+            // listened to shows struck through in yellow
             Pill {
                 id: privacyPill
                 visible: Privacy.active
@@ -344,8 +338,7 @@ Variants {
                     color: Theme.red
                 }
 
-                // who, under the pill while hovered (paint only: the bar's mask
-                // keeps clicks to the strip)
+                // who, under the pill on hover (paint only: the mask keeps clicks to the strip)
                 Rectangle {
                     parent: bar.contentItem
                     visible: privacyPill.hovered
@@ -380,7 +373,7 @@ Variants {
                 }
             }
 
-            // the laptop's battery: the page in the dashboard on a click
+            // laptop battery: click for its page
             Pill {
                 id: batteryPill
                 visible: Battery.present
@@ -394,13 +387,12 @@ Variants {
                 }
             }
 
-            // the phone and other gadgets with a charge: only while one is connected;
-            // a click drops their drawer
+            // phone and gadgets with a charge, while connected; click for their drawer
             Pill {
                 id: devicesPill
                 visible: Battery.gadgets.length > 0
                 onClicked: bar.toggle("devices", devicesPill)
-                // unread texts on the phone
+                // unread phone texts
                 Label {
                     visible: Phone.unread > 0
                     text: Icons.message + " " + Phone.unread
@@ -426,7 +418,7 @@ Variants {
                 }
             }
 
-            // the tray, folded: one pill, its items in a drawer
+            // tray folded into one pill
             Pill {
                 id: trayPill
                 visible: SystemTray.items.values.length > 0
@@ -441,8 +433,8 @@ Variants {
                 }
             }
 
-            // the system's health: a failed unit (red), a flake.lock newer than the
-            // running build (yellow), or nixpkgs two weeks old (blue); nothing when all's well
+            // health: failed unit (red), flake.lock newer than the build (yellow), nixpkgs
+            // two weeks old (blue); nothing when fine
             Pill {
                 id: healthPill
                 readonly property bool failed: Health.failed.length > 0

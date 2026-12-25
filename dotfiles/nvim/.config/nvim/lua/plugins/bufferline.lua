@@ -8,7 +8,7 @@ require("bufferline").setup({
       return vim.bo[buf].buftype ~= "terminal"
     end,
     mode = "buffers",
-    -- own the highlights; mini.base16 otherwise overrides them
+    -- own the highlights, or mini.base16 overrides them
     themable = false,
     diagnostics = "nvim_lsp",
     indicator = { style = "none" },

@@ -3,12 +3,10 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// A chat with the local Ollama (localhost:11434): nothing leaves the machine. The
-// answer streams in as it's written; thinking is turned off where the model allows,
-// so a reasoning model answers straight away. The chosen model is remembered.
-// A big model fills nearly all of the GPU's memory, and the desktop needs some of
-// it too (a full GPU once took Hyprland down), so the model is let go five minutes
-// after an answer, and as soon as the Ask drawer closes.
+// Chat with local Ollama (localhost:11434); nothing leaves the machine. Answers stream;
+// thinking is off where possible. The model choice is remembered. Big models fill the
+// GPU and a full GPU once took Hyprland down, so the model is unloaded five minutes
+// after an answer and when the Ask drawer closes.
 Singleton {
     id: root
 
@@ -46,7 +44,7 @@ Singleton {
         chat.running = false
     }
 
-    // free the GPU now: the model out of memory
+    // unload the model now
     function unload() {
         if (model === "") return
         stop()
@@ -102,7 +100,7 @@ Singleton {
                 let d
                 try { d = JSON.parse(line) } catch (e) { return }
                 if (d.error) {
-                    // a model that can't turn thinking off: again, without asking it to
+                    // model can't disable thinking: retry without asking
                     if (root.noThink && /think/i.test(d.error)) {
                         root.noThink = false
                         Qt.callLater(root.start)

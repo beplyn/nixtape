@@ -6,10 +6,9 @@ import Quickshell.Services.Pam
 import Quickshell.Wayland
 import qs.services
 
-// The lock screen: a session lock (ext-session-lock) with one surface per screen,
-// checked against PAM's "hyprlock" service, the one hyprlock used. `preview` shows
-// the same screen as a plain overlay that Esc closes: for trying it out, never
-// a lock. hypridle's lock_cmd calls `lock`; hyprlock stays as the fallback.
+// Lock screen: ext-session-lock with a surface per screen, checked against PAM's
+// "hyprlock" service. `preview` shows it as an Esc-closable overlay, never a lock.
+// hypridle's lock_cmd calls `lock`; hyprlock stays as fallback.
 Scope {
     id: root
 
@@ -17,7 +16,7 @@ Scope {
     property bool preview: false
     readonly property bool shown: locked || preview
 
-    // what's typed, shared by every screen's field
+    // typed text, shared by every screen
     property string buffer: ""
     // "" | "checking" | "wrong" | "error"
     property string status: ""
@@ -86,7 +85,6 @@ Scope {
         }
     }
 
-    // --- the real lock ------------------------------------------------------
     WlSessionLock {
         locked: root.locked
 
@@ -101,7 +99,6 @@ Scope {
         }
     }
 
-    // --- the preview: an overlay on the focused screen ----------------------
     Loader {
         active: root.preview && !root.locked
         sourceComponent: PanelWindow {
@@ -131,10 +128,10 @@ Scope {
     IpcHandler {
         target: "lock"
         function lock(): void { root.lock() }
-        // the lock screen as an overlay, Esc to leave; a correct password closes it too
+        // overlay, Esc leaves; a correct password closes it too
         function preview(): void { root.reset(); root.preview = true }
         function isLocked(): bool { return root.locked }
-        // closes the preview only; nothing over IPC ever unlocks a real lock
+        // closes only the preview; IPC never unlocks a real lock
         function endPreview(): void { root.preview = false }
     }
 }

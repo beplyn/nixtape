@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # web analytics; tracking needs no login, the dashboard has its own (first login admin/umami, change it)
 apiVersion: v1
 kind: Namespace

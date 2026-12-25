@@ -10,7 +10,7 @@
 }:
 
 let
-  # drawn for 1080p; @pxN@ is N scaled to the boot screen's height
+  # drawn for 1080p; @pxN@ is N scaled to the boot screen
   px = lib.listToAttrs (map (n:
   {
     name = "px${toString n}";
@@ -18,8 +18,8 @@ let
   })
   [ 3 4 6 8 10 12 16 17 20 22 24 28 30 36 40 44 48 56 60 64 96 160 180 300 360 400 480 520 760 900 1000 1020 ]);
 
-  # each OS icon gets one palette colour, picked from its name so it stays the same between
-  # rebuilds; the primary is left out, it is the selected row's colour
+  # each OS icon gets a palette colour hashed from its name; primary is left for the
+  # selected row
   iconNames = [ "nixos" "submenu" "efi" "windows" "gnu-linux" "linux" "os" "arch" "debian" "ubuntu" "fedora" "manjaro" "opensuse" "gentoo" "macosx" ];
   iconPool = builtins.filter (c: lib.toLower (lib.removePrefix "#" c) != lib.toLower config.themes.palette.primary)
     (map (n: config.themes.palette.${n}) [ "red" "orange" "yellow" "green" "cyan" "blue" "purple" ]);
@@ -39,10 +39,10 @@ let
   {
     inherit (screen) width height;
     host = config.networking.hostName;
-    # the menu's own font, JetBrains Mono Nerd Font (regular and bold files)
+    # JetBrains Mono Nerd Font, regular and bold
     fontRegular = "${pkgs.nerd-fonts.jetbrains-mono}/share/fonts/truetype/NerdFonts/JetBrainsMono/JetBrainsMonoNerdFont-Regular.ttf";
     fontBold = "${pkgs.nerd-fonts.jetbrains-mono}/share/fonts/truetype/NerdFonts/JetBrainsMono/JetBrainsMonoNerdFont-Bold.ttf";
-    # the random wallpaper, picked and recoloured by rebuild (see flake.nix bootwall)
+    # the random wallpaper, recoloured by rebuild (flake.nix bootwall)
     bootImage = "${inputs.bootwall}/boot.png";
   };
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# asf-login: one-off interactive Steam login (Steam Guard code or Y), on hoststop.
-# Stops asf, runs ASF in a terminal sharing its state, restores asf on exit.
+# asf-login: one-off interactive Steam login (Steam Guard code or Y) on hoststop.
+# Stops asf, runs ASF on a terminal with its state, restores asf on exit.
 set -euo pipefail
 
 kubectl() { k3s kubectl "$@"; }
@@ -18,7 +18,7 @@ trap restore EXIT
 kubectl -n "$ns" scale deploy/asf --replicas=0
 kubectl -n "$ns" wait --for=delete pod -l app=asf --timeout=120s >/dev/null || true
 
-# seed farm.json from the secret as the deployment does, then start ASF with a tty
+# seed farm.json from the secret like the deployment, then ASF with a tty
 overrides=$(cat <<EOF
 {
   "spec": {

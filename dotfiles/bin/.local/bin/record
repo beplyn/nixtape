@@ -105,7 +105,7 @@ setup_virtual_audio() {
     sink_properties=device.description="RecordingCombinedAudio") || return 1
   echo "$id" >>"$AUDIO_MODULES_FILE"
 
-  # Loading a null sink can steal the default; put the real one back.
+  # loading a null sink can steal the default; restore it
   pactl set-default-sink "$sink" || true
 
   id=$(pactl load-module module-loopback \

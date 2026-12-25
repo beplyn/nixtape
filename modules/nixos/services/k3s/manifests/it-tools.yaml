@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # Stateless developer utilities behind tinyauth
 apiVersion: v1
 kind: Namespace

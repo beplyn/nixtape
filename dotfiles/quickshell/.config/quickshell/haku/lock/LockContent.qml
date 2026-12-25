@@ -6,8 +6,8 @@ import Quickshell
 import Quickshell.Widgets
 import qs.services
 
-// What a lock surface shows: the wallpaper blurred, the time, you, the password
-// pill, and a line of status at the bottom. Keys go to the Lock it's given.
+// A lock surface: blurred wallpaper, time, you, password pill, status line. Keys go to
+// the given Lock.
 Item {
     id: root
 
@@ -18,7 +18,7 @@ Item {
     readonly property string home: Quickshell.env("HOME")
     readonly property string cache: Quickshell.env("XDG_CACHE_HOME") || home + "/.cache"
 
-    // in: the wallpaper settles from a slight zoom, the rest fades up
+    // wallpaper settles from a slight zoom, the rest fades up
     property real shown: 0
     Component.onCompleted: shown = 1
     Behavior on shown {
@@ -44,7 +44,6 @@ Item {
         precision: SystemClock.Seconds
     }
 
-    // --- the wallpaper ------------------------------------------------------
     Image {
         id: wall
         anchors.fill: parent
@@ -63,7 +62,7 @@ Item {
         blurMax: 48
         brightness: -0.12
         saturation: 0.1
-        // zoomed a little for good: the blur darkens what it samples past the edges
+        // stays zoomed: the blur darkens samples past the edges
         autoPaddingEnabled: false
         scale: 1.12 - 0.06 * root.shown
     }
@@ -72,7 +71,6 @@ Item {
         color: Theme.alpha(Theme.background, 0.35)
     }
 
-    // --- the time -----------------------------------------------------------
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
         y: root.height * 0.16 + 20 * (1 - root.shown)
@@ -97,7 +95,6 @@ Item {
         }
     }
 
-    // --- you, and the password -----------------------------------------------
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
         y: root.height * 0.52 + 20 * (1 - root.shown)
@@ -140,7 +137,7 @@ Item {
             font.bold: true
         }
 
-        // the pill: a dot per character; it shakes on a wrong password
+        // a dot per character; shakes on a wrong password
         Rectangle {
             id: field
             Layout.alignment: Qt.AlignHCenter
@@ -213,7 +210,6 @@ Item {
         }
     }
 
-    // --- status: weather, battery, what's playing ---------------------------
     Rectangle {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom

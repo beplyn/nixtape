@@ -1,4 +1,3 @@
--- a short list of files to jump between
 local harpoon = require("harpoon")
 harpoon:setup({})
 

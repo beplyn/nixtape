@@ -3,17 +3,15 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Night light on a sunset ramp, through hyprsunset. From 5 minutes before sunset
-// the warmth climbs from neutral to `warmest` over 3 hours, holds there, and
-// goes back to neutral at sunrise.
-// Scrolling the tile sets `warmest`; clicking it turns the schedule off or on.
+// Night light via hyprsunset: from 5 min before sunset warmth climbs to `warmest` over
+// 3 hours, holds, and resets at sunrise. Scroll the tile for `warmest`, click to toggle.
 Singleton {
     id: root
 
-    // hyprsunset's no-op; `identity` would keep reporting the last temperature
+    // hyprsunset's no-op; `identity` keeps reporting the last temperature
     readonly property int neutral: 6000
 
-    // Budapest, for the sunset time (timezone Europe/Budapest, modules/nixos/base/locale.nix)
+    // Budapest, for sunset (timezone in modules/nixos/base/locale.nix)
     readonly property real latitude: 47.4979
     readonly property real longitude: 19.0402
 
@@ -23,17 +21,16 @@ Singleton {
     readonly property int maxWarmest: 5000
     readonly property int step: 100
 
-    // on / off and the warmth, kept in nightlight.json so a restart keeps them
+    // kept in nightlight.json across restarts
     property bool enabled: true
-    // the coolest the ramp reaches after sunset (lower = warmer)
+    // coolest after sunset (lower = warmer)
     property int warmest: 3000
-    // nothing is applied (or saved) until the saved state is read
+    // nothing applied or saved until the state is read
     property bool loaded: false
 
-    // what hyprsunset is set to right now
     property int temperature: neutral
     property string sunsetText: ""
-    // today's sunrise and sunset, worked out in the same minute tick as the ramp
+    // today's sunrise and sunset, computed in the ramp's tick
     property date sunriseAt: new Date()
     property date sunsetAt: new Date()
     property date nextSunriseAt: new Date()
@@ -42,7 +39,7 @@ Singleton {
     function sunset(date) { return solarEvent(date, -1) }
     function sunrise(date) { return solarEvent(date, 1) }
 
-    // NOAA's simplified solar formulas, a minute or so out; sign 1 is sunrise, -1 sunset
+    // NOAA's simplified solar formulas, ~a minute out; sign 1 sunrise, -1 sunset
     function solarEvent(date, sign) {
         const r = Math.PI / 180
         const dayStart = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
@@ -60,7 +57,7 @@ Singleton {
         return new Date(dayStart + utcMinutes * 60000)
     }
 
-    // warm from the evening ramp until sunrise, neutral through the day
+    // warm from the evening ramp to sunrise, neutral by day
     function temperatureAt(date) {
         const t = date.getTime()
         const from = sunset(date).getTime() - rampLeadMs
@@ -94,7 +91,7 @@ Singleton {
         enabled = !enabled
     }
 
-    // wheel up: warmer, down: cooler
+    // wheel up warmer, down cooler
     function nudge(direction) {
         warmest = Math.max(minWarmest, Math.min(maxWarmest, warmest - direction * step))
     }
@@ -120,14 +117,13 @@ Singleton {
             root.loaded = true
             root.apply()
         }
-        // first run: the defaults
         onLoadFailed: {
             root.loaded = true
             root.apply()
         }
     }
 
-    // the ramp moves a little every minute; hyprsunset gets a command only on change
+    // the ramp moves every minute; hyprsunset only gets changes
     Timer {
         interval: 60000
         repeat: true

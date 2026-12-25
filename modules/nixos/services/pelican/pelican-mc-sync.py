@@ -74,7 +74,7 @@ async def ensure_waker(ident, port):
     if port in wakers:
         return
     wakers[port] = ident
-    # kept in a list so the listeners outlive this call
+    # a list, so the listeners outlive this call
     listeners.append(await asyncio.start_server(
         lambda r, w, p=port: handle(r, w, p), "127.0.0.1", port + WAKER_OFFSET))
 
@@ -150,7 +150,7 @@ def varint(n):
 
 
 def players(port):
-    # server list ping: the count of online players, None if it can't be read
+    # server list ping: online players, None if unreadable
     try:
         with socket.create_connection(("127.0.0.1", port), timeout=5) as s:
             host = b"localhost"
@@ -178,7 +178,7 @@ async def sync_routes(found):
         host = f"{s['label']}.{SUFFIX}"
         port = s["port"]
         await ensure_waker(ident, port)
-        # only a running server gets its real port; anything else goes to the waker
+        # only running servers get their real port; the rest go to the waker
         ip = GAME_HOST if s["ip"] in ("0.0.0.0", "127.0.0.1") else s["ip"]
         want[host] = f"{ip}:{port}" if s["state"] == "running" else f"127.0.0.1:{port + WAKER_OFFSET}"
     current = await asyncio.to_thread(router, "GET", "/routes")

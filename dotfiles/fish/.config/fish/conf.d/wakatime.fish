@@ -1,5 +1,5 @@
-# shell time to Wakapi (docs/wakapi.md): each command is a heartbeat, its program the entity,
-# the git repo it ran in the project
+# shell time to Wakapi (docs/wakapi.md): a heartbeat per command, the program as entity,
+# the git repo as project
 status is-interactive; or exit
 command -q wakatime-cli; and test -r ~/.config/wakatime/api-key; or exit
 

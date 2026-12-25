@@ -3,8 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.services
 
-// Replaces hakuspace's rofi record picker: choose a mode, then a
-// microphone for "mic-system". Arrows/Enter to pick, Escape to cancel.
+// Record picker: a mode, then a microphone for "mic-system". Arrows/Enter pick, Escape cancels.
 PanelWindow {
     id: root
 

@@ -51,7 +51,6 @@ body
 {
     --colors: on;
 
-    /* text */
     --text-0: @background@;                                       /* text on coloured elements */
     --text-1: @brightest@;
     --text-2: @bright@;                                           /* headings */
@@ -69,7 +68,6 @@ body
     --active-2: color-mix(in srgb, @accent@ 30%, transparent);
     --message-hover: color-mix(in srgb, @foreground@ 4%, transparent);
 
-    /* accents */
     --accent-1: @blue@;                                           /* links */
     --accent-2: @accent@;                                         /* unread/mention elements, active icons */
     --accent-3: @accent@;                                         /* accent buttons */
@@ -85,7 +83,6 @@ body
     --accent-alt: @blue@;
     --accent-gradient: linear-gradient(135deg, var(--accent-3), var(--accent-alt));
 
-    /* status indicators */
     --online: @success@;
     --dnd: @error@;
     --idle: @warning@;
@@ -188,7 +185,6 @@ body,
     fill: var(--text-0) !important;
 }
 
-/* accent buttons */
 [class*="lookFilled"][class*="colorBrand"]
 {
     background-image: var(--accent-gradient) !important;
@@ -243,7 +239,6 @@ li[id^="chat-messages-"] > div:hover
     box-shadow: inset 2px 0 0 var(--accent-3);
 }
 
-/* scrollbars */
 ::-webkit-scrollbar-thumb
 {
     background-color: color-mix(in srgb, @accent@ 35%, @surface@) !important;
@@ -264,7 +259,6 @@ li[id^="chat-messages-"] > div:hover
     }
 }
 
-/* code blocks */
 code,
 pre,
 [class*="codeContainer_"],

@@ -10,7 +10,7 @@ map("n", "<leader>fr", function() Snacks.picker.recent() end, { desc = "Recent f
 map("n", "<leader>fh", function() Snacks.picker.help() end, { desc = "Help" })
 map("n", "<leader>fp", function() Snacks.picker.projects() end, { desc = "Projects" })
 
--- LSP: pickers on top of Neovim's own grn, gra, grr, gri and K
+-- LSP: pickers on top of Neovim's grn, gra, grr, gri and K
 map("n", "gd", function() Snacks.picker.lsp_definitions() end, { desc = "Go to definition" })
 map("n", "<leader>ss", function() Snacks.picker.lsp_symbols() end, { desc = "Symbols in this file" })
 map("n", "<leader>sS", function() Snacks.picker.lsp_workspace_symbols() end, { desc = "Symbols in the workspace" })
@@ -18,7 +18,7 @@ map("n", "<leader>rn", function() return ":IncRename " .. vim.fn.expand("<cword>
 map("n", "]]", function() Snacks.words.jump(1) end, { desc = "Next reference" })
 map("n", "[[", function() Snacks.words.jump(-1) end, { desc = "Previous reference" })
 
--- git (changes in the file: lua/plugins/gitsigns.lua)
+-- git (in-file changes: lua/plugins/gitsigns.lua)
 map("n", "<leader>gg", function() Snacks.lazygit() end, { desc = "Lazygit" })
 
 -- buffers
@@ -26,7 +26,6 @@ map("n", "<leader>bd", "<cmd>bdelete<cr>", { desc = "Delete buffer" })
 map("n", "<leader>w", "<cmd>write<cr>", { desc = "Save buffer" })
 map("n", "<leader>tc", "<cmd>TSContext toggle<cr>", { desc = "Toggle Treesitter Context" })
 
--- indent and keep the selection
 map("v", ">", ">gv", { silent = true, desc = "Indent right and preserve visual selection" })
 map("v", "<", "<gv", { silent = true, desc = "Indent left and preserve visual selection" })
 

@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # coding time from editors, the shell and the browser (WakaTime plugins, docs/wakapi.md).
 # Pocket ID is the only way in, so it waits for wakapi-oidc: Wakapi won't start without a client
 apiVersion: v1

@@ -1,30 +1,26 @@
 import QtQuick
 import qs.services
 
-// Vimium-style keys for a panel. start() labels everything clickable under `scope`
-// that's on screen, and typing a label clicks it; scroll() moves the biggest
-// scrollable area showing. Clickable means a
-// MouseArea with the pointing-hand cursor (how haku marks its buttons), a
-// TapHandler, or an editable text field (which gets the keys instead). A MouseArea
-// can opt out with `property bool hint: false`.
-//
-// A hinted click has no real mouse event: handlers get null for it, so they read
-// `m?.button` (a hinted click counts as a left click).
+// Vimium-style keys for a panel. start() labels everything clickable on screen under
+// `scope`; typing a label clicks it. scroll() moves the biggest scrollable area.
+// Clickable: a MouseArea with the pointing-hand cursor, a TapHandler, or an editable
+// field (which gets focus). Opt out with `property bool hint: false`.
+// Hinted clicks have no mouse event: handlers read `m?.button` (counts as left).
 Item {
     id: root
 
-    // what to search; the labels are drawn over this item, which fills the card
+    // labels are drawn over this item, which fills the card
     required property Item scope
 
     readonly property bool active: hints.length > 0
-    // a "g" waiting for a second one (gg: to the top)
+    // a "g" waiting for gg (top)
     property bool pendingG: false
 
     // [{ label, kind: "click" | "tap" | "focus", target, x, y }]
     property var hints: []
     property string typed: ""
 
-    // home row first, as Vimium does
+    // home row first, like Vimium
     readonly property string chars: "sadfjklewcmpgh"
 
     function start() {
@@ -41,7 +37,7 @@ Item {
         typed = ""
     }
 
-    // the key while hints are up: every key is taken, so none reaches the panel
+    // while hints are up every key is taken
     function key(event) {
         event.accepted = true
         if (event.key === Qt.Key_Escape) {
@@ -67,8 +63,8 @@ Item {
         }
     }
 
-    // Vimium's scroll keys while no hints are up: j/k (and the arrows) a step, d/u
-    // half a page, gg/G the top and bottom. True when the key was one of them.
+    // scroll keys without hints: j/k and arrows a step, d/u half a page, gg/G ends.
+    // True when the key was one of them.
     function scrollKey(event) {
         const g = pendingG
         pendingG = false
@@ -86,7 +82,7 @@ Item {
         return true
     }
 
-    // `by(flickable)`: how far, in pixels, down positive
+    // `by(flickable)`: pixels, down positive
     function scroll(by) {
         const f = scrollTarget()
         if (!f) return
@@ -105,7 +101,7 @@ Item {
         easing.type: Easing.OutCubic
     }
 
-    // the biggest on-screen area that has more to show, as Vimium picks
+    // biggest on-screen area with more to show, as Vimium picks
     function scrollTarget() {
         const found = []
         walkScrollables(root.scope, { x: 0, y: 0, width: root.width, height: root.height }, found)
@@ -132,8 +128,7 @@ Item {
         else h.target.clicked(null)
     }
 
-    // Shortest labels, none a prefix of another: split the first label into one
-    // per char until there are enough.
+    // shortest labels, none a prefix of another: split the first per char until enough
     function makeLabels(n) {
         const queue = [""]
         while (queue.length < n || queue[0] === "") {
@@ -154,7 +149,7 @@ Item {
         }
     }
 
-    // `clipRect`: the part of the card still showing at this depth, in our coordinates
+    // `clipRect`: the card part still showing at this depth, our coordinates
     function walk(item, clipRect, out) {
         if (!item || !item.visible || item.opacity <= 0.01) return
         const r = item.mapToItem(root, 0, 0, item.width, item.height)
@@ -202,7 +197,7 @@ Item {
             required property int index
             x: Math.min(modelData.x, root.width - width)
             y: Math.min(modelData.y, root.height - height)
-            // they pop in one after another, and fade out once typing rules them out
+            // pop in one by one, fade once ruled out
             property bool popped: false
             opacity: popped && matches ? 1 : 0
             scale: !popped ? 0.5 : matches ? 1 : 0.8
@@ -229,7 +224,7 @@ Item {
                 id: label
                 anchors.centerIn: parent
 
-                // the typed part dimmed, the rest to go in full
+                // typed part dimmed, the rest full
                 Part {
                     text: root.typed
                     opacity: 0.45

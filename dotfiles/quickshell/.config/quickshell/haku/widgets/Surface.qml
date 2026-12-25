@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// Section inside a panel: no box, just a column. Sections are split by Divider.
+// Panel section: no box, a column; sections are split by Divider.
 Item {
     id: root
 

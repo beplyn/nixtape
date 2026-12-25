@@ -5,13 +5,13 @@
   ...
 }:
 
-# one wg0 mesh: hoststop listens (listenPort), the desktops dial in (endpoint).
-# The private key stays root-only in /var/secrets (rebuild asks for it); the
-# public keys come from the root-only vars file (scripts/wireguard).
+# one wg0 mesh: hoststop listens (listenPort), desktops dial in (endpoint). The private
+# key stays root-only in /var/secrets (rebuild asks); public keys come from the vars file
+# (scripts/wireguard).
 let
   cfg = config.wireguard;
   keyFile = "/var/secrets/wireguard/wg0.key";
-  # NetworkManager reads the key from an env file, copied into /run at boot
+  # NetworkManager reads the key from an env file copied into /run at boot
   nmKeyEnv = "/run/wireguard-nm/key.env";
   nmPeers = lib.filter (p: p.publicKey != "") cfg.peers;
 in
@@ -123,7 +123,7 @@ in
         };
       };
 
-      # the profile reads the key env file, so its unit must wait for the copy
+      # wait for the key env file copy
       systemd.services.NetworkManager-ensure-profiles =
       {
         after = [ "wireguard-nm-key.service" ];
@@ -138,7 +138,7 @@ in
           connection =
           {
             id = "wg0";
-            # fixed, so the profile is the same on every rebuild
+            # fixed, so the profile is stable across rebuilds
             uuid = "6f1c2a9e-3b7d-4e8a-9c21-5d4b8e7f0a13";
             type = "wireguard";
             interface-name = "wg0";
@@ -152,7 +152,7 @@ in
           };
           ipv6.method = "disabled";
         }
-        # each peer is its own keyfile section, named by its public key
+        # a keyfile section per peer, named by its public key
         // lib.listToAttrs (map (p: lib.nameValuePair "wireguard-peer.${p.publicKey}" (
           {
             allowed-ips = lib.concatMapStrings (ip: "${ip};") p.allowedIPs;

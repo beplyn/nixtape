@@ -8,7 +8,7 @@
 }:
 
 let
-  # GRUB draws one mode: the primary monitor's, 1080p on hosts without monitors
+  # GRUB draws one mode: the primary monitor's, else 1080p
   primary = lib.findFirst (m: m.primary) (lib.head (config.monitors ++ [ null ])) config.monitors;
   screen = if primary != null then { inherit (primary) width height; } else { width = 1920; height = 1080; };
 in
@@ -22,33 +22,32 @@ in
     enable = true;
     device = "nodev";
     efiSupport = true;
-    # falls back when the firmware has no such mode
     gfxmodeEfi = lib.mkIf (primary != null) "${toString screen.width}x${toString screen.height},auto";
-    # older generations: nixos-rebuild --rollback. 5, as every theme change makes a new ~80 MB
-    # initrd (Plymouth's palette is in it) and 10 of them filled chonktop's 1 GB /boot
+    # 5: each theme change makes a new ~80 MB initrd (Plymouth's palette), and 10 filled
+    # chonktop's 1 GB /boot
     configurationLimit = 5;
-    # other installed OSes (Windows, other distros), found at rebuild time
+    # other OSes, found at rebuild time
     useOSProber = true;
-    # anything with an EFI loader, found at boot time (USB sticks too)
+    # EFI loaders found at boot (USB sticks too)
     extraEntries = builtins.readFile ./grub-removable.cfg;
-    # NixOS on top, the detected ones (USB sticks) below it
+    # NixOS on top, detected ones below
     extraEntriesBeforeNixOS = false;
     theme = import ./grub-theme.nix { inherit config lib pkgs subst screen inputs; };
   };
 
-  # the NixOS installer patched in its own file, from the module's own source
+  # the installer patches its own file from the module source
   nixpkgs.overlays =
   [
     (final: prev:
     {
-      # j, k and space in the menu, as well as the arrows: NixOS builds its GRUB from grub2
+      # j, k and space in the menu besides the arrows
       grub2 = prev.grub2.overrideAttrs (old:
       {
         patches = (old.patches or [ ]) ++ [ ./grub-menu-keys.patch ];
       });
 
-      # the installer, with exact text edits (each must match, so a NixOS change shows up as an error):
-      # the generations submenu is "previous generations", each generation reads "17th gen 26-09-19 17:09"
+      # exact text edits, each must match so a NixOS change errors: "previous generations",
+      # and entries read "17th gen 26-09-19 17:09"
       replaceVars = path: args:
         if baseNameOf (toString path) != "install-grub.pl" then prev.replaceVars path args
         else
@@ -77,7 +76,6 @@ in
     })
   ];
 
-  # the boot menu in a window, to look at the theme without rebooting
   environment.systemPackages =
   [
     (import ./grub-preview.nix

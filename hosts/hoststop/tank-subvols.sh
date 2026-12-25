@@ -1,12 +1,10 @@
 #!/usr/bin/env bash
-# sudo tank-subvols [--apply]: makes tank's snapshotted dirs btrfs subvolumes, which btrbk needs.
-# tmpfiles "v" only makes a subvolume where nothing exists yet, so a dir copied in beforehand
-# stays a plain dir and btrbk-tank fails with "Not a Btrfs subvolume".
-# Each plain dir is copied into a new subvolume with reflinks (no extra space, but it still walks
-# every file: minutes for a big library), swapped in, and kept as <dir>.pre-subvol-<date> until you
-# delete it. Then the pods mounting it restart, so they see the new one. Without --apply it only
-# says what it would do. Ctrl-C is safe: the original stays put, and a rerun picks up from there.
-# args: TANK NAME... (filled in by storage.nix)
+# sudo tank-subvols [--apply]: makes tank's snapshotted dirs subvolumes for btrbk.
+# tmpfiles "v" skips existing dirs, so a dir copied in first stays plain and btrbk fails.
+# Each is reflink-copied into a new subvolume (minutes for big libraries), swapped in, and
+# kept as <dir>.pre-subvol-<date> until deleted; then the pods using it restart. Without
+# --apply it only reports. Ctrl-C is safe; a rerun resumes.
+# args: TANK NAME... (from storage.nix)
 set -euo pipefail
 
 apply=0
@@ -21,7 +19,7 @@ shift
 mountpoint -q "$tank" || { echo "$tank is not mounted" >&2; exit 1; }
 [ "$(stat -f -c %T "$tank")" = btrfs ] || { echo "$tank is not btrfs" >&2; exit 1; }
 
-# the root of a subvolume is always inode 256
+# a subvolume root is always inode 256
 is_subvol() { [ "$(stat -c %i "$1")" = 256 ]; }
 
 stamp="$(date +%Y%m%d-%H%M%S)"
@@ -33,7 +31,7 @@ for name in "$@"; do
   new="$tank/.$name.subvol-new"
   old="$tank/$name.pre-subvol-$stamp"
 
-  # an earlier run stopped between its two renames: the copy was complete, finish the swap
+  # an earlier run stopped between renames: the copy is complete, finish the swap
   if [ ! -e "$dir" ] && [ -d "$new" ]; then
     echo "$name: finishing the swap an earlier run stopped in"
     todo=1
@@ -53,7 +51,7 @@ for name in "$@"; do
     echo "$name: plain dir, converting (the old one stays as $name.pre-subvol-$stamp)"
     todo=1
     [ "$apply" = 1 ] || continue
-    # an earlier run stopped mid-copy; the original is whole, so the partial copy goes
+    # an earlier run stopped mid-copy: drop the partial copy
     if [ -e "$new" ]; then
       echo "  removing the partial copy an earlier run left in $new"
       btrfs -q subvolume delete "$new"
@@ -61,7 +59,7 @@ for name in "$@"; do
     echo "  copying $(du -sh --apparent-size "$dir" | cut -f1) ($(find "$dir" -xdev | wc -l) entries); big dirs take minutes"
     start=$SECONDS
     btrfs -q subvolume create "$new"
-    # contents with owners, modes, times, ACLs and xattrs; the dir itself takes the old one's too
+    # with owners, modes, times, ACLs and xattrs, the dir itself too
     cp -a --reflink=always "$dir/." "$new/"
     chown --reference="$dir" "$new"
     chmod --reference="$dir" "$new"
@@ -74,7 +72,7 @@ for name in "$@"; do
   fi
 done
 
-# converted now or by an earlier run, old copy not deleted yet
+# converted, old copy not deleted yet
 converted=()
 olds=()
 for name in "$@"; do
@@ -97,7 +95,7 @@ if [ "$apply" = 0 ]; then
   exit 0
 fi
 
-# pods keep the old dir bind-mounted until they restart
+# pods keep the old dir bind-mounted until restarted
 if [ "${#converted[@]}" -gt 0 ] && command -v k3s >/dev/null; then
   prefixes="$(printf '%s\n' "${converted[@]}" | sort -u | jq -R . | jq -s .)"
   k3s kubectl get deployments,statefulsets -A -o json \

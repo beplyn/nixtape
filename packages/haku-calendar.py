@@ -162,7 +162,7 @@ def remove(dirpath, path):
 
 
 def touch(dirpath):
-    # the dashboard follows this file, so it reloads after a write
+    # the dashboard follows this file and reloads after a write
     with open(os.path.join(dirpath, SENTINEL), "a"):
         os.utime(os.path.join(dirpath, SENTINEL), None)
 
@@ -310,7 +310,7 @@ def apply_changes(comp, args, allday):
     if args.start is not None:
         start = parse_start(args.start, allday)
     elif allday != (not isinstance(start, dt.datetime)):
-        # switching type with no new start: keep the day, pick 09:00
+        # type switched with no new start: keep the day, 09:00
         day = start if not isinstance(start, dt.datetime) else start.date()
         start = dt.datetime.combine(day, dt.time(9, 0), tzinfo=ZONE) if not allday else day
         length = None
@@ -418,7 +418,7 @@ def flags_parser():
 
 def main():
     args = flags_parser().parse_args()
-    # so the dashboard can watch the sentinel before the first write
+    # lets the dashboard watch the sentinel before the first write
     os.makedirs(args.dir, exist_ok=True)
     open(os.path.join(args.dir, SENTINEL), "a").close()
     args.run(args)

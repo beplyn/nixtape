@@ -1,4 +1,4 @@
-# The scheme (Stylix) and the names every module uses for its colours.
+# The scheme (Stylix) and the colour names every module uses.
 {
   imports =
   [

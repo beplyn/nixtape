@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Shapes
 import qs.services
 
-// Circular gauge: an arc filled to `value` (0..1) around a readout.
+// arc filled to `value` (0..1) around a readout
 ColumnLayout {
     id: root
 

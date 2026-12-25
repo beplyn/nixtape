@@ -1,11 +1,10 @@
 # shellcheck shell=bash
 # rebuild [--host HOST] [--local] [--update] [THEME]: switch this machine to the flake.
-# THEME is shared through the signed "theme" tag; --local neither reads nor sets it.
-# --host builds another machine's system without switching to it. --update bumps the flake
-# inputs and Neovim's plugins, and commits what changed ("updated: flake (nixpkgs, nur), nvim rocks",
-# each input's old and new date in the body).
+# THEME is shared through the signed "theme" tag (--local skips it). --host builds another
+# machine's system without switching. --update bumps flake inputs and Neovim plugins and
+# commits them, with each input's old and new date in the body.
 
-# the checkout /etc/nixos links to; DOTFILES overrides it
+# the checkout /etc/nixos links to; DOTFILES overrides
 flake="${DOTFILES:-$(readlink -f /etc/nixos)}"
 host="@hostName@"
 # the running system's theme
@@ -31,11 +30,11 @@ done
 this=false
 [ "$host" = "@hostName@" ] && this=true
 
-# every theme, read once: theme/themes.toml through lib/themes.nix
+# every theme, from theme/themes.toml via lib/themes.nix
 themes="$(nix eval --json --file "$flake/lib/themes.nix")"
 is_theme() { jq -e --arg t "$1" 'has($t)' <<< "$themes" >/dev/null; }
 
-# no THEME: the one another machine shared, if it is a theme here
+# no THEME: the shared one, if it exists here
 if ! $chosen && ! $local_only; then
   if git -C "$flake" fetch -q origin "+refs/tags/theme:refs/tags/theme" 2>/dev/null; then
     shared="$(git -C "$flake" tag -l --format='%(contents:subject)' theme)"
@@ -50,7 +49,7 @@ if ! $chosen && ! $local_only; then
   fi
 fi
 
-# "catppuccin" as the argument: one of the catppuccin-* variants, at random (not the base one)
+# "catppuccin": a random catppuccin-* variant
 if [ "$theme" = catppuccin ]; then
   theme="$(jq -r 'keys[] | select(startswith("catppuccin-"))' <<< "$themes" | shuf -n1)"
   [ -n "$theme" ] || { err "no catppuccin theme in theme/themes.toml"; exit 1; }
@@ -58,7 +57,7 @@ if [ "$theme" = catppuccin ]; then
 fi
 is_theme "$theme" || { err "no theme $theme in theme/themes.toml"; exit 1; }
 
-# this machine's keys: `keys` makes or replaces them when one is missing, expired or revoked
+# `keys` replaces missing, expired or revoked keys
 if ! gpg --with-colons --list-secret-keys "=$uid" 2>/dev/null | grep -q '^sec:[^er]' || [ ! -e "$sshKey" ]; then
   keys
 fi
@@ -71,13 +70,13 @@ pick() {
     | fzf --prompt "$prompt  " || true
 }
 
-# rebuild.secrets: root-only, never in git; delete one to be asked again
+# rebuild.secrets: root-only, not in git; delete one to be asked again
 restart=()
 # shellcheck disable=SC2329 # no calls on hosts without secrets
 host_secret() {
   local path="$1" what="$2" prefix="$3" kind="$4" units="$5" value
   sudo test -s "$path" && return
-  # umask reaches sudo, so new dirs are 0700
+  # umask reaches sudo: new dirs are 0700
   (umask 077 && sudo mkdir -p "${path%/*}")
   if [ "$kind" = file ]; then
     value="$(pick "File with the $what for $path (Esc: skip)")"
@@ -95,7 +94,7 @@ host_secret() {
       warn "$path still missing"
       return
     fi
-    # via stdin, keeps it out of argv
+    # stdin keeps it out of argv
     printf '%s%s\n' "$prefix" "$value" | sudo install -m 0400 -o root -g root /dev/stdin "$path"
   fi
   if [ -n "$units" ]; then
@@ -103,15 +102,15 @@ host_secret() {
     restart+=($units)
   fi
 }
-# this machine's secrets only; an override host has its own
+# this machine's secrets; an override host has its own
 if $this; then
-  # a system with no host secrets fills in nothing here
+  # no host secrets, nothing to fill
   :
 @hostSecrets@
 fi
 
 
-# profile picture for hyprlock and the greeter, desktops only
+# profile picture for hyprlock and the greeter (desktops)
 if @desktop@ && $this && [ ! -e "$HOME/.pfp" ]; then
   pic="$(pick 'Profile picture for ~/.pfp (Esc: snowflake)' \
     \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.gif' \))"
@@ -124,8 +123,8 @@ if @desktop@ && $this && [ ! -e "$HOME/.pfp" ]; then
   fi
 fi
 
-# GRUB and LUKS show a wallpaper recoloured for the theme (lutgen), the bootwall input. A new
-# one only with a new theme: the same picture keeps the boot builds cached
+# GRUB and LUKS wallpaper recoloured per theme (lutgen); only remade on a new theme,
+# so boot builds stay cached
 bootdir="$cache/bootwall"
 mkdir -p "$bootdir"
 if [ ! -e "$bootdir/boot.png" ]; then
@@ -141,21 +140,19 @@ if [ "$theme" != "$running" ]; then
   fi
 fi
 
-# new files the flake reads reach it (flakes see only what git knows); nothing else is staged,
-# so a stray file elsewhere in the checkout never lands in the store
+# stage only new files the flake reads, so strays never reach the store
 nixDirs=()
 for d in flake.nix hosts lib modules packages scripts theme vars bootwall; do
   [ -e "$flake/$d" ] && nixDirs+=("$d")
 done
 git -C "$flake" add --intent-to-add -- "${nixDirs[@]}"
 
-# nh: the build as a tree, then what changed (packages and versions), then the switch.
-# Another host's system is only built.
+# nh: build tree, package diff, then switch; another host is only built
 nhArgs=("$flake" --hostname "$host-$theme" --override-input bootwall "path:$bootdir")
 $update && nhArgs+=(--update)
 
-# the flake's own inputs whose lock moved since HEAD, one per line:
-# "name<TAB>old date<TAB>new date"; path inputs (bootwall) are left out
+# inputs whose lock moved since HEAD: "name<TAB>old date<TAB>new date";
+# path inputs (bootwall) skipped
 changed_inputs() {
   git -C "$flake" show HEAD:flake.lock 2>/dev/null \
     | jq -r --slurpfile new "$flake/flake.lock" '
@@ -170,8 +167,8 @@ changed_inputs() {
         | "\($name)\t\($o | show)\t\($n | show)"' || true
 }
 
-# --update after a good build: commits just flake.lock and rocks.toml, whatever else is staged.
-# The subject names the inputs that moved, the body their old and new dates
+# --update after a good build: commit only flake.lock and rocks.toml,
+# subject naming the moved inputs, body their dates
 commit_updates() {
   local paths=() parts=() inputs body=""
   if ! git -C "$flake" diff --quiet HEAD -- flake.lock; then
@@ -207,33 +204,33 @@ if ! $this; then
   exit 0
 fi
 nh os switch "${nhArgs[@]}"
-# when the last manual switch was, for the greeting on auto-rebuild hosts
+# last manual switch, for the greeting on auto-rebuild hosts
 sudo install -Dm644 /dev/null /var/lib/rebuild/manual
 
-# the dotfiles: stowed again and rendered in this theme (the programs came with the switch)
+# restow and render dotfiles in this theme
 "$flake/dotfiles/install.sh" --no-nix --theme "$theme" || warn "dotfiles/install.sh failed; the dotfiles may be out of date"
 
-# Neovim's plugins (rocks.toml): installed and removed to match, or with --update bumped
+# sync Neovim's plugins (rocks.toml), bumped with --update
 if @desktop@ && command -v nvim >/dev/null; then
   if $update; then
     rocks="require('rocks.operations').update(done, { skip_prompts = true })"
   else
     rocks="require('rocks.operations').sync(nil, done)"
   fi
-  # g:rocks_no_auto_sync: init.lua's own sync at start would race this one
+  # g:rocks_no_auto_sync: init.lua's sync would race this one
   if timeout 900 nvim --headless --cmd 'let g:rocks_no_auto_sync = 1' \
     -c "lua local function done() vim.schedule(function() vim.cmd('qa!') end) end; $rocks" >/dev/null 2>&1; then
     info "neovim plugins match rocks.toml"
   else
     warn "neovim plugins: the sync failed or timed out; run :Rocks sync in nvim"
   fi
-  # a start with every plugin loaded (lua/check.lua): config errors show here, not in the editor
+  # start with all plugins loaded (lua/check.lua) so config errors show here
   if nvim_errors=$(timeout 120 nvim --headless --cmd 'let g:rocks_no_auto_sync = 1' \
     -c "lua require('check')" 2>&1 >/dev/null); then
     info "neovim starts without errors"
   else
     warn "neovim's config has errors:"
-    # plugins' deprecation notices end without a newline: split them off, then drop them
+    # deprecation notices lack a trailing newline: split off, then drop
     nvim_errors=${nvim_errors//for more information/for more information$'\n'}
     grep -v 'is deprecated' <<< "$nvim_errors" >&2 || true
   fi
@@ -241,7 +238,7 @@ fi
 
 if $update; then commit_updates; fi
 
-# a THEME for this machine becomes everyone's: the tag, signed like the commits
+# a THEME becomes everyone's: the signed tag
 if $chosen && ! $local_only; then
   if git -C "$flake" tag -f -s -m "$theme" theme >/dev/null \
     && git -C "$flake" push -qf origin refs/tags/theme; then
@@ -251,17 +248,17 @@ if $chosen && ! $local_only; then
   fi
 fi
 
-# units that were waiting on a new secret
+# units waiting on a new secret
 if [ ${#restart[@]} -gt 0 ]; then
   sudo systemctl restart "${restart[@]}" || err "restarting ${restart[*]} failed, see journalctl"
 fi
 
-# a new theme: a new random wallpaper in its colours (desktop hosts only)
+# new theme: new random wallpaper in its colours (desktops)
 if [ "$theme" != "$running" ] && command -v wallpaper >/dev/null; then
   wallpaper random || warn "wallpaper random failed, keeping the current wallpaper"
 fi
 
-# the greeter can't read homes: rendered ~/.pfp (or the snowflake) goes where it looks; desktops only
+# the greeter can't read homes: copy ~/.pfp (or the snowflake) where it looks; desktops
 if @desktop@ && $this && command -v pfp >/dev/null && pfp; then
   sudo install -Dm644 "$cache/pfp.png" /var/lib/AccountsService/icons/@username@
 fi

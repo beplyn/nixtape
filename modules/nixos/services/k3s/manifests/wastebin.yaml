@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # pastebin, public: not behind tinyauth, so anyone can make a paste and read one
 apiVersion: v1
 kind: Namespace

@@ -1,5 +1,5 @@
--- debuggers from Nix: lldb-dap for C, C++, Rust and Zig; delve for Go; java-debug through
--- jdtls for Java (nvim-jdtls finds the main classes when you continue)
+-- debuggers from Nix: lldb-dap for C, C++, Rust, Zig; delve for Go; java-debug via jdtls
+-- (nvim-jdtls finds main classes on continue)
 local dap = require("dap")
 
 if pcall(vim.cmd.packadd, "nvim-jdtls") then
@@ -13,7 +13,7 @@ dap.adapters.delve = {
   executable = { command = "dlv", args = { "dap", "-l", "127.0.0.1:${port}" } },
 }
 
--- the binary to run, asked each time (build it first)
+-- binary to run, asked each time (build first)
 local native = {
   {
     name = "Launch",

@@ -4,11 +4,10 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 
-// sudo's askpass (SUDO_ASKPASS=~/.local/bin/haku-askpass, then sudo -A): the
-// helper makes a private pipe in $XDG_RUNTIME_DIR and asks here; the password
-// card opens, and what's typed goes into that pipe over stdin (never argv).
-// Cancel or Escape closes the pipe empty, so sudo gives up. sudo asks again
-// after a wrong password; a request coming right after a submit reads as that.
+// sudo's askpass (haku-askpass, sudo -A): the helper makes a private pipe in
+// $XDG_RUNTIME_DIR and asks here; the typed password goes down it via stdin, never argv.
+// Cancel or Escape closes it empty, so sudo gives up. A request right after a submit
+// means the password was wrong.
 Scope {
     id: root
 
@@ -29,7 +28,7 @@ Scope {
         root.fifo = fifo
     }
 
-    // write once, then close; an empty answer is a cancel
+    // write once, then close; empty means cancel
     function answer(text) {
         if (root.fifo === "") return
         writer.pending = text
@@ -43,7 +42,7 @@ Scope {
         id: writer
         property string pending: ""
         property string target: ""
-        // only into a pipe, never over a file
+        // only into a pipe, never a file
         command: ["sh", "-c", '[ -p "$1" ] && exec cat > "$1"', "sh", target]
         stdinEnabled: true
         onStarted: {
@@ -60,7 +59,7 @@ Scope {
             title: "sudo"
             detail: root.command.replace(/\s+/g, " ").trim()
             message: "A command wants to run as root."
-            // sudo's passprompt minus its leading glyph: "Password for you"
+            // sudo's passprompt minus its glyph: "Password for you"
             prompt: { const p = root.prompt.replace(/^[^A-Za-z]*/, ""); return p ? p[0].toUpperCase() + p.slice(1) : "Password" }
             note: root.retry ? "Wrong password, try again." : ""
             noteIsError: root.retry

@@ -3,8 +3,7 @@ import QtQuick.Layouts
 import qs.services
 import qs.widgets
 
-// The machine at a glance: CPU, memory, GPU and temperature rings, and their last
-// minutes as small graphs. Each opens in full, on a page inside the dashboard.
+// CPU, memory, GPU and temperature rings with small graphs; each opens its page.
 Pane {
     id: root
 
@@ -70,7 +69,6 @@ Pane {
         }
     }
 
-    // --- the last minutes of each, as small graphs; a click opens it in full ------
     Repeater {
         model: [
             { kind: "cpu", name: "CPU", values: Stats.cpuHistory, color: Theme.red, min: 0, max: 100, now: Stats.cpu + "%" },

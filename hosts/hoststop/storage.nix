@@ -26,7 +26,7 @@ let
   # tank's top-level dirs btrbk snapshots; each must be a subvolume
   subvols = [ "music" "video" "photos" "documents" "notes" "books" "comics" "sync" ];
 
-  # converts the plain dirs among them (hosts/hoststop/tank-subvols.sh)
+  # converts plain dirs (tank-subvols.sh)
   tankSubvols = pkgs.writeShellApplication
   {
     name = "tank-subvols";
@@ -38,7 +38,7 @@ let
     '';
   };
 
-  # btrbk's own error is eight "Not a Btrfs subvolume"; this one says what to run
+  # btrbk only says "Not a Btrfs subvolume"; this says what to run
   checkSubvols = pkgs.writeShellScript "btrbk-tank-check-subvols"
   ''
     bad=""
@@ -52,7 +52,7 @@ let
   '';
 in
 {
-  # scrubs find rot; the backup disk holds good copies
+  # scrubs find rot; the backup disk has good copies
   fileSystems.${st.bulk} = disk "tank" "btrfs" [ "compress=zstd" ];
   fileSystems.${backup} = disk "backup" "btrfs" [ "compress=zstd" ];
   fileSystems.${st.cache} = disk "cache" "ext4" [ ];
@@ -65,20 +65,18 @@ in
     interval = "monthly";
   };
 
-  # read-only daily snapshots of tank, sent incrementally to the backup disk
+  # read-only daily tank snapshots, sent incrementally to backup
   services.btrbk.instances.tank =
   {
     onCalendar = "daily";
     settings =
     {
-      # as root: hoststop's sudo is wheel-only
+      # root: hoststop's sudo is wheel-only
       backend = "btrfs-progs";
       timestamp_format = "long";
-      # on tank: two weeks to undo a delete or a bad tag edit, plus the latest as the
-      # parent of the next incremental send
+      # tank: two weeks to undo, plus the latest as the next send's parent
       snapshot_preserve_min = "latest";
       snapshot_preserve = "14d";
-      # on the backup disk
       target_preserve_min = "no";
       target_preserve = "14d 8w 6m";
       volume.${st.bulk} =
@@ -101,7 +99,7 @@ in
     {
       User = lib.mkForce "root";
       Group = lib.mkForce "root";
-      # fail loudly, not snapshot into an empty mountpoint on the system SSD
+      # fail loudly rather than snapshot into an empty mountpoint
       ExecStartPre =
       [
         "${pkgs.util-linux}/bin/mountpoint -q ${st.bulk}"

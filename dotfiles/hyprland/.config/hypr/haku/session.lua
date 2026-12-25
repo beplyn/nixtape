@@ -5,7 +5,6 @@ local t = require("haku.data.theme")
 for _, m in ipairs(outputs.monitors) do
     hl.monitor(m)
 end
--- anything else plugged in
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
 
 hl.config({
@@ -24,7 +23,7 @@ hl.config({
     },
 })
 
--- three fingers up and down through workspaces, as niri stacks them
+-- three-finger vertical swipes through workspaces, as niri stacks them
 hl.gesture({ fingers = 3, direction = "vertical", action = "workspace" })
 
 if outputs.primary then

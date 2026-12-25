@@ -11,7 +11,7 @@
   ...
 }:
 
-# k3s apps, one manifest each in ./manifests; nginx reaches them on loopback NodePorts
+# k3s apps from ./manifests, behind nginx on loopback NodePorts
 let
   cfg = config.k3s;
   st = cfg.storage;
@@ -19,7 +19,7 @@ let
   uid = 3000;
   alertTopic = "alerts";
   forgejoThemes = import ./forgejo-themes.nix { inherit pkgs themeTable; };
-  # forgejo's img/ assets: the NixOS logo in the palette, also as the favicon
+  # forgejo's img/ assets: the palette NixOS logo, also the favicon
   forgejoLogo = pkgs.runCommand "forgejo-logo" { }
   ''
     mkdir $out
@@ -129,7 +129,7 @@ let
       };
       auth = true;
     };
-    # admin is you; hoststop is the publish-only user the host's failure alerts use
+    # admin is you; hoststop publishes the host's failure alerts
     ntfy =
     {
       host = "ntfy";
@@ -192,7 +192,7 @@ let
         (subvol "${st.bulk}/music")
         (subvol "${st.bulk}/video")
       ];
-      # it asks for the GPU, so the plugin comes with it or the pod stays Pending
+      # wants the GPU: without the plugin the pod stays Pending
       extra = [ "intel-gpu" ];
       # anubis can't pass its /socket websocket or jellyfin-vue's cross-origin calls
       anubis = false;
@@ -230,7 +230,7 @@ let
       dirs = [ (subvol "${st.bulk}/notes") ];
       auth = true;
     };
-    # its bootstrap and task runner want root and drop to the image's www-data (33)
+    # bootstrap and task runner start as root, then drop to www-data (33)
     linkding =
     {
       host = "links";
@@ -254,12 +254,12 @@ let
         (app "${st.state}/audiobookshelf")
         (app "${st.state}/audiobookshelf/config")
         (app "${st.state}/audiobookshelf/metadata")
-        # yours to fill; it only gets it read-only, apart from the podcasts it downloads
+        # read-only, apart from the podcasts it downloads
         (subvol "${st.bulk}/books")
         (shared "${st.bulk}/books/podcasts")
       ];
     };
-    # nothing kept, every file only lives as long as its request
+    # stateless: files live only for their request
     stirling-pdf =
     {
       host = "pdf";
@@ -331,7 +331,7 @@ let
       dirs = [ (app "${st.state}/ocis") ];
       # the web client; no secret (docs/drive.md)
       oidc = { public = true; callbacks = [ "/" "/oidc-callback.html" "/oidc-silent-redirect.html" ]; };
-      # the login's callback page sits under "/", where anubis stalls the code
+      # anubis stalls the login callback under "/"
       anubis = false;
     };
     # CalDAV/CardDAV clients log in with basic auth
@@ -358,7 +358,7 @@ let
       # subsonic apps log in with navidrome's own password
       authSkip = [ "^~ /rest/" ];
     };
-    # webhooks and forms are called by other services, without a login
+    # webhooks and forms are called without a login
     n8n =
     {
       host = "flow";
@@ -391,7 +391,7 @@ let
       auth = true;
       oidc.callbacks = [ "/login" ];
     };
-    # paste a link: audio lands in navidrome's music, video in jellyfin's
+    # audio to navidrome's music, video to jellyfin's
     metube =
     {
       host = "dl";
@@ -404,7 +404,7 @@ let
       ];
       auth = true;
     };
-    # .torrent or magnet: done lands in jellyfin's video, partial on scratch
+    # finished torrents to jellyfin's video, partials to scratch
     qbittorrent =
     {
       host = "torrent";
@@ -425,7 +425,7 @@ let
       };
       auth = true;
     };
-    # go.<domain>/slug redirects, no login; the admin page is behind CHHOTO_PASSWORD
+    # go.<domain>/slug redirects; admin behind CHHOTO_PASSWORD
     chhoto =
     {
       host = "go";
@@ -433,14 +433,14 @@ let
       secrets = [ "ADMIN_PASSWORD" ];
       dirs = [ (app "${st.state}/chhoto") ];
     };
-    # nothing kept: drawings stay in the browser unless exported
+    # stateless: drawings stay in the browser
     excalidraw =
     {
       host = "draw";
       port = 30101;
       auth = true;
     };
-    # vanilla on 25565; mc. is DNS-only (Cloudflare proxies only HTTP); Java scaled to 0
+    # vanilla on 25565; mc. is DNS-only; Java scaled to 0
     minecraft =
     {
       host = "mc";
@@ -461,13 +461,13 @@ let
       lan.tcp = [ 25565 ];
       dnsOnly = [ "mc" "*.mc" ];
     };
-    # idles games for card drops; no web UI outside the cluster; asf-bot holds the login
+    # idles games for card drops; asf-bot holds the login
     asf =
     {
       dirs = [ (app "${st.state}/asf") ];
     };
-    # hostNetwork for LAN device discovery; companion app logs in directly, so no tinyauth
-    # HA 400s on X-Forwarded-For from its own host, so nginx doesn't send it; no anubis for the app's websockets
+    # hostNetwork for discovery; the companion app logs in itself
+    # HA 400s on X-Forwarded-For from its own host; no anubis (websockets)
     home-assistant =
     {
       host = "ha";
@@ -477,7 +477,7 @@ let
       anubis = false;
       dirs = [ (root "${st.state}/home-assistant") ];
     };
-    # comics, manga and ebooks; native Pocket ID OIDC and OPDS/basic auth for reader apps
+    # comics, manga, ebooks; Pocket ID OIDC, OPDS/basic auth for readers
     komga =
     {
       host = "comics";
@@ -490,28 +490,27 @@ let
       ];
       oidc.callbacks = [ "/login/oauth2/code/pocket-id" ];
     };
-    # stateless developer utilities behind tinyauth
     it-tools =
     {
       host = "tools";
       port = 30114;
       auth = true;
     };
-    # live k3s pod logs in k8s mode; tinyauth passes Remote-User/Email
+    # live pod logs; tinyauth passes Remote-User/Email
     dozzle =
     {
       host = "logs";
       port = 30115;
       auth = true;
     };
-    # cluster web UI; acts as its own ServiceAccount, so tinyauth is its only login
+    # cluster UI as its own ServiceAccount; tinyauth is the only login
     headlamp =
     {
       host = "kube";
       port = 30165;
       auth = true;
     };
-    # LAN devices, new ones alerted; hostNetwork for the ARP scans
+    # alerts on new LAN devices; hostNetwork for ARP scans
     netalertx =
     {
       host = "devices";
@@ -519,7 +518,7 @@ let
       dirs = [ (app "${st.state}/netalertx") ];
       auth = true;
     };
-    # Wake-on-LAN buttons for the desktops; hostNetwork for the broadcasts
+    # Wake-on-LAN for the desktops; hostNetwork for broadcasts
     upsnap =
     {
       host = "wake";
@@ -535,7 +534,7 @@ let
       auth = true;
       authSkip = [ "^~ /api/" ];
     };
-    # TV & anime: mounts @bulk@/video so downloads hardlinks to /video/series and /video/animes
+    # TV & anime; mounts @bulk@/video so downloads hardlink
     sonarr =
     {
       host = "sonarr";
@@ -548,7 +547,7 @@ let
       auth = true;
       authSkip = [ "^~ /api/" ];
     };
-    # movies: mounts @bulk@/video so downloads hardlinks to /video/movies
+    # movies; same @bulk@/video mount
     radarr =
     {
       host = "radarr";
@@ -573,20 +572,19 @@ let
       auth = true;
       authSkip = [ "^~ /api/" ];
     };
-    # media requests; users sign in with Jellyfin or Pocket ID
+    # media requests; Jellyfin or Pocket ID sign-in
     seerr =
     {
       host = "requests";
       port = 30120;
       dirs = [ (mine "${st.state}/seerr") ];
     };
-    # alternative browser frontends for jellyfin; stateless, point them at jellyfin's URL
+    # alt jellyfin frontends, stateless
     jellyfin-vue =
     {
       host = "vue";
       port = 30150;
     };
-    # home inventory: belongings, warranties, receipts
     homebox =
     {
       host = "inventory";
@@ -604,7 +602,7 @@ let
       dirs = [ (app "${st.state}/speedtest-tracker") ];
       auth = true;
     };
-    # tracking script and collector must stay public, so no tinyauth; the dashboard has its own login
+    # tracker and collector stay public; the dashboard has its own login
     umami =
     {
       host = "analytics";
@@ -621,14 +619,14 @@ let
         user = "umami";
       };
     };
-    # MQTT for LAN devices and Home Assistant on 1883 (password); Frigate uses the cluster-only 1884
+    # MQTT on 1883 (password) for LAN and HA; Frigate uses cluster-only 1884
     mosquitto =
     {
       secrets = [ "MQTT_PASSWORD" ];
       dirs = [ (app "${st.state}/mosquitto") ];
       lan.tcp = [ 1883 ];
     };
-    # Jellyfin watch stats; point it at http://jellyfin.jellyfin.svc
+    # Jellyfin watch stats (http://jellyfin.jellyfin.svc)
     jellystat =
     {
       host = "jellystat";
@@ -647,7 +645,7 @@ let
       };
       auth = true;
     };
-    # music automation: mounts @bulk@/music, the library navidrome and jellyfin read
+    # music automation on @bulk@/music
     lidarr =
     {
       host = "lidarr";
@@ -660,7 +658,7 @@ let
       auth = true;
       authSkip = [ "^~ /api/" ];
     };
-    # NVR: detection on the Arc GPU, recordings on scratch; cameras go in config.yml on the state dir
+    # NVR on the Arc GPU, recordings on scratch; cameras in config.yml
     frigate =
     {
       host = "nvr";
@@ -673,7 +671,6 @@ let
       extra = [ "intel-gpu" ];
       auth = true;
     };
-    # Convertio alternative: any-to-any file conversion, accounts in the app
     convertx =
     {
       host = "convert";
@@ -683,7 +680,7 @@ let
       dirs = [ (mine "${st.state}/convertx") ];
       auth = true;
     };
-    # location history; phones (OwnTracks, Overland, the Dawarich app) post points with an API key
+    # location history; phone apps post with an API key
     dawarich =
     {
       host = "timeline";
@@ -713,10 +710,10 @@ let
         user = "dawarich";
       };
       oidc.callbacks = [ "/users/auth/openid_connect/callback" ];
-      # phone apps post to /api/v1 and can't pass the challenge
+      # phone apps post to /api/v1, can't pass the challenge
       anubis = false;
     };
-    # flight log on a world map, imports from Flighty, myFlightradar24 and others
+    # flight log; imports Flighty, myFlightradar24 and others
     airtrail =
     {
       host = "flights";
@@ -735,7 +732,7 @@ let
       };
       oidc.callbacks = [ "/login" ];
     };
-    # coding time from the WakaTime plugins (docs/wakapi.md); heartbeats post to /api
+    # coding time from WakaTime plugins (docs/wakapi.md)
     wakapi =
     {
       host = "coding";
@@ -755,7 +752,7 @@ let
       # wakatime-cli can't pass the challenge
       anubis = false;
     };
-    # runs, rides and walks on maps; Garmin and Strava sync
+    # runs, rides and walks; Garmin and Strava sync
     endurain =
     {
       host = "fitness";
@@ -780,7 +777,7 @@ let
       # the phone app and Gadgetbridge use its API
       anubis = false;
     };
-    # listening stats; Navidrome scrobbles in-cluster, other scrobblers post to /apis/listenbrainz
+    # listening stats; scrobbles post to /apis/listenbrainz
     koito =
     {
       host = "fm";
@@ -789,7 +786,7 @@ let
       dirs = [ (app "${st.state}/koito") ];
       anubis = false;
     };
-    # cookie-free web stats; the counter is hit by every visitor, so no anubis or tinyauth
+    # cookie-free web stats; public, so no anubis or tinyauth
     goatcounter =
     {
       host = "stats";
@@ -799,7 +796,7 @@ let
       # its own pages aren't counted
       analytics = false;
     };
-    # lutgen-style palette recolor for photos, GIFs and SVGs
+    # palette recolor for photos, GIFs and SVGs
     recolor =
     {
       host = "recolor";
@@ -817,7 +814,6 @@ let
   oidcSpec = pkgs.writeText "k3s-oidc-sync.json" (builtins.toJSON
   {
     admin = username;
-    # tinyauth's ACL groups
     groups = [ "wheel" ] ++ lib.attrNames (lib.filterAttrs (_: a: a.auth or false && a ? host) enabled);
     apps = lib.mapAttrsToList (n: a:
     {
@@ -836,7 +832,7 @@ let
       (lib.unique (lib.filter (h: h != "@") (lib.attrNames config.proxy.hosts)
         ++ lib.filter (h: !lib.hasPrefix "*" h) cfg.dnsOnly));
 
-  # AdGuard rewrites: the apex and every proxied name, dnsOnly ones too ("*.mc" covers <label>.mc)
+  # AdGuard rewrites: apex and every proxied name, dnsOnly too
   rewrites = lib.optionals (cfg.lanAddress != null)
     (map (d: "\n        - domain: \"${d}\"\n          answer: ${cfg.lanAddress}\n          enabled: true")
       ([ config.proxy.domain ]
@@ -864,28 +860,27 @@ let
     usergid = config.ids.gids.users;
     render = config.ids.gids.render;
     gpu = cfg.gpuResource;
-    # AdGuard's rewrites list, as YAML
     "adguard.rewrites" = lib.concatStrings rewrites;
-    # Unbound on the host (AdGuard shares its network), else the DoH resolvers that are also its fallback
+    # host Unbound (shared network), else the DoH fallbacks
     "adguard.upstreams" = lib.concatMapStrings (u: "\n        - ${u}")
       (if config.lanServices.unbound.enable then [ "127.0.0.1:${toString config.lanServices.unbound.port}" ]
        else [ "https://one.one.one.one/dns-query" "https://dns.quad9.net/dns-query" ]);
     # what NetAlertX and UpSnap scan
     lanSubnet = lan.subnet;
     lanInterface = config.lanServices.interface;
-    # AdGuard's DoT/DoQ cert: NixOS ACME's directory, read by nginx's group (see the adguard manifest)
+    # AdGuard's DoT/DoQ cert from NixOS ACME, nginx's group
     certdir = "/var/lib/acme/${config.proxy.domain}";
     nginxgid = config.ids.gids.nginx;
     lanAddress = if cfg.lanAddress != null then cfg.lanAddress else "127.0.0.1";
     inherit (st) state cache scratch bulk;
-    # the recolor pod's ConfigMap, indented for the block scalar in manifests/recolor.yaml
+    # recolor ConfigMap, indented for manifests/recolor.yaml
     "recolor.py" = lib.concatStringsSep "\n    " (lib.splitString "\n" (builtins.readFile ./recolor/recolor.py));
     "recolor.presets" = lib.concatStringsSep "\n    " (lib.splitString "\n" (builtins.readFile recolorPresets));
     "presets.checksum" = builtins.hashFile "sha256" recolorPresets;
     # host services glance lists, behind the same nginx
     "metrics.host" = "${config.monitoring.metricsHost}.${config.proxy.domain}";
     "disks.host" = "${config.monitoring.disksHost}.${config.proxy.domain}";
-    # one theme CSS per scheme in lib/themes.nix, the only ones offered; the host's own scheme is the default
+    # a CSS per lib/themes.nix scheme; the host's is the default
     "forgejo.themes" = forgejoThemes;
     "forgejo.logo" = forgejoLogo;
     "forgejo.uiThemes" = lib.concatStringsSep "," (lib.attrNames themeTable);
@@ -899,7 +894,7 @@ let
     "${n}.port" = a.port;
   }) apps;
 
-  # Glance's monitor widgets from glance-tiles.nix, as YAML for the widgets list in manifests/glance.yaml
+  # glance-tiles.nix monitors, as YAML for manifests/glance.yaml
   glanceTiles = import ./glance-tiles.nix;
   glanceSite = n: t:
     let
@@ -914,7 +909,6 @@ let
     + lib.optionalString (t ? altStatus)
       "                    alt-status-codes: [${lib.concatMapStringsSep ", " toString t.altStatus}]\n"
     + "                    icon: ${t.icon}\n";
-  # disabled apps drop out
   glanceShown = n: glanceTiles.tiles.${n} ? url || (enabled.${n} or { }) ? host;
   glanceGroup = g: glanceMonitor g.title g.tiles;
   glanceMonitor = title: names:
@@ -922,7 +916,7 @@ let
     in lib.optionalString (shown != [ ])
       ("              - type: monitor\n                title: ${title}\n                cache: 1m\n                sites:\n"
         + lib.concatMapStrings (n: glanceSite n glanceTiles.tiles.${n}) shown);
-  # apps with a host and no tile yet: named after themselves until glance-tiles.nix has them
+  # hosted apps without a tile, named after themselves
   glanceNew = lib.filter (n: n != "glance" && !(glanceTiles.tiles ? ${n})) (lib.attrNames proxied);
   glanceVars =
   {
@@ -947,7 +941,7 @@ let
 
   lanPorts = proto: lib.concatLists (lib.mapAttrsToList (_: a: a.lan.${proto} or [ ]) enabled);
 
-  # one preset per theme in lib/themes.nix: its base16 palette, primary applied as in modules/theme/stylix.nix
+  # a preset per lib/themes.nix theme, primary as in stylix.nix
   recolorPresets = pkgs.runCommand "recolor-presets.json"
   {
     nativeBuildInputs = [ pkgs.yq-go pkgs.jq ];
@@ -961,7 +955,7 @@ let
             | {(${builtins.toJSON name}): [.base00, .base01, .base02, .base03, .base04, .base05, .base06, .base07, .base08, .base09, .base0A, .base0B, .base0C, .base0D, .base0E, .base0F]}' \
         > parts/${name}.json
     '') themeTable)}
-    # every other base16 scheme Stylix ships, under its own name
+    # the rest of Stylix's base16 schemes
     for f in ${pkgs.base16-schemes}/share/themes/*.yaml; do
       name=$(basename "$f" .yaml)
       case " ${lib.concatStringsSep " " (lib.attrNames themeTable)} " in
@@ -1005,7 +999,6 @@ in
       description = "Device plugin resource Jellyfin asks for: i915 for Arc A-series, xe for B-series.";
     };
 
-    # for other modules
     onFailure = lib.mkOption
     {
       type = lib.types.listOf lib.types.str;
@@ -1082,7 +1075,7 @@ in
       }
     ];
 
-    # what the NixOS default gives the first user, pinned: pods run as it
+    # NixOS's default first-user uid, pinned: pods run as it
     users.users.${username}.uid = lib.mkDefault 1000;
 
     services.k3s =
@@ -1094,8 +1087,8 @@ in
         name = "app-${name}";
         value.source = manifest name;
       }) manifests)
-      # split-horizon in the cluster: pods resolve proxied hosts to lanAddress (no hairpin)
-      # (own .server block, so CoreDNS does not duplicate NodeHosts)
+      # split-horizon: pods resolve proxied hosts to lanAddress
+      # own .server block, so NodeHosts isn't duplicated
       // lib.optionalAttrs (cfg.lanAddress != null)
       {
         coredns-custom.content =
@@ -1183,8 +1176,8 @@ in
       };
     };
 
-    # Pocket ID clients, groups and <app>-oidc Secrets from oidcSpec; runs before pruning,
-    # which would otherwise take the old sealed Secrets along
+    # Pocket ID clients, groups, <app>-oidc Secrets; before pruning,
+    # which would drop the old sealed Secrets
     systemd.services.k3s-oidc-sync = lib.mkIf (enabled ? pocket-id)
     {
       wantedBy = [ "multi-user.target" ];

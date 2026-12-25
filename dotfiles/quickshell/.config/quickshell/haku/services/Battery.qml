@@ -5,17 +5,16 @@ import Quickshell.Bluetooth
 import Quickshell.Io
 import Quickshell.Services.UPower
 
-// battery from UPower, plus a charge sample a minute saved across reboots
+// UPower battery, plus a per-minute charge history kept across reboots
 Singleton {
     id: root
 
-    // null without a laptop battery; the rest then stays at its defaults
+    // null without a laptop battery
     readonly property var device: UPower.devices.values.find(d => d.isLaptopBattery) ?? null
     readonly property bool present: device !== null
 
-    // gadgets with a charge of their own: Bluetooth ones that report it, and phones
-    // through KDE Connect. [{ kind: "bt" | "phone", name, icon, charge 0..100,
-    // charging, detail, id }], the lowest first
+    // gadgets with their own charge (Bluetooth, KDE Connect phones):
+    // [{ kind: "bt" | "phone", name, icon, charge 0..100, charging, detail, id }], lowest first
     readonly property var gadgets: Bluetooth.devices.values
         .filter(d => d.connected && d.batteryAvailable)
         .map(d => ({ kind: "bt", name: d.name, icon: Icons.btDevice(d.icon), charge: Math.round(d.battery * 100), charging: false, detail: "Bluetooth", id: d.address }))
@@ -29,10 +28,9 @@ Singleton {
     readonly property int state: device?.state ?? UPowerDeviceState.Unknown
     readonly property bool charging: state === UPowerDeviceState.Charging || state === UPowerDeviceState.PendingCharge
     readonly property bool full: state === UPowerDeviceState.FullyCharged
-    // wear: full capacity against design, 0..100
+    // wear: full vs design capacity, 0..100
     readonly property bool healthSupported: (device?.healthPercentage ?? 0) > 0
     readonly property int health: Math.round(device?.healthPercentage ?? 0)
-    // watts in or out, Wh now and when full
     readonly property real rate: Math.abs(device?.changeRate ?? 0)
     readonly property real energy: device?.energy ?? 0
     readonly property real capacity: device?.energyCapacity ?? 0
@@ -42,16 +40,14 @@ Singleton {
         : device?.timeToEmpty > 0 ? duration(device.timeToEmpty) + " left"
         : "On battery"
 
-    // "3 h 12 min", "45 min"
     function duration(seconds) {
         const m = Math.round(seconds / 60)
         const h = Math.floor(m / 60)
         return h > 0 ? h + " h " + (m % 60) + " min" : m + " min"
     }
 
-    // --- history ---------------------------------------------------------
     readonly property int hours: 6
-    // the graph's resolution: one point per bucket, the latest sample in it
+    // one point per bucket, its latest sample
     readonly property int bucketSeconds: 120
     readonly property int bucketCount: hours * 3600 / bucketSeconds
 
@@ -59,8 +55,7 @@ Singleton {
     property var samples: []
     property bool loaded: false
 
-    // percent per bucket, oldest first; null where the laptop was off or
-    // the shell wasn't running
+    // percent per bucket, oldest first; null while off or the shell wasn't running
     readonly property var history: {
         const now = clock.now
         const out = new Array(bucketCount).fill(null)
@@ -76,7 +71,7 @@ Singleton {
         const now = Math.floor(Date.now() / 1000)
         const cutoff = now - hours * 3600
         const kept = samples.filter(s => s[0] >= cutoff)
-        // a fresh reading within half a minute replaces the last one
+        // a reading within half a minute replaces the last
         if (kept.length && now - kept[kept.length - 1][0] < 30) kept.pop()
         kept.push([now, percent, charging])
         samples = kept
@@ -96,7 +91,7 @@ Singleton {
         triggeredOnStart: true
         onTriggered: root.sample()
     }
-    // and right away when the level or charger changes
+    // and at once on level or charger changes
     onPercentChanged: sample()
     onChargingChanged: sample()
 
@@ -113,7 +108,6 @@ Singleton {
             }
             root.loaded = true
         }
-        // first run: nothing yet
         onLoadFailed: root.loaded = true
     }
 }

@@ -1,6 +1,5 @@
-# The user's programs, in users.users.<name>.packages; their config is the stowed dotfiles/
-# (docs/dotfiles.md). The flake's packages.<system>.desktop and .headless are these same lists,
-# for `nix profile` on another OS.
+# The user's programs; config is the stowed dotfiles/ (docs/dotfiles.md). The flake's
+# packages.<system>.desktop and .headless are these lists, for `nix profile` elsewhere.
 {
   config,
   inputs,
@@ -26,14 +25,13 @@ let
     inherit (browsers) sine;
   };
 
-  # its config is the stowed dotfiles/nvim
   nvim = import ../../../packages/nvim.nix
   {
     inherit lib pkgs llm;
     ollamaPort = config.services.ollama.port;
   };
 
-  # cowsay and cowthink roll a random cow every time
+  # random cow every time
   cowsay = pkgs.symlinkJoin
   {
     name = "cowsay-random";
@@ -46,7 +44,7 @@ let
     '';
   };
 
-  # libva for VA-API: without it HEVC videos play audio over a frozen thumbnail
+  # libva for VA-API: without it HEVC plays audio over a frozen frame
   equibop = pkgs.symlinkJoin
   {
     name = "equibop-vaapi";
@@ -69,7 +67,7 @@ let
     '';
   };
 
-  # SVG cursors, sharp at any scale, for Hyprland; the xcursor theme is for everything else
+  # SVG cursors for Hyprland; xcursor for everything else
   bibataHyprcursor = pkgs.stdenvNoCC.mkDerivation
   {
     pname = "bibata-hyprcursor";
@@ -86,10 +84,9 @@ let
     '';
   };
 
-  # every machine: the shell and its tools
   cli = with pkgs;
   [
-    # the dotfiles: stow links them, `theme` (python) renders them
+    # stow links dotfiles, `theme` renders them
     stow
     python3
     assets
@@ -103,7 +100,7 @@ let
     fzf
     git
     gnupg
-    # gpg-agent's, through ~/.local/bin/pinentry
+    # gpg-agent's, via ~/.local/bin/pinentry
     pinentry-curses
     gpg-tui
     jujutsu
@@ -113,10 +110,9 @@ let
     lazyssh
     netspd
     ripgrep
-    # the prompt; its config is the stowed dotfiles/starship
     starship
     tmux
-    # the WakaTime plugins (nvim, fish) send through it to Wakapi
+    # WakaTime plugins (nvim, fish) send to Wakapi through it
     wakatime-cli
     (yazi.override { extraPackages = [ glow lazygit ouch starship wl-clipboard ]; })
 
@@ -137,7 +133,7 @@ let
     bastet nsnake moon-buggy ninvaders _2048-in-terminal nudoku tty-solitaire ttyper
   ];
 
-  # the toolchains, Neovim's language servers and the big apps: about 20 GB the live ISO leaves out
+  # toolchains, language servers and big apps: ~20 GB the live ISO leaves out
   heavy = with pkgs;
   [
     nvim
@@ -145,9 +141,9 @@ let
     # toolchains
     gcc gnumake cmake ninja gdb clang-tools ghc cabal-install cargo rustc zig go dotnet-sdk_10
     jdk gradle maven kotlin
-    # C and C++: bear writes compile_commands.json for a Makefile project (`bear -- make`)
+    # bear writes compile_commands.json for Makefiles (`bear -- make`)
     meson pkg-config bear valgrind
-    # vcpkg (docs/cpp.md); its autotools ports (libsodium, …) need these from the system
+    # vcpkg (docs/cpp.md); its autotools ports need these
     vcpkg autoconf autoconf-archive automake libtool gnum4
     golangci-lint gotools
 
@@ -165,24 +161,23 @@ let
 
   desktop = with pkgs;
   [
-    # more tools
     ouch pigz hyperfine tokei license-generator tree-sitter onefetch serie glow tldr bottom cava
 
-    # the session: Hyprland's daemons, the bar and the shell
+    # the session: Hyprland daemons, bar and shell
     quickshell hyprlock hypridle hyprpaper hyprsunset hyprpolkitagent hyprshade
     pyprland cliphist wl-clipboard wl-clip-persist bibataHyprcursor lutgen
     (import ../../../packages/haku-calendar.nix { inherit pkgs; })
     (import ../../../packages/catppuccin-userstyles.nix { inherit inputs pkgs; })
 
-    # what the scripts in ~/.local/bin call
+    # called by ~/.local/bin scripts
     wl-screenrec pulseaudio libnotify jq procps socat imagemagick grim slurp wayfreeze satty
     xdg-utils rsync openssh gawk file iproute2 crudini
-    # and what the bar and binds call
+    # and by the bar and binds
     brightnessctl ddcutil hyprland-guiutils
-    # it lives in libexec, which the user profile doesn't link
+    # it's in libexec, which the profile doesn't link
     (writeShellScriptBin "hyprpolkitagent" ''exec ${hyprpolkitagent}/libexec/hyprpolkitagent "$@"'')
 
-    # look: GTK, icons, cursors (Qt is the qt module below)
+    # look: GTK, icons, cursors (Qt in the qt module)
     adw-gtk3 bibata-cursors
     (papirus-icon-theme.override { color = themeTable.${themeName}.folder; })
 
@@ -202,18 +197,18 @@ let
     syncthing
     syncthingtray
   ]
-  # plain Neovim on the live ISO; the full one comes with the install
+  # plain Neovim on the live ISO
   ++ (if config.userPackagesLean then [ pkgs.neovim ] else heavy)
   ++ toys
   ++ lib.optionals gaming [ prismlauncher ];
 
-  # Hyprland's plugins, built for this Hyprland; hyprland.lua loads them from /etc/hypr-plugins
+  # Hyprland plugins for this Hyprland, loaded from /etc/hypr-plugins
   hyprPlugins = pkgs.symlinkJoin
   {
     name = "hyprland-plugins";
     paths = with pkgs.hyprlandPlugins;
     [
-      # hyprtasking: off until it builds against Hyprland 0.57 (raybbian/hyprtasking#140)
+      # hyprtasking: off until it builds on Hyprland 0.57 (raybbian/hyprtasking#140)
       hyprfocus
       borders-plus-plus
     ];
@@ -234,27 +229,26 @@ in
     {
       userPackages = cli ++ lib.optionals (!headless) desktop;
       users.users.${username}.packages = config.userPackages;
-      # the user profile links only these from share/; dotfiles/install.sh reads the assets there
+      # the profile links only these from share/; dotfiles/install.sh reads assets there
       environment.pathsToLink = [ "/share/dotfiles-assets" ];
-      # the stowed scripts, headless too: git's no-binaries hook is one; on desktops also
-      # for Hyprland's binds and the bar (no login shell sets PATH there)
+      # stowed scripts, headless too (git's no-binaries hook); on desktops also for
+      # Hyprland binds and the bar, where no login shell sets PATH
       environment.localBinInPath = true;
     }
     (lib.mkIf (!headless)
     {
-      # a fixed path, so a session started before the switch finds them too
+      # fixed path, so sessions from before the switch find them
       environment.etc."hypr-plugins".source = "${hyprPlugins}/lib";
-      # Stylix turns on qt5ct but looks its style up under "qt5ct", not "qtct", and gets none;
-      # Kvantum is what dotfiles/qt configures
+      # Stylix enables qt5ct but looks under "qt5ct", not "qtct"; Kvantum is what dotfiles/qt sets
       qt.style = lib.mkForce "kvantum";
     })
     (lib.mkIf (!headless && !config.userPackagesLean)
     {
       environment.variables =
       {
-        # vcpkg's wrapper sets it only for itself; the CMake toolchain file is found through it
+        # vcpkg's wrapper sets it only for itself; the CMake toolchain needs it
         VCPKG_ROOT = "${pkgs.vcpkg}/share/vcpkg";
-        # aclocal on Nix finds only automake's own macros; vcpkg's autotools ports need these
+        # Nix's aclocal finds only automake's macros; vcpkg's autotools ports need these
         ACLOCAL_PATH = "${pkgs.autoconf-archive}/share/aclocal:${pkgs.libtool}/share/aclocal";
       };
     })

@@ -4,17 +4,15 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 
-// Things worth a heads-up, each said once until it clears (they come through the
-// shell's own notifications, so they drop out of the island):
-//   GPU memory over 90%: the desktop needs some of it, and a full card once took
-//     Hyprland down. Names what Ollama has loaded, with a button to let it go.
+// Heads-ups, each once until cleared (via the shell's notifications):
+//   GPU memory over 90% (a full card once took Hyprland down): names Ollama's loaded
+//     models, with a button to free them.
 //   a gadget (the phone, headphones) below 15% and not charging
 //   rain starting within the hour, while it's dry now
 //   50 minutes at the screen without a break (five minutes away), then every 30
 Singleton {
     id: root
 
-    // --- GPU memory -----------------------------------------------------------------
     readonly property real vram: Stats.vramTotalGiB > 0 ? Stats.vramUsedGiB / Stats.vramTotalGiB : 0
     readonly property bool gpuHigh: vram >= 0.9
     readonly property int vramPercent: Math.round(vram * 100)
@@ -28,7 +26,7 @@ Singleton {
     }
     onVramChanged: if (vram < 0.8) gpuWarned = false
 
-    // what Ollama holds, then the notice; "Free the GPU" unloads every model
+    // Ollama's models, then the notice; "Free the GPU" unloads all
     Process {
         id: gpuNotice
         command: ["sh", "-c", `
@@ -49,7 +47,6 @@ Singleton {
             fi`, "sh", String(root.vramPercent)]
     }
 
-    // --- gadget batteries ---------------------------------------------------------------
     property var lowWarned: ({})
     Connections {
         target: Battery
@@ -68,7 +65,6 @@ Singleton {
         }
     }
 
-    // --- rain -------------------------------------------------------------------------
     property bool rainWarned: false
     readonly property int rainIn: Weather.rainIn
     onRainInChanged: {
@@ -81,9 +77,8 @@ Singleton {
         }
     }
 
-    // --- breaks -----------------------------------------------------------------------
-    // minutes of use since the last break; five minutes without input is one, even with
-    // a video inhibiting idle. Game mode doesn't count.
+    // minutes since the last break (five minutes without input, even with idle inhibited);
+    // game mode doesn't count
     property int worked: 0
     IdleMonitor {
         id: away

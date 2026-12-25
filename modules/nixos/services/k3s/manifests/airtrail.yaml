@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # flight log and map. The first visit creates the owner; Pocket ID once oidc-sync has made airtrail-oidc
 apiVersion: v1
 kind: Namespace

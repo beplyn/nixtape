@@ -4,8 +4,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import qs.services
 
-// Focus tab: the todo list. Type and Enter adds; click the box to tick one off;
-// the bin on hover removes it.
+// Todos: type and Enter adds, click the box to tick, the bin on hover removes.
 ColumnLayout {
     id: root
 
@@ -39,7 +38,6 @@ ColumnLayout {
         }
     }
 
-    // the new one
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: 34

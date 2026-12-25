@@ -1,6 +1,6 @@
 #version 440
-// The new wallpaper burning in through cloudy noise, an accent glow on the edge
-// (wallpapers/WallTransition). Built with ./build.sh, which writes dissolve.frag.qsb.
+// New wallpaper burning in through cloudy noise with an accent edge glow
+// (WallTransition). ./build.sh writes dissolve.frag.qsb.
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
 layout(std140, binding = 0) uniform buf {
@@ -28,7 +28,7 @@ float fbm(vec2 p) {
 void main() {
     vec2 uv = qt_TexCoord0;
     float n = fbm(uv * size / 220.0);
-    // a little past both ends, so it starts empty and ends whole
+    // slightly past both ends: starts empty, ends whole
     float d = n - (progress * 1.3 - 0.15);
     float shown = 1.0 - smoothstep(-0.015, 0.0, d);
     float rim = (1.0 - smoothstep(0.0, 0.035, abs(d))) * (1.0 - progress * progress);

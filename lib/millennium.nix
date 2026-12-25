@@ -1,4 +1,3 @@
-# steam wrapped with millennium from nixpkgs
 final: prev:
 let
   millennium = final.millennium;

@@ -7,7 +7,7 @@
 }:
 
 let
-  # kitten or wezterm, whichever the terminal provides on PATH
+  # kitten or wezterm, whichever the terminal provides
   icat = pkgs.writeShellApplication
   {
     name = "icat";
@@ -21,7 +21,7 @@ let
   };
 in
 {
-  # a folder's .envrc (`use flake`) loads its dev shell on cd; nix-direnv caches it
+  # .envrc (`use flake`) loads its dev shell on cd; nix-direnv caches it
   programs.direnv =
   {
     enable = true;
@@ -43,7 +43,7 @@ in
       ".." = "cd ..";
       "..." = "cd ../..";
     }
-    # one per theme: `rose-pine` -> rebuild rose-pine
+    # `rose-pine` -> rebuild rose-pine
     // lib.genAttrs themes (t: "rebuild ${t}");
     shellAliases =
     {
@@ -79,7 +79,7 @@ in
     enableFishIntegration = true;
   };
 
-  # typo fixes: closest match, `f` for the last command, ctrl-x ctrl-x for this one
+  # typo fixes: `f` for the last command, ctrl-x ctrl-x for this one
   programs.pay-respects =
   {
     enable = true;

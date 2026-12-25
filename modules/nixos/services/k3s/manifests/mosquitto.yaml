@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # MQTT broker: LAN devices and Home Assistant on 1883 with a password (user mqtt, mosquitto secret);
 # Frigate uses the cluster-only 1884 listener, which has no LAN port and needs no login
 apiVersion: v1

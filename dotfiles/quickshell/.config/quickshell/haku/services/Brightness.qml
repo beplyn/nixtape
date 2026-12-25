@@ -10,9 +10,9 @@ Singleton {
     property string device: ""
     property int max: 0
     property int current: 0
-    // i2c buses of the monitors ddcutil found, when there is no backlight
+    // monitors' i2c buses from ddcutil, without a backlight
     property var buses: []
-    // a level is known; the OSD skips the first one
+    // a level is known; the OSD skips the first
     property bool ready: false
     readonly property bool ddc: device === "" && buses.length > 0
     readonly property bool available: (device !== "" || ddc) && max > 0
@@ -49,7 +49,7 @@ Singleton {
         }
     }
 
-    // sysfs doesn't emit change events, so poll; keybinds change it too.
+    // sysfs emits no change events, so poll; keybinds change it too
     FileView {
         id: level
         path: root.available && !root.ddc ? "/sys/class/backlight/" + root.device + "/brightness" : ""
@@ -63,8 +63,7 @@ Singleton {
         onTriggered: level.reload()
     }
 
-    // --- DDC/CI: the slider drives every external monitor ------------------
-    // slow, so read once and batch writes while sliding
+    // slow: read once, batch writes while sliding
 
     Process {
         id: ddcDetect
@@ -80,8 +79,7 @@ Singleton {
         }
     }
 
-    // --brief: "VCP 10 C <current> <max>"; the first monitor's scale is
-    // used for all of them
+    // --brief: "VCP 10 C <current> <max>"; the first monitor's scale is used for all
     Process {
         id: ddcGet
         command: [Theme.bin.ddcutil, "--bus", root.buses[0] ?? "", "getvcp", "10", "--brief"]
@@ -96,7 +94,7 @@ Singleton {
         }
     }
 
-    // one monitor at a time, the newest level only
+    // one monitor at a time, newest level only
     property var queue: []
     Timer {
         id: ddcSet

@@ -3,12 +3,12 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// The pickers: a colour off the screen, text out of a region (OCR), and emoji
-// (the launcher's ":" mode). Each copies its result and says so.
+// Pickers: screen colour, OCR of a region, emoji (launcher ":"). Each copies and
+// notifies.
 Singleton {
     id: root
 
-    // the last picked colours, newest first: ["#rrggbb", ...]
+    // recent colours, newest first: ["#rrggbb", ...]
     property var colours: []
     property bool busy: picker.running || ocr.running
 
@@ -20,7 +20,6 @@ Singleton {
         Quickshell.execDetached([Theme.bin.wlCopy, "--", text])
     }
 
-    // --- colour -------------------------------------------------------------
     function pickColour() {
         Panels.close()
         if (!picker.running) picker.running = true
@@ -57,7 +56,6 @@ Singleton {
         }
     }
 
-    // --- text out of a region -------------------------------------------------
     function ocrRegion() {
         Panels.close()
         if (!ocr.running) ocr.running = true
@@ -65,7 +63,7 @@ Singleton {
 
     Process {
         id: ocr
-        // English, and Hungarian when its data is there; nothing when slurp is cancelled
+        // English, plus Hungarian if installed; nothing when slurp is cancelled
         command: ["sh", "-c",
             "command -v " + Theme.bin.tesseract + " >/dev/null || { echo '!missing'; exit; }; "
             + "langs=$(" + Theme.bin.tesseract + " --list-langs 2>/dev/null | grep -xE 'eng|hun' | paste -sd+); "
@@ -85,13 +83,12 @@ Singleton {
         }
     }
 
-    // --- emoji ------------------------------------------------------------
     function emoji() {
         Launcher.preset = ":"
         Launcher.charmsFirst = false
         Panels.open("launcher")
     }
-    // the same list, kaomoji and symbols first (launcher/charms.tsv)
+    // same list, kaomoji and symbols first (launcher/charms.tsv)
     function charms() {
         Launcher.preset = ":"
         Launcher.charmsFirst = true

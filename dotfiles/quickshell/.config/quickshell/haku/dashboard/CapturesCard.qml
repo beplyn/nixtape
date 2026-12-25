@@ -6,8 +6,7 @@ import Quickshell
 import Quickshell.Widgets
 import qs.services
 
-// Home, middle: the latest screenshots as thumbnails and the latest recordings.
-// Click opens one; right click copies a screenshot back to the clipboard.
+// Latest screenshots and recordings. Click opens; right click copies a screenshot.
 Pane {
     id: root
 
@@ -45,7 +44,6 @@ Pane {
         return Math.floor(h / 24) + "d ago"
     }
 
-    // the last four screenshots
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.gapSm
@@ -103,7 +101,6 @@ Pane {
         }
     }
 
-    // the last two recordings
     Repeater {
         model: Math.min(2, clips.count)
 

@@ -1,8 +1,8 @@
-# The plugins: luarocks.org rocks by version, the rest from git (rocks-git, newest tag).
-# Each one's config is lua/plugins/<name>.lua (name minus .nvim / nvim-). event / cmd / ft /
-# keys load a plugin late (rocks-lazy); DeferredUIEnter is just after the first screen.
+# Plugins: luarocks.org rocks by version, the rest from git (rocks-git). Config in
+# lua/plugins/<name>.lua. event / cmd / ft / keys lazy-load (rocks-lazy);
+# DeferredUIEnter is just after the first screen.
 
-# treesitter parsers, added as their filetypes are opened
+# treesitter parsers, added as filetypes open
 import = ["parsers.toml"]
 
 [rocks]
@@ -18,18 +18,18 @@ import = ["parsers.toml"]
 "mini.base16" = "0.18.0"
 "mini.icons" = "0.18.0"
 "snacks.nvim" = "2.31.0"
-# the bars and the cursor trail come just after the first screen
+# bars and cursor trail just after the first screen
 "bufferline.nvim" = { version = "4.9.1", event = "DeferredUIEnter" }
 
-# completion and LSP (the servers come from Nix)
+# completion and LSP (servers from Nix)
 nvim-lspconfig = "2.12.0"
 "conform.nvim" = { version = "9.1.0", event = "BufWritePre", cmd = "ConformInfo" }
 "trouble.nvim" = { version = "3.7.1", cmd = "Trouble" }
 
-# navigation (the picker and explorer are snacks')
+# navigation (picker and explorer are snacks')
 "which-key.nvim" = { version = "3.17.0", event = "DeferredUIEnter" }
 
-# editing (commenting is Neovim's own gc; indent guides and word highlights are snacks')
+# editing (comments are Neovim's gc; indent guides and word highlights snacks')
 nvim-autopairs = { version = "0.10.0", event = "InsertEnter" }
 nvim-treesitter-context = { version = "1.0.0", cmd = "TSContext" }
 "nvim-surround" = { version = "4.0.5", event = "DeferredUIEnter" }
@@ -42,8 +42,7 @@ auto-session = "2.5.1"
 "flash.nvim" = { version = "2.1.0", event = "DeferredUIEnter" }
 "todo-comments.nvim" = { version = "1.5.0", event = ["BufReadPost", "BufNewFile"] }
 
-# Rust: rust-analyzer, runnables, debugging, neotest's adapter, single files. Lazy by itself
-# (it starts on a Rust buffer)
+# Rust: rust-analyzer, runnables, debugging, neotest adapter. Lazy by itself
 rustaceanvim = "9.2.4"
 
 # tests and debugging
@@ -53,25 +52,25 @@ neotest-zig = "1.4.0"
 neotest-golang = "2.9.0"
 nvim-dap = { version = "0.10.0", cmd = ["DapToggleBreakpoint", "DapContinue", "DapStepOver", "DapStepInto", "DapStepOut", "DapTerminate"] }
 nvim-dap-ui = { version = "4.0.0", cmd = ["DapToggleBreakpoint", "DapContinue", "DapStepOver", "DapStepInto", "DapStepOut", "DapTerminate"] }
-# just after start-up rather than on its commands: its setup (lua/plugins/overseer.lua) has to
-# have run before :checkhealth looks at it
+# after start-up, not on its commands: lua/plugins/overseer.lua must run before
+# :checkhealth looks
 "overseer.nvim" = { version = "2.1.0", event = "DeferredUIEnter" }
 
-# a nvim (or git commit) run in a terminal opens its file here, not a Neovim inside this one.
-# Not lazy: the inner one has to hand the file over before it starts properly
+# nvim (or git commit) in a terminal opens its file here. Not lazy: the inner one
+# hands over before it fully starts
 "flatten.nvim" = "0.5.1"
 
-# discord rich presence; kept at the version of Nix's server (vimPlugins.cord-nvim)
+# discord presence, at the version of Nix's server (vimPlugins.cord-nvim)
 "cord.nvim" = { version = "2.3.29", pin = true, event = "DeferredUIEnter" }
 
-# Not on luarocks.org: from git (rocks-git), each pinned to a commit or tag. `pin` keeps
-# `rebuild --update` off them: rocks-git's update rewrites an entry without its event / cmd and
-# picks the newest tag (nvim-treesitter's is from the old master branch). Bump `rev` by hand.
+# From git (rocks-git), pinned to a commit or tag. `pin` keeps `rebuild --update` off:
+# its update drops event / cmd and picks the newest tag (nvim-treesitter's is the old
+# master). Bump `rev` by hand.
 [plugins."blink.cmp"]
-# its rock wants friendly-snippets, which luarocks.org doesn't have. Not lazy: the LSP
+# its rock wants friendly-snippets, missing on luarocks.org. Not lazy: LSP
 # capabilities come from it, and it defers its own work
 git = "saghen/blink.cmp"
-# v2 (its main branch) needs blink.lib and a new config; this one is written for v1
+# v2 needs blink.lib and a new config; written for v1
 rev = "v1.10.2"
 pin = true
 
@@ -100,8 +99,7 @@ rev = "ddff8bd3eccedf043bd73f5bf89cf90d2d6d8105"
 pin = true
 cmd = "IncRename"
 
-# Java debugging through jdtls; `opt`: lua/plugins/dap.lua packadds it when nvim-dap loads.
-# luarocks.org's rock (0.2.0) is from 2022
+# Java debugging via jdtls; `opt`: dap.lua packadds it. luarocks.org's rock is from 2022
 [plugins.nvim-jdtls]
 git = "mfussenegger/nvim-jdtls"
 rev = "6e9d953f0b82bccdb834cfde0e893f3119c22592"
@@ -113,23 +111,23 @@ git = "alfaix/neotest-gtest"
 rev = "9e8031a8751e0ecd7d673a7abc48671b66e3be85"
 pin = true
 
-# treesitter's indentexpr and queries; the parsers themselves are rocks (rocks-treesitter).
-# A commit on main: its tags (v0.10.0) are from the archived master branch
+# indentexpr and queries; parsers are rocks (rocks-treesitter). A main commit: the
+# tags are from the archived master
 [plugins.nvim-treesitter]
 git = "nvim-treesitter/nvim-treesitter"
 branch = "main"
 rev = "feafc7bc77acdd9b9cb27b1c9a5f511940957130"
 pin = true
 
-# af / if, ]f and the like (lua/plugins/treesitter-textobjects.lua); main, like nvim-treesitter
+# af / if, ]f and the like; main, like nvim-treesitter
 [plugins.nvim-treesitter-textobjects]
 git = "nvim-treesitter/nvim-treesitter-textobjects"
 branch = "main"
 rev = "5c7b0263797dfd1bd6202f2b219f3b53a80b2187"
 pin = true
 
-# coding time to Wakapi (docs/wakapi.md); wakatime-cli and ~/.wakatime.cfg come from Nix and
-# dotfiles/wakatime. Not lazy: it counts from the first buffer
+# coding time to Wakapi (docs/wakapi.md); wakatime-cli and ~/.wakatime.cfg from Nix and
+# dotfiles/wakatime. Not lazy: counts from the first buffer
 [plugins.vim-wakatime]
 git = "wakatime/vim-wakatime"
 rev = "12.0.0"

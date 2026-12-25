@@ -7,10 +7,9 @@ import Quickshell.Io
 import Quickshell.Wayland
 import qs.services
 
-// Super+T: the layouts side by side, each drawn with this workspace's windows, and
-// the next one applied to the focused workspace only (a workspace rule; a Hyprland
-// reload resets them). A click picks one; under them are the chosen layout's own
-// settings, also for this workspace only. It fades out on its own unless hovered.
+// Super+T: the layouts side by side, previewed with this workspace's windows; picks one
+// for the focused workspace only (a workspace rule, reset by reload). Its settings sit
+// below. Fades out unless hovered.
 Scope {
     id: root
 
@@ -20,17 +19,16 @@ Scope {
         { name: "master", title: "Master", hint: "one big, the rest stacked" }
     ]
     property string current: ""
-    // the focused workspace's id, which apply() targets
     property int workspace: -1
     // master:orientation and scrolling:column_width on the focused workspace
     property string orientation: "left"
     property real columnWidth: 0.5
-    // what was picked per workspace id; the rest use Hyprland's global values
+    // picks per workspace id; others use the global values
     property var orientations: ({})
     property var columnWidths: ({})
     property bool open: false
 
-    // windows on the focused workspace, for the previews (1 to 4)
+    // focused workspace's windows for the previews (1 to 4)
     readonly property int windows: Math.max(1, Math.min(4,
         Wm.windowsOn(Hyprland.focusedWorkspace).filter(t => !(t.lastIpcObject?.floating ?? false)).length))
 
@@ -42,7 +40,7 @@ Scope {
         root.hypr("hl.workspace_rule({ workspace = \"" + root.workspace + "\", layout = \"" + name + "\" })")
         hide.restart()
     }
-    // layout sent again with it, so the workspace is laid out anew
+    // resent layout, so the workspace is laid out again
     function setOrientation(o) {
         root.orientation = o
         root.orientations[root.workspace] = o
@@ -58,7 +56,7 @@ Scope {
         hide.restart()
     }
 
-    // shown: the next layout; already showing: the one after
+    // shown: next layout; showing: the one after
     function next() {
         if (!root.open) {
             read.next = true
@@ -72,7 +70,7 @@ Scope {
     Process {
         id: read
         property bool next: false
-        // one JSON object per line: the focused workspace, then the options
+        // JSON per line: focused workspace, then options
         command: ["sh", "-c", [Theme.bin.hyprctl + " activeworkspace -j | tr -d '\\n'; echo"]
             .concat(["master:orientation", "scrolling:column_width"]
                 .map(o => Theme.bin.hyprctl + " getoption " + o + " -j")).join("; ")]
@@ -111,13 +109,13 @@ Scope {
         }
     }
 
-    // another workspace focused while showing: show its layout
+    // focus moved while showing: show its layout
     Connections {
         target: Hyprland
         function onFocusedWorkspaceChanged() {
             if (root.open && !read.running) read.running = true
         }
-        // a reload drops the workspace rules and haku_column_width's table
+        // a reload drops the rules and haku_column_width's table
         function onRawEvent(event) {
             if (event.name === "configreloaded") {
                 root.orientations = {}
@@ -134,7 +132,7 @@ Scope {
         }
     }
 
-    // the tiles of a layout in a w×h box, for n windows
+    // a layout's tiles in a w×h box, for n windows
     function tiles(kind, n, w, h) {
         const g = 4
         const out = []
@@ -184,7 +182,7 @@ Scope {
                 for (let i = 0; i < stack; i++) out.push({ x: sx, y: i * (sh + g), w: w - mw - g, h: sh })
             }
         } else {
-            // columns of column_width, the focused (last) one in view, the rest running off the left
+            // column_width columns, the focused (last) in view, the rest off the left
             const cw = Math.max(w * root.columnWidth - g, 12)
             for (let i = 0; i < n; i++) {
                 const x = w - (n - i) * (cw + g) + g
@@ -263,7 +261,6 @@ Scope {
                                 anchors.margins: Theme.padMd
                                 spacing: Theme.gapSm
 
-                                // the screen, with the windows as this layout would put them
                                 Rectangle {
                                     id: screenBox
                                     Layout.fillWidth: true
@@ -326,7 +323,6 @@ Scope {
                     }
                 }
 
-                // the chosen layout's own setting
                 RowLayout {
                     Layout.alignment: Qt.AlignHCenter
                     visible: root.current === "master" || root.current === "scrolling"

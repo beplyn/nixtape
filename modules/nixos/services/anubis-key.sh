@@ -1,6 +1,6 @@
 # shellcheck shell=bash
-# anubis-key: make the instance's signing key once, so pass cookies outlive restarts.
-# 32 random bytes as hex: the ed25519 seed ED25519_PRIVATE_KEY_HEX_FILE wants.
+# anubis-key: make the signing key once, so pass cookies outlive restarts. 32 random
+# bytes as hex: the ed25519 seed ED25519_PRIVATE_KEY_HEX_FILE wants.
 set -euo pipefail
 : "${STATE_DIRECTORY:?set by systemd}"
 key="$STATE_DIRECTORY/key"

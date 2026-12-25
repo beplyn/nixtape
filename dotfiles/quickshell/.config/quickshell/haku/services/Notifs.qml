@@ -4,11 +4,11 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Notifications
 
-// notification daemon: all stay in the center until dismissed, popups are on screen ones
+// notification daemon: all stay in the center until dismissed; popups are the visible ones
 Singleton {
     id: root
 
-    // kept across reloads (a rebuild re-renders the config), with the notifications themselves
+    // kept across reloads (rebuilds re-render the config)
     PersistentProperties {
         id: kept
         reloadableId: "notifs"
@@ -22,7 +22,7 @@ Singleton {
     property alias arrived: kept.arrived
     property real now: Date.now()
 
-    // Relative timestamp, like swaync's relative-timestamps.
+    // relative timestamp, like swaync's
     function age(id) {
         const t = arrived[id]
         if (t === undefined) return ""
@@ -44,7 +44,7 @@ Singleton {
     readonly property int count: list.length
     readonly property var popups: list.filter(n => popupIds.includes(n.id))
 
-    // hakuspace's swaync timeouts: 4s normal, 2s low, critical stays.
+    // swaync timeouts: 4s normal, 2s low, critical stays
     function timeoutFor(n) {
         if (n.urgency === NotificationUrgency.Critical) return 0
         if (n.expireTimeout > 0) return n.expireTimeout
@@ -66,7 +66,7 @@ Singleton {
 
     onCenterOpenChanged: if (centerOpen) popupIds = []
 
-    // Default action if the sender offered one, else just close it.
+    // default action if offered, else close
     function activate(n) {
         const def = n.actions.find(a => a.identifier === "default")
         if (def) def.invoke()
@@ -90,7 +90,7 @@ Singleton {
             const id = n.id
             n.tracked = true
             n.closed.connect(() => root.hidePopup(id))
-            // carried over a reload: back in the center as it was, no sound or popup
+            // carried over a reload: back in the center, no sound or popup
             if (n.lastGeneration) return
             if (!root.centerOpen) Sounds.notification(n)
             root.now = Date.now()

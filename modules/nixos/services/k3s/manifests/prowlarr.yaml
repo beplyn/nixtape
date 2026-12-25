@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # Indexer manager for Sonarr and Radarr; browser auth via tinyauth, /api/ open to API keys
 apiVersion: v1
 kind: Namespace

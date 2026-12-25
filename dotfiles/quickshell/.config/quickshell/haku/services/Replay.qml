@@ -3,10 +3,9 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Instant replay: while a game runs, gpu-screen-recorder keeps the last minute of
-// the game's monitor (and the sound) in memory; Super+Alt+r writes it to
-// ~/Videos/Replays. A shutter sound says it's saved, since a fullscreen game
-// hides the notification. Off in the control center stops it entirely.
+// Instant replay: while a game runs, gpu-screen-recorder keeps the last minute of its
+// monitor and sound in memory; Super+Alt+r saves to ~/Videos/Replays with a shutter
+// sound (fullscreen hides notifications). Off in the control center stops it.
 Singleton {
     id: root
 
@@ -15,7 +14,7 @@ Singleton {
     readonly property string dir: Quickshell.env("HOME") + "/Videos/Replays"
     readonly property bool running: rec.running
     readonly property bool wanted: enabled && Games.running && Games.monitor !== ""
-    // the monitor it's recording, fixed for the run
+    // recorded monitor, fixed per run
     property string monitor: ""
 
     function toggle() {
@@ -32,7 +31,7 @@ Singleton {
         Quickshell.execDetached(["kill", "-USR1", String(rec.processId)])
     }
 
-    // gpu-screen-recorder's -sc script reports each saved file over IPC
+    // gpu-screen-recorder's -sc script reports saved files over IPC
     function saved(path) {
         Games.replays++
         Quickshell.execDetached(["pw-play", "--volume", String(Sounds.level),
@@ -53,7 +52,7 @@ Singleton {
             rec.running = false
         }
     }
-    // the game gets a moment to settle on its monitor and mode first
+    // let the game settle on its monitor and mode first
     Timer {
         id: startLater
         interval: 3000

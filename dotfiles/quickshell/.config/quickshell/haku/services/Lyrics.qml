@@ -3,9 +3,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Synced lyrics for what's playing, from lrclib.net (free, no key): the track's
-// title, artist and length are sent to it when the track changes. A video title
-// like "Artist - Song (Official Video)" is tidied first; nothing found is fine.
+// Synced lyrics from lrclib.net (no key): title, artist and length are sent on track
+// change. Video titles ("Artist - Song (Official Video)") are tidied first.
 Singleton {
     id: root
 
@@ -16,7 +15,7 @@ Singleton {
 
     readonly property var player: Media.player
     readonly property real position: player?.position ?? 0
-    // the line being sung now: the last one that has started
+    // current line: the last started
     readonly property int index: {
         if (!has) return -1
         let i = -1
@@ -29,7 +28,7 @@ Singleton {
     readonly property string current: index >= 0 ? lines[index].text : ""
     readonly property string next: index + 1 < lines.length ? lines[index + 1].text : ""
 
-    // what to ask for: tidy titles of videos and remasters
+    // tidy video and remaster titles
     function tidy(s) {
         return (s ?? "").replace(/\s*[\(\[][^\)\]]*(official|video|audio|lyric|visualizer|remaster|hd|4k|mv)[^\)\]]*[\)\]]/gi, "")
             .replace(/\s+/g, " ").trim()
@@ -45,7 +44,7 @@ Singleton {
     }
     onWantedChanged: lookup.restart()
 
-    // settle first: titles and artists arrive one property at a time
+    // settle first: title and artist arrive separately
     Timer {
         id: lookup
         interval: 800

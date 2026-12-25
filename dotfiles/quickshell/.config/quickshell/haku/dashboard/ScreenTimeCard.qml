@@ -4,7 +4,7 @@ import QtQuick.Layouts
 import Quickshell.Widgets
 import qs.services
 
-// Focus tab: today's screen time, the apps it went to, and the last seven days.
+// Today's screen time by app, and the last seven days.
 Pane {
     id: root
 
@@ -88,7 +88,6 @@ Pane {
         font.family: Theme.font
         font.pointSize: Theme.popupFontSize
     }
-    // --- the last seven days: a bar each with its total, today in the accent ---------
     Text {
         Layout.topMargin: Theme.gapSm
         text: "Last 7 days · " + ScreenTime.span(ScreenTime.week.reduce((a, d) => a + d.total, 0))

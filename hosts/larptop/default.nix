@@ -4,12 +4,12 @@
   imports = [ ./hardware.nix ];
 
   networking.hostName = "larptop";
-  # hoststop's wg0 peer; it is reached at its DDNS name
+  # hoststop's wg0 peer, at its DDNS name
   wireguard =
   {
     enable = true;
     address = "10.100.0.3/24";
-    # a NetworkManager profile, toggled from the tray
+    # NetworkManager profile, toggled from the tray
     networkManager = true;
     peers =
     [

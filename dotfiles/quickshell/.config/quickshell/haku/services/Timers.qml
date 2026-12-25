@@ -3,13 +3,11 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// One countdown (a plain timer or a pomodoro) and one stopwatch, kept on disk so a
-// reload or a crash doesn't lose them. A countdown that ends says so with a
-// notification; a pomodoro then moves on to its break, or back to focus.
+// One countdown (timer or pomodoro) and one stopwatch, on disk so reloads and crashes
+// keep them. A finished countdown notifies; a pomodoro moves to its break or back.
 Singleton {
     id: root
 
-    // --- the countdown ------------------------------------------------------
     // "" | "timer" | "focus" | "break" | "long"
     property string phase: ""
     property string label: ""
@@ -28,14 +26,13 @@ Singleton {
     readonly property int breakMin: 5
     readonly property int longMin: 15
 
-    // --- the stopwatch ------------------------------------------------------
     property bool swActive: false
     property bool swRunning: false
     property real swStart: 0     // ms epoch of the current run
     property real swBefore: 0    // ms from earlier runs
     property var laps: []
 
-    // what was finished, by day: { "yyyy-MM-dd": { pomodoros, minutes } }, a month kept
+    // finished by day: { "yyyy-MM-dd": { pomodoros, minutes } }, a month kept
     property var log: ({})
     function logged(d) {
         return log[Qt.formatDate(d, "yyyy-MM-dd")] ?? { pomodoros: 0, minutes: 0 }
@@ -150,7 +147,7 @@ Singleton {
         save()
     }
 
-    // a second's tick while anything runs
+    // second tick while anything runs
     Timer {
         interval: 250
         repeat: true
@@ -161,7 +158,6 @@ Singleton {
         }
     }
 
-    // --- on disk ------------------------------------------------------------
     property bool loaded: false
 
     function save() {

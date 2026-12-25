@@ -3,9 +3,9 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// LeetCode and Monkeytype streaks, read every 30 minutes. Monkeytype only gives today's
-// streak, so each reading is also kept per day in a file under ~/.local/state.
-// The usernames come from vars.toml (docs/vars.md); an empty one is never fetched.
+// LeetCode and Monkeytype streaks, every 30 minutes. Monkeytype only gives today's, so
+// readings are kept per day under ~/.local/state. Usernames from vars.toml (docs/vars.md);
+// empty ones aren't fetched.
 Singleton {
     id: root
 
@@ -13,22 +13,22 @@ Singleton {
     readonly property string monkeyUser: Theme.accounts.typemonkey
     readonly property string historyFile: Quickshell.env("HOME") + "/.local/state/haku/monkeytype-streaks.json"
 
-    // LeetCode: its own streak, active days in the last year, "yyyy-MM-dd" (UTC) -> submissions
+    // LeetCode: streak, active days this year, "yyyy-MM-dd" (UTC) -> submissions
     property int leetStreak: 0
     property int leetActive: 0
     property var leetCounts: ({})
     property bool leetLoaded: false
 
-    // Monkeytype: current streak and the best one
+    // Monkeytype: current and best streak
     property int monkeyStreak: 0
     property int monkeyBest: 0
     property bool monkeyLoaded: false
-    // "yyyy-MM-dd" (local) -> the streak read that day
+    // "yyyy-MM-dd" (local) -> streak that day
     property var monkeyHistory: ({})
-    // the history is read before any reading is written, so a write can't drop it
+    // read history before writing, so a write can't drop it
     property bool historyLoaded: false
 
-    // days the streak grew over the day before: a test was finished that day
+    // days the streak grew: a test was finished
     readonly property var monkeyActive: {
         const out = {}
         for (const k in monkeyHistory) {
@@ -37,7 +37,7 @@ Singleton {
         }
         return out
     }
-    // the first day whose activity can be told: the day after the earliest reading
+    // first knowable day: the one after the earliest reading
     readonly property string monkeySince: {
         const keys = Object.keys(monkeyHistory).sort()
         return keys.length ? dayShift(keys[0], 1) : ""
@@ -71,7 +71,7 @@ Singleton {
         onTriggered: root.refresh()
     }
 
-    // ~/.local/state/haku/monkeytype-streaks.json; "" when there is none yet
+    // ~/.local/state/haku/monkeytype-streaks.json; "" if none yet
     Process {
         id: loader
         command: ["sh", "-c", "cat \"$1\" 2>/dev/null || true", "sh", root.historyFile]
@@ -93,7 +93,7 @@ Singleton {
         command: ["sh", "-c", "mkdir -p \"$(dirname \"$1\")\" && printf '%s' \"$2\" > \"$1\"", "sh", root.historyFile, payload]
     }
 
-    // LeetCode's public GraphQL: the calendar covers the last year, and its streak is theirs
+    // LeetCode's public GraphQL: last year's calendar and their streak
     Process {
         id: leet
         command: [Theme.bin.curl, "-s", "-m", "20", "-X", "POST", "https://leetcode.com/graphql",
@@ -106,7 +106,7 @@ Singleton {
             onStreamFinished: {
                 try {
                     const cal = JSON.parse(text).data.matchedUser.userCalendar
-                    // unix midnights (UTC) -> the UTC day they start
+                    // unix midnights (UTC) -> their UTC day
                     const counts = {}
                     for (const [ts, n] of Object.entries(JSON.parse(cal.submissionCalendar))) {
                         const k = new Date(Number(ts) * 1000).toISOString().slice(0, 10)
@@ -123,7 +123,7 @@ Singleton {
         }
     }
 
-    // Monkeytype's public profile: "streak" and "maxStreak" are plain numbers
+    // public profile: "streak" and "maxStreak" are plain numbers
     Process {
         id: monkey
         command: [Theme.bin.curl, "-s", "-m", "20",

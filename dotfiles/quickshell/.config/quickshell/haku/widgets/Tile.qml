@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// quick-settings toggle: hairline when idle, a faint blue tint when active
+// quick-settings toggle: hairline when idle, faint blue tint when active
 Rectangle {
     id: root
 
@@ -11,7 +11,7 @@ Rectangle {
     property string subtitle: ""
     property bool active: false
     signal clicked(var mouse)
-    // +1 for wheel up, -1 for wheel down
+    // +1 wheel up, -1 wheel down
     signal scrolled(int direction)
 
     implicitHeight: 58

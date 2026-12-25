@@ -1,6 +1,6 @@
 { config, lib, pkgs, ... }:
 
-# Wings on hoststop, mc-router on :25565, and the sync that ties them to Panel in k3s
+# Wings on hoststop, mc-router on :25565, and the sync tying them to the Panel in k3s
 let
   cfg = config.pelican;
   inherit (config.proxy) domain;
@@ -15,11 +15,11 @@ let
     };
   } ''install -Dm755 "$src" "$out/bin/wings"'';
 
-  # the router's API is loopback only; the sync reaches it there
+  # the router API is loopback only; the sync reaches it there
   routerImage = "docker.io/itzg/mc-router:1.56.5@sha256:e2f002006d617b2df898c9beec963baa212c685aae1df83de5a13ebf5b5966c9";
   routerApi = "127.0.0.1:25560";
 
-  # wakers listen at allocation port + offset, so a stopped server's route lands there
+  # wakers listen at allocation port + offset, catching a stopped server's route
   wakerOffset = 100;
 
   sync = pkgs.writers.writePython3Bin "pelican-mc-sync" { flakeIgnore = [ "E501" ]; }
@@ -30,13 +30,13 @@ in
 
   config = lib.mkIf cfg.enable
   {
-    # game containers' own range, clear of k3s 10.42 and 10.43
+    # game containers' range, clear of k3s 10.42 and 10.43
     virtualisation.docker.daemon.settings.default-address-pools =
     [
       { base = "172.30.0.0/16"; size = 24; }
     ];
 
-    # wings runs useradd for this user if it's missing; declared here, it exists
+    # wings runs useradd for this user if missing; declared here, it exists
     users.groups.pelican = { };
     users.users.pelican =
     {
@@ -52,7 +52,7 @@ in
       "d /etc/pelican 0750 root root -"
     ];
 
-    # Wings reads the config Panel generates for this node; without it, it stays down
+    # Wings reads the Panel-generated node config; without it, it stays down
     systemd.services.pelican-wings =
     {
       description = "Pelican Wings game node";
@@ -67,13 +67,13 @@ in
         WorkingDirectory = "/var/lib/pelican";
         Restart = "on-failure";
         RestartSec = "10s";
-        # root for the docker socket; everything else locked down
+        # root for the docker socket; all else locked down
         ProtectSystem = "strict";
-        # wings writes its machine-id into its config dir at start
+        # wings writes its machine-id into its config dir
         ReadWritePaths = [ "/var/lib/pelican" "/var/log/pelican" "/etc/pelican" "/tmp" ];
         ProtectHome = true;
-        # wings writes install scripts to /tmp/pelican and docker bind-mounts them;
-        # the daemon runs outside this unit, so it needs the real /tmp
+        # wings writes install scripts to /tmp/pelican for docker to bind-mount; the daemon is
+        # outside this unit, so it needs the real /tmp
         PrivateTmp = false;
         ProtectKernelTunables = true;
         ProtectKernelModules = true;
@@ -87,7 +87,7 @@ in
       };
     };
 
-    # every server's Minecraft port, through mc-router on the host network
+    # every server's Minecraft port via mc-router on the host network
     systemd.services.mc-router =
     {
       description = "Minecraft subdomain router on :25565";
@@ -111,7 +111,7 @@ in
       };
     };
 
-    # routes, wake-on-join and idle stop; needs the Panel API token in /var/lib/pelican
+    # routes, wake-on-join, idle stop; needs the Panel API token in /var/lib/pelican
     systemd.services.pelican-mc-sync =
     {
       description = "Sync Pelican servers into mc-router, wake on join, stop when idle";
@@ -138,12 +138,12 @@ in
         PrivateTmp = true;
         NoNewPrivileges = true;
         DynamicUser = true;
-        # read as %d/api-token, root's 0750 dir stays closed to it
+        # read as %d/api-token; root's 0750 dir stays closed to it
         LoadCredential = "api-token:/var/lib/pelican/api-token";
       };
     };
 
-    # Wings' API sits behind nginx (TLS, websockets); Minecraft is raw TCP on :25565
+    # Wings' API behind nginx (TLS, websockets); Minecraft is raw TCP on :25565
     proxy.hosts.wings =
     {
       port = 8080;
@@ -154,7 +154,7 @@ in
 
     networking.firewall =
     {
-      # 2022: Wings' SFTP for server files
+      # Wings' SFTP
       allowedTCPPorts = [ 25565 2022 ];
       allowedUDPPorts = [ 25565 ];
     };

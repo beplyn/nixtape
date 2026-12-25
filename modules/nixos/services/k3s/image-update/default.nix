@@ -5,7 +5,7 @@
   ...
 }:
 
-# daily, pull each app's image tag again and restart the apps it moved, for their security fixes
+# daily: re-pull each app's image tag, restart the apps it moved
 let
   cfg = config.k3s.imageUpdate;
 in
@@ -20,7 +20,6 @@ in
       wants = [ "k3s.service" ];
       after = [ "k3s.service" ];
       unitConfig.OnFailure = config.k3s.onFailure;
-      # k3s provides kubectl and crictl
       path = [ config.services.k3s.package pkgs.coreutils pkgs.gawk pkgs.gnugrep pkgs.jq ];
       environment.KUBECONFIG = "/etc/rancher/k3s/k3s.yaml";
       serviceConfig =
@@ -32,7 +31,7 @@ in
       };
     };
 
-    # before the 03:30 backup; Persistent runs a missed one after boot
+    # before the 03:30 backup; Persistent catches up after boot
     systemd.timers.k3s-image-update =
     {
       wantedBy = [ "timers.target" ];

@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # lutgen-style recolor: photos, GIFs and SVGs mapped onto a palette pasted into the page.
 # recolor/recolor.py is inlined into the ConfigMap; an init container pip-installs Pillow and numpy.
 apiVersion: v1

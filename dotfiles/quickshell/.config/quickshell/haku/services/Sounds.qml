@@ -3,23 +3,21 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Quiet sounds for what the shell does, from the freedesktop sound theme: a
-// notification (a warning tone when it's critical, a chime for a finished timer),
-// a volume step, a screenshot, the charger in or out. Silent with do not disturb
-// or in game mode; on or off is kept on disk (qs ipc call sounds toggle, or the
-// chip in the control pane).
+// Quiet freedesktop sounds for notifications (warning when critical, chime for timers),
+// volume steps, screenshots, charger in/out. Silent in DND or game mode; toggle kept on
+// disk (qs ipc call sounds toggle, or the control pane chip).
 Singleton {
     id: root
 
     property bool enabled: true
     property bool loaded: false
-    // pw-play's own volume, under the output's
+    // pw-play's volume, under the output's
     property real level: 0.45
 
     readonly property string dir: "/run/current-system/sw/share/sounds/freedesktop/stereo/"
     readonly property bool quiet: !enabled || Notifs.dnd || GameMode.active
 
-    // the volume and battery read in at start, which is no event: a moment's grace
+    // startup readings aren't events: a moment's grace
     property bool settled: false
     Timer {
         interval: 3000
@@ -32,8 +30,7 @@ Singleton {
         Quickshell.execDetached(["pw-play", "--volume", String(root.level), root.dir + name + ".oga"])
     }
 
-    // which sound a notification gets; none for the shell's own screenshot notice
-    // (the shutter already played)
+    // a notification's sound; none for the shell's screenshot notice (shutter played)
     function notification(n) {
         const app = n.appName ?? ""
         if (app === "Screenshot") return
@@ -48,7 +45,7 @@ Singleton {
         save()
     }
 
-    // a volume step: one tick, however fast the keys repeat
+    // one tick per step, however fast keys repeat
     Connections {
         target: Audio
         function onPercentChanged() { tick.restart() }
@@ -59,7 +56,7 @@ Singleton {
         onTriggered: root.play("audio-volume-change")
     }
 
-    // the charger (laptops); nothing on a desktop, where this never changes
+    // charger (laptops); never changes on desktops
     Connections {
         target: Battery
         function onChargingChanged() {

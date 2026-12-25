@@ -3,8 +3,8 @@ set -o errexit
 set -o nounset
 set -o pipefail
 
-# startup-timing: log Hyprland's events with their times, for slow starts.
-# Written to ~/.cache/hypr-startup.log, overwritten at each login.
+# startup-timing: log Hyprland's events with times, for slow starts, to
+# ~/.cache/hypr-startup.log (overwritten each login).
 log="${XDG_CACHE_HOME:-$HOME/.cache}/hypr-startup.log"
 sock="${XDG_RUNTIME_DIR:?}/hypr/${HYPRLAND_INSTANCE_SIGNATURE:?}/.socket2.sock"
 
@@ -14,7 +14,7 @@ for _ in $(seq 300); do
   sleep 0.1
 done
 
-# the event socket is up: from here, every event gets a time
+# event socket up: every event gets a time from here
 {
   echo "socket up $(date +%T.%N)"
   timeout 120 socat -u UNIX-CONNECT:"$sock" - | while IFS= read -r line; do

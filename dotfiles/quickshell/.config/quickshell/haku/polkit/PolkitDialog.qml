@@ -8,10 +8,9 @@ import Quickshell.Services.Polkit
 import Quickshell.Wayland
 import qs.services
 
-// The polkit agent: when something asks for admin rights (pkexec, a system
-// setting), a dimmed screen and a card ask for the password. It registers only
-// while hyprpolkitagent isn't running, so the two never fight over the session:
-// stop that one (systemctl --user disable --now hyprpolkitagent) and this takes over.
+// Polkit agent: admin requests (pkexec, system settings) get a dimmed screen and a
+// password card. Registers only while hyprpolkitagent isn't running; to switch:
+// systemctl --user disable --now hyprpolkitagent.
 Scope {
     id: root
 

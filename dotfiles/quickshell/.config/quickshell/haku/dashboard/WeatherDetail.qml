@@ -3,8 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// The weather in full, a page inside the dashboard (from its weather card, or
-// "Weather" in the launcher): now, the next hours, the next days.
+// Weather page (from the card, or "Weather" in the launcher): now, next hours, next days.
 ColumnLayout {
     id: root
 
@@ -31,7 +30,6 @@ ColumnLayout {
         font.pointSize: Theme.popupFontSize
     }
 
-    // --- now -------------------------------------------------------------
     RowLayout {
         visible: Weather.ready
         Layout.fillWidth: true
@@ -88,7 +86,6 @@ ColumnLayout {
         }
     }
 
-    // --- the next day, every second hour --------------------------------------
     Rectangle {
         visible: Weather.ready
         Layout.fillWidth: true
@@ -107,7 +104,7 @@ ColumnLayout {
                     required property var modelData
                     required property int index
                     Layout.fillWidth: true
-                    // a layout is no wider than its texts unless told
+                    // layouts are no wider than their texts unless told
                     Layout.maximumWidth: 9999
                     spacing: 3
                     Text {
@@ -144,7 +141,6 @@ ColumnLayout {
         }
     }
 
-    // --- the days, side by side: each one's range a bar within the week's ------
     RowLayout {
         visible: Weather.ready
         Layout.fillWidth: true
@@ -204,7 +200,7 @@ ColumnLayout {
                         font.pointSize: Theme.popupFontSize + 4
                         font.bold: true
                     }
-                    // the day's range within the week's, warm at the top
+                    // the day's range within the week's, warm on top
                     Rectangle {
                         Layout.alignment: Qt.AlignHCenter
                         Layout.fillHeight: true

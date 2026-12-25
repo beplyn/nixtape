@@ -1,8 +1,8 @@
--- The language servers, all from Nix (on PATH). rust-analyzer is rustaceanvim's. nvim-lspconfig supplies each one's
--- defaults; vim.lsp.config adds ours on top.
+-- Language servers, all from Nix. rust-analyzer is rustaceanvim's. nvim-lspconfig gives
+-- defaults; vim.lsp.config adds ours.
 local host = require("host")
 
--- every server: what blink.cmp can complete
+-- every server: blink.cmp's capabilities
 vim.lsp.config("*", {
   capabilities = require("blink.cmp").get_lsp_capabilities(),
 })
@@ -20,8 +20,8 @@ vim.lsp.config("nixd", {
   },
 })
 
--- clangd: asks Nix's compilers (any in the store) for their include paths, runs the project's
--- .clang-tidy, indexes the whole project, and leaves #include lines to you
+-- clangd: queries Nix's compilers for include paths, runs .clang-tidy, indexes the
+-- project, leaves #include lines alone
 vim.lsp.config("clangd", {
   cmd = {
     "clangd",
@@ -33,8 +33,7 @@ vim.lsp.config("clangd", {
   },
 })
 
--- lua_ls: Neovim's API, libuv's and the plugins' (Snacks, …), for this config; formatting is
--- off (lua/plugins/conform.lua)
+-- lua_ls: Neovim's, libuv's and plugin APIs; formatting off (conform.lua)
 vim.lsp.config("lua_ls", {
   settings = {
     Lua = {
@@ -52,10 +51,10 @@ vim.lsp.config("lua_ls", {
   },
 })
 
--- csharp-ls crashes on a lone .cs file: it starts only below a .sln, .slnx or .csproj
+-- csharp-ls crashes on a lone .cs: only start under .sln, .slnx or .csproj
 vim.lsp.config("csharp_ls", { workspace_required = true })
 
--- jdtls: java-debug (NVIM_JAVA_DEBUG, packages/nvim.nix) as a bundle, for nvim-jdtls's debugging
+-- jdtls: java-debug (NVIM_JAVA_DEBUG) as a bundle for nvim-jdtls
 vim.lsp.config("jdtls", {
   init_options = { bundles = vim.env.NVIM_JAVA_DEBUG and { vim.env.NVIM_JAVA_DEBUG } or {} },
 })
@@ -68,7 +67,7 @@ local servers = {
   "bashls",
   "csharp_ls",
   "gopls",
-  -- golangci-lint's findings as diagnostics; it reads a project's .golangci.yml
+  -- golangci-lint findings as diagnostics (reads .golangci.yml)
   "golangci_lint_ls",
   "jdtls",
   "kotlin_language_server",
@@ -81,13 +80,12 @@ local servers = {
 
 vim.lsp.enable(servers)
 
--- lspconfig lists filetypes Neovim doesn't have (c.doxygen, gotmpl, markdown.mdx, qmljs); they
--- never match, and checkhealth warns about each. After start-up: lspconfig's lsp/*.lua isn't
--- on the runtimepath yet while this file runs
+-- drop filetypes Neovim lacks (c.doxygen, gotmpl, markdown.mdx, qmljs) that checkhealth
+-- warns about. After start-up: lspconfig's lsp/*.lua isn't on the runtimepath yet here
 vim.api.nvim_create_autocmd("VimEnter", {
   once = true,
   callback = function()
-    -- checkhealth's own list (vim.filetype has no public one)
+    -- checkhealth's list (vim.filetype has no public one)
     local ok, known = pcall(vim.filetype._get_known_filetypes)
     if not ok or type(known) ~= "table" then
       known = {}
@@ -107,8 +105,8 @@ vim.api.nvim_create_autocmd("VimEnter", {
   end,
 })
 
--- FIM completions from local Ollama via lsp-ai, shown by blink.cmp. NixOS sets
--- these where services.llm is on (modules/nixos/services/llm.nix).
+-- FIM completions from local Ollama via lsp-ai, in blink.cmp. NixOS sets these where
+-- services.llm is on.
 local model, port = vim.env.NVIM_LSP_AI_MODEL, vim.env.NVIM_OLLAMA_PORT
 if model and port then
   vim.lsp.config("lsp_ai", {
@@ -118,7 +116,7 @@ if model and port then
       "fish", "javascript", "typescript", "css", "html", "json", "toml", "yaml", "markdown",
     },
     init_options = {
-      -- lsp-ai needs the key, even empty
+      -- lsp-ai needs a key, even empty
       memory = { file_store = vim.empty_dict() },
       models = {
         ollama = {
@@ -140,7 +138,7 @@ if model and port then
           },
           options = {
             num_predict = 48,
-            -- not the 64k server default: keeps it small next to the agent model
+            -- not the 64k default: stays small beside the agent model
             num_ctx = 4096,
             temperature = 0.2,
           },

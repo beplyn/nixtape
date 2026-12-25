@@ -1,5 +1,5 @@
-# / and /boot by fixed GPT partition names, never UUIDs (docs/disks.md): a reformatted or new
-# disk needs `sudo disk-labels`, not a config edit. A host with another layout sets fileSystems.
+# / and /boot by GPT partition names, never UUIDs (docs/disks.md): a new disk needs
+# `sudo disk-labels`, not a config edit. Other layouts set fileSystems.
 { config, lib, pkgs, ... }:
 
 let
@@ -12,7 +12,7 @@ let
     text = builtins.readFile ../../../scripts/disk-labels;
   };
 
-  # what the next boot opens or mounts by name; a missing link means it won't boot
+  # what the next boot opens by name; a missing link means no boot
   bootDevices = lib.filter (lib.hasPrefix "/dev/disk/by-")
   (
     map (fs: fs.device) (lib.filter (fs: fs.device != null)
@@ -39,15 +39,15 @@ in
       options = lib.mkDefault [ "fmask=0077" "dmask=0077" ];
     };
 
-    # encrypted hosts: encryption/default.nix mounts /dev/mapper/cryptroot
+    # encryption/default.nix mounts /dev/mapper/cryptroot
     fileSystems."/" = lib.mkIf (!config.encryption.enable)
     {
       device = lib.mkDefault "/dev/disk/by-partlabel/nixtape-root";
       fsType = lib.mkDefault cfg.rootFsType;
     };
 
-    # refuse to install a system whose disks aren't named yet, rather than one that won't boot;
-    # every switch and boot install runs it: rebuild, auto-rebuild, nixos-rebuild, install.sh
+    # refuse to install a system whose disks aren't named yet; runs on every switch and boot
+    # install (rebuild, auto-rebuild, nixos-rebuild, install.sh)
     system.preSwitchChecks.disk-names = ''
       case "''${2-}" in switch | boot | test) ;; *) exit 0 ;; esac
       missing=0

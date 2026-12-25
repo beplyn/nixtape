@@ -1,8 +1,8 @@
-# The NixOS logomark in the scheme's accents: $logo/logo.{png,svg} (fastfetch, LUKS, forgejo).
+# NixOS logomark in the scheme's accents: $logo/logo.{png,svg} (fastfetch, LUKS, forgejo).
 { lib, pkgs, themeName, themeTable, ... }:
 
 let
-  # the scheme's own accents, not the primary: it would make blue and purple the same colour
+  # own accents, not the primary, which would merge blue and purple
   scheme = "${pkgs.base16-schemes}/share/themes/${themeTable.${themeName}.scheme}.yaml";
 
   logoSrc = pkgs.fetchurl
@@ -11,7 +11,7 @@ let
     hash = "sha256-7ocmPegGstz/0Mp2LCstJ6mPeq3lqvvx4dU9J28Hr5g=";
   };
 
-  # each gradient of the rainbow logo, by the stop colours it uses, to a base16 accent
+  # each rainbow gradient, by its stop colours, to a base16 accent
   families =
   [
     { from = [ "#9e0000" "#af0000" "#c10100" ]; base = "base08"; }
@@ -32,7 +32,7 @@ let
   ''
     mkdir -p $out
     sed ${recolour} ${logoSrc} > $out/logo.svg
-    # the viewBox is the whole artboard: cut it to the mark, so the mark fills its box
+    # crop the artboard viewBox to the mark
     canvas=$(magick -background none $out/logo.svg -format '%w %h' info:)
     box=$(magick -background none $out/logo.svg -format '%@' info:)
     vb=$(sed -n 's/.*viewBox="\([^"]*\)".*/\1/p' $out/logo.svg)

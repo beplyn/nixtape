@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # Jellyfin watch statistics on postgres; tinyauth in front, then its own login (first visit sets the admin)
 # Point it at Jellyfin with http://jellyfin.jellyfin.svc (in-cluster), not the public URL
 apiVersion: v1

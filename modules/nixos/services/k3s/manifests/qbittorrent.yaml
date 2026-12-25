@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # .torrent and magnet links as @username@, behind tinyauth: done -> @bulk@/video, partial -> @scratch@
 apiVersion: v1
 kind: Namespace

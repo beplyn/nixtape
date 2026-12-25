@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # public, so only links and up/down: nothing private on it
 apiVersion: v1
 kind: Namespace

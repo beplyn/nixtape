@@ -1,5 +1,5 @@
--- hyprsplit: nine workspaces per monitor, shown as 1-9 on each
--- (1-9, 10-18, ... left to right, see outputs.nix)
+-- hyprsplit: nine workspaces per monitor, 1-9 on each
+-- (1-9, 10-18, ... left to right, outputs.nix)
 local hs = require("hyprsplit")
 local outputs = require("haku.data.outputs")
 

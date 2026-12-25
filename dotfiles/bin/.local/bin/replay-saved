@@ -3,7 +3,7 @@ set -o errexit
 set -o nounset
 set -o pipefail
 
-# replay-saved FILE TYPE: gpu-screen-recorder's -sc hook for the shell's
-# instant replay (services/Replay.qml), which plays the shutter and notifies.
+# replay-saved FILE TYPE: gpu-screen-recorder's -sc hook for instant replay
+# (services/Replay.qml), which plays the shutter and notifies.
 [ "${2:-replay}" = replay ] || exit 0
 exec qs -c haku ipc call replay saved "$1"

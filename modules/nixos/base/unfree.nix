@@ -1,7 +1,7 @@
 { config, lib, ... }:
 
 {
-  # off: claude-code, the MS fonts and Steam are left out
+  # off: no claude-code, MS fonts or Steam
   options.unfree.enable = lib.mkOption
   {
     type = lib.types.bool;

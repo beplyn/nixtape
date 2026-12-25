@@ -5,7 +5,7 @@ import Quickshell.Io
 import qs.services
 import qs.widgets
 
-// System tab: the network's speed with its recent history, and how full the disks are.
+// Network speed with history, and disk usage.
 Pane {
     id: root
 
@@ -62,7 +62,7 @@ Pane {
         values: Stats.downHistory
         color: Theme.blue
         max: Math.max(16, Math.max(...Stats.downHistory))
-        // the network in full, on a page of the dashboard
+        // network page
         MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor

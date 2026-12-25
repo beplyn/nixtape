@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # Comics, manga and ebooks; Pocket ID once oidc-sync has made komga-oidc, local auth for OPDS/readers
 apiVersion: v1
 kind: Namespace

@@ -1,6 +1,6 @@
 { lib, ... }:
 
-# Per-host touchpad scrolling, read by Hyprland (hyprland/settings.nix).
+# Per-host touchpad scrolling, for Hyprland (hyprland/settings.nix).
 {
   options.touchpad =
   {

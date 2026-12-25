@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # Arc GPU transcoding via the intel-gpu plugin; media mounted read-only
 apiVersion: v1
 kind: Namespace

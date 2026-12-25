@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # shell history sync, own login. Open registration once for the first register:
 #   k3s kubectl -n atuin set env deploy/atuin ATUIN_OPEN_REGISTRATION=true
 #   atuin register -u @username@ -e @email@   (sync_address = "https://@atuin.host@")

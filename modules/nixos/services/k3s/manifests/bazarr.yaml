@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # Subtitle automation as @username@ for /video/{movies,series,animes}
 apiVersion: v1
 kind: Namespace

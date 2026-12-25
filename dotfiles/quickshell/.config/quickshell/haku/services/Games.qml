@@ -4,16 +4,14 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 
-// Games: the installed Steam library for the launcher (cover art, playtime), the
-// game that's running now, and a summary in a notification once it closes
-// (how long, the GPU's peak temperature and VRAM).
+// Steam library for the launcher (covers, playtime), the running game, and a summary
+// notification when it closes (duration, GPU peak temperature and VRAM).
 Singleton {
     id: root
 
-    // --- what counts as a game window ----------------------------------------
     function isGame(ipc) {
         const cls = ipc?.class ?? ""
-        // Roblox Studio is an editor, not a game (no replay, no summary)
+        // Roblox Studio is an editor (no replay, no summary)
         if (/^robloxstudio/i.test(cls)) return false
         return ipc?.contentType === "game" || /^steam_app_\d+$/.test(cls) || cls.endsWith(".exe")
             || ["cs2", "gamescope", "steam_proton", "Minecraft", "minecraft", "osu!", "factorio", "hl2_linux", "org.vinegarhq.Sober"].includes(cls)
@@ -23,13 +21,12 @@ Singleton {
     readonly property bool running: gameWindow !== null
     readonly property string monitor: Hyprland.monitors.values.find(m => m.id === gameWindow?.lastIpcObject?.monitor)?.name ?? ""
 
-    // --- the session --------------------------------------------------------
     property string name: ""
     property real startedAt: 0
     property int peakTemp: 0
     property real peakVram: 0
     property int replays: 0
-    // a game that restarts its window (launcher, then the game) stays one session
+    // a game that restarts its window (launcher, then game) stays one session
     property bool inSession: false
 
     onRunningChanged: {
@@ -46,7 +43,7 @@ Singleton {
             ending.restart()
         }
     }
-    // the title once the game has named its window
+    // title once the game names its window
     onGameWindowChanged: if (gameWindow) name = root.title(gameWindow.lastIpcObject)
     Connections {
         target: root.gameWindow
@@ -79,7 +76,7 @@ Singleton {
         return Math.floor(mins / 60) + " h " + (mins % 60 > 0 ? (mins % 60) + " min" : "")
     }
 
-    // the discrete GPU's hottest sensor (junction), sampled while a game runs
+    // discrete GPU's hottest sensor (junction), while a game runs
     property string tempFile: ""
     Process {
         running: Stats.hasGpu && root.tempFile === ""
@@ -104,8 +101,7 @@ Singleton {
         }
     }
 
-    // --- the Steam library ----------------------------------------------------
-    // [{ id, name, cover, hero, minutes, last }], most recently played first
+    // [{ id, name, cover, hero, minutes, last }], most recent first
     property var library: []
     function refresh() {
         if (!scan.running) scan.running = true
@@ -126,7 +122,7 @@ Singleton {
     Component.onCompleted: refresh()
     Process {
         id: scan
-        // tools Steam installs as apps, not games
+        // tools Steam installs as apps
         readonly property string tools: "^(Proton|Steam Linux Runtime|Steamworks Common|SteamVR)"
         command: ["sh", "-c", `
             S="$HOME/.local/share/Steam"

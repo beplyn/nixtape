@@ -2,9 +2,8 @@ import QtQuick
 import Quickshell.Widgets
 import qs.services
 
-// A ring of light spreading from where a button was pressed, clipped to its shape.
-// Fill the button with it and call burst(x, y) on a press (no point: the middle,
-// as a hinted click has none).
+// A ring of light from the press point, clipped to the button. Fill the button and call
+// burst(x, y) on press (no point: the middle, as hinted clicks have none).
 ClippingRectangle {
     id: root
 

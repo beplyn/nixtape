@@ -3,11 +3,11 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Every process, sampled every 2 seconds while the dashboard's monitor is on screen.
+// Every process, sampled every 2 s while the monitor shows.
 Singleton {
     id: root
 
-    // set only while the monitor is shown, so nothing is sampled otherwise
+    // only set while shown, so nothing is sampled otherwise
     property bool active: false
     // { pid, user, cpu (%), mem (%), rss (MiB), name }
     property var rows: []
@@ -40,7 +40,7 @@ Singleton {
         }
     }
 
-    // sig is TERM (asks the process to stop) or KILL (cannot be caught)
+    // TERM (asks to stop) or KILL (can't be caught)
     function signal(pid, sig) {
         Quickshell.execDetached([Theme.bin.kill, "-" + sig, String(pid)])
     }

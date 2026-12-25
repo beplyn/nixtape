@@ -5,8 +5,8 @@ import QtQuick.Layouts
 import qs.services
 import qs.widgets
 
-// Super+a (or "?" in the launcher): a chat with the local Ollama. Enter sends,
-// Shift+Enter is a new line; the model's name switches models.
+// Super+a (or "?" in the launcher): chat with local Ollama. Enter sends, Shift+Enter
+// newline; click the model name to switch.
 Panel {
     id: root
 
@@ -22,7 +22,7 @@ Panel {
             Ai.refresh()
             Qt.callLater(() => input.forceActiveFocus())
         } else if (Ai.messages.length > 0) {
-            // the GPU back for the desktop
+            // free the GPU for the desktop
             Ai.unload()
         }
     }
@@ -73,7 +73,6 @@ Panel {
         }
     }
 
-    // --- the conversation ------------------------------------------------------
     Rectangle {
         Layout.fillWidth: true
         Layout.fillHeight: true
@@ -150,7 +149,6 @@ Panel {
         font.pointSize: Theme.popupFontSize - 1
     }
 
-    // --- the question ---------------------------------------------------------
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: Math.min(140, input.implicitHeight + Theme.padSm * 2)

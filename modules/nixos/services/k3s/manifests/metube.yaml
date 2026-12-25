@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # yt-dlp in the browser as @username@, behind tinyauth: audio -> @bulk@/music, video -> @bulk@/video
 apiVersion: v1
 kind: Namespace

@@ -1,6 +1,5 @@
--- the cursor glides to where it goes, leaving a smear in the accent colour, in any
--- terminal; WezTerm draws the legacy computing block glyphs itself, so the smear's
--- edges come out smooth
+-- cursor glides with an accent smear; WezTerm draws the legacy computing block glyphs
+-- itself, so its edges are smooth
 require("smear_cursor").setup({
   cursor_color = require("host").accent,
   stiffness = 0.7,

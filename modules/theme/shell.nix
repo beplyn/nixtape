@@ -1,4 +1,4 @@
-# Shell look, palette colours as GTK named colours.
+# Shell look: palette colours as GTK named colours.
 { config, lib, ... }:
 
 let
@@ -32,7 +32,7 @@ in
 
   config.themes.shell =
   {
-    # one scale for every surface: cards round, controls a step tighter
+    # one radius scale: cards round, controls a step tighter
     radius = 12;
     innerRadius = 8;
     glass = config.stylix.opacity.desktop;
@@ -48,7 +48,6 @@ in
     fontSize = fonts.sizes.desktop;
     popupFontSize = fonts.sizes.popups;
 
-    # one @define-color per palette name
     css = lib.concatLines (lib.mapAttrsToList (n: v: "@define-color ${n} ${v};") config.themes.palette);
   };
 }

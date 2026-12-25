@@ -1,6 +1,4 @@
-# Every colour scheme. Add or remove one here and NixOS (Stylix, boot, Glance)
-# and the `theme` script follow.
-#
+# Every colour scheme; NixOS (Stylix, boot, Glance) and `theme` follow this list.
 # scheme:   base16 file in theme/schemes/, also the lutgen preset name
 # folder:   Papirus folder colour
 # primary:  hex replacing base0D (blue) and base0E (accent); unset keeps the scheme's

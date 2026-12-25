@@ -3,9 +3,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// The file shelf: files dropped on the island wait there, to be dragged out again
-// into another app or folder. Only the paths are kept (on disk, across restarts);
-// the files stay where they are, and ones that went away drop off the shelf.
+// File shelf: files dropped on the island wait to be dragged out again. Only paths are
+// kept (on disk); files that went away drop off.
 Singleton {
     id: root
 
@@ -64,7 +63,7 @@ Singleton {
         onLoadFailed: root.loaded = true
     }
 
-    // the ones still there, after a restart
+    // those still there after a restart
     Process {
         id: prune
         command: ["sh", "-c", "for f; do [ -e \"$f\" ] && printf '%s\\n' \"$f\"; done", "sh"].concat(root.items.map(i => i.path))

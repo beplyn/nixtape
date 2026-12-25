@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # home inventory; own login, the first visit creates the account
 apiVersion: v1
 kind: Namespace

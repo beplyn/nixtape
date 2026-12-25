@@ -1,4 +1,4 @@
-# The one colour vocabulary; modules use these names, not raw baseXX.
+# The colour vocabulary; modules use these names, not raw baseXX.
 { config, lib, ... }:
 
 let
@@ -31,7 +31,6 @@ in
     purple = c.base0E;
     brown = c.base0F;
 
-    # semantic aliases
     accent = purple;
     primary = blue;
     secondary = purple;
@@ -41,7 +40,7 @@ in
     warning = yellow;
   };
 
-  # the scheme's colours without the neutrals, for things that take one each
+  # colours without the neutrals, for things that take one each
   options.themes.accents = lib.mkOption
   {
     type = lib.types.listOf lib.types.str;

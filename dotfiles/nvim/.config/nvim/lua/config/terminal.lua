@@ -1,11 +1,11 @@
--- Neovim's terminal. Floating ones (lazygit) keep every key for the program in them.
+-- Neovim's terminal. Floating ones (lazygit) keep every key for their program.
 local map = vim.keymap.set
 
 local function floating()
   return vim.api.nvim_win_get_config(0).relative ~= ""
 end
 
--- Esc twice quickly: normal mode. The first one still reaches the shell at once (vi mode, fzf)
+-- Esc twice quickly: normal mode; the first still reaches the shell (vi mode, fzf)
 local esc_timer = vim.uv.new_timer()
 map("t", "<Esc>", function()
   if floating() then
@@ -19,7 +19,7 @@ map("t", "<Esc>", function()
   return "<Esc>"
 end, { expr = true, desc = "Esc twice: normal mode" })
 
--- <C-h/j/k/l>: to the next window, from a terminal too
+-- <C-h/j/k/l>: next window, from terminals too
 for _, dir in ipairs({ "h", "j", "k", "l" }) do
   local key = "<C-" .. dir .. ">"
   map("n", key, "<C-w>" .. dir, { desc = "Window " .. dir })
@@ -28,13 +28,13 @@ for _, dir in ipairs({ "h", "j", "k", "l" }) do
   end, { expr = true, desc = "Window " .. dir })
 end
 
--- <C-/>: a terminal at the bottom, one per folder, hidden and back with the shell still
--- running (snacks). Some terminals send <C-/> as <C-_>
+-- <C-/>: a bottom terminal per folder, toggled with the shell kept running (snacks).
+-- Some terminals send <C-/> as <C-_>
 for _, key in ipairs({ "<C-/>", "<C-_>" }) do
   map({ "n", "t" }, key, function() Snacks.terminal.toggle() end, { desc = "Terminal" })
 end
 
--- no line numbers or signs; typing goes to the shell when you come back to one
+-- no numbers or signs; typing goes to the shell on return
 local group = vim.api.nvim_create_augroup("terminal", { clear = true })
 vim.api.nvim_create_autocmd("TermOpen", {
   group = group,

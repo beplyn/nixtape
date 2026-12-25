@@ -1,14 +1,13 @@
--- The theme over mini.base16: see-through background, palette colours, no plugin fills.
--- On VimEnter (after the plugins) and every :colorscheme.
+-- Theme over mini.base16: see-through background, palette colours, no plugin fills.
+-- Runs on VimEnter and every :colorscheme.
 local p = require("host")
 local hl = vim.api.nvim_set_hl
 
 local groups =
 {
-  -- Stylix's see-through background
   NonText = { bg = "none", ctermbg = "none" },
 
-  -- the start screen (snacks.dashboard)
+  -- start screen (snacks.dashboard)
   SnacksDashboardHeader = { fg = p.cyan },
   SnacksDashboardKey = { fg = p.accent },
   SnacksDashboardIcon = { fg = p.accent },
@@ -47,7 +46,6 @@ local groups =
   ["@constant"] = { fg = p.orange },
   ["@embedded"] = { fg = p.yellow },
 
-  -- transparency
   Normal = { bg = "NONE", ctermbg = "NONE" },
   NormalNC = { bg = "NONE", ctermbg = "NONE" },
   FoldColumn = { bg = "NONE" },
@@ -89,7 +87,7 @@ local groups =
   LineNrAbove = { fg = p.subtext },
   LineNrBelow = { fg = p.subtext },
 
-  -- no cursorline fill: terminal opacity shows through
+  -- no cursorline fill: terminal opacity shows
   CursorLine = {},
 
   -- popup menus
@@ -99,13 +97,12 @@ local groups =
   PmenuThumb = { bg = p.accent },
   WildMenu = { bg = p.accent, fg = p.background, bold = true },
 
-  -- floats: transparent, like the main window
+  -- floats transparent like the main window
   NormalFloat = { bg = "NONE", fg = p.foreground },
   FloatBorder = { bg = "NONE", fg = p.blue },
 }
 
--- base16 gives these a surface bg that shows as grey blocks on the
--- transparent background; keep only the fg
+-- base16 gives these a surface bg (grey blocks when transparent); keep the fg
 local surface =
 {
   "^GitSigns",           -- gutter signs

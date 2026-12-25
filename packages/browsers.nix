@@ -1,5 +1,5 @@
-# Zen (the default browser) and LibreWolf (throwaway), with the add-ons forced in by policy
-# and Sine's bootloader in the application; their profiles are in dotfiles/zen and dotfiles/librewolf.
+# Zen (default) and LibreWolf (throwaway), add-ons forced by policy, Sine's bootloader in
+# the app; profiles in dotfiles/zen and dotfiles/librewolf.
 {
   inputs,
   lib,
@@ -9,17 +9,17 @@
 let
   system = pkgs.stdenv.hostPlatform.system;
 
-  # AMO slug -> addon id; force-installed from AMO, auto-updating
+  # AMO slug -> addon id; force-installed, auto-updating
   addons =
   {
-    # site styles in the theme's colours, written by `theme` (docs/dotfiles.md)
+    # site styles in the theme, written by `theme` (docs/dotfiles.md)
     styl-us = "{7a7a4a92-a2a0-41d1-9fd7-1e92480d612d}";
     duckduckgo-for-firefox = "jid1-ZAdIEUB7XOzOJw@jetpack";
     libredirect = "7esoorv3@alefvanoon.anonaddy.me";
     duckduckgo-maps = "ddgm@de.de";
     ublock-origin = "uBlock0@raymondhill.net";
     bitwarden-password-manager = "{446900e4-71c2-419f-a6a7-df9c091e268b}";
-    # for the self-hosted linkding
+    # self-hosted linkding
     linkding-extension = "{61a05c39-ad45-4086-946f-32adb0a40a9d}";
     # by JobcenterTycoon
     cookie-auto-decline = "jobcentertycoon@gmail.com";
@@ -29,10 +29,10 @@ let
     steamartworkhubessentials = "{bb53f7e1-a291-485a-88d7-2dca7b20c3a7}";
     material-icons-for-github = "{eac6e624-97fa-4f28-9d24-c06c9b8aa713}";
     vimium-ff = "{d7742d87-e61d-4b78-b8a1-b469842139fa}";
-    # browsing time to the self-hosted Wakapi (docs/wakapi.md)
+    # browsing time to Wakapi (docs/wakapi.md)
     wakatimes = "addons@wakatime.com";
   };
-  # on the toolbar, the rest in the extensions menu
+  # on the toolbar; the rest in the extensions menu
   pinned = [ "bitwarden-password-manager" "styl-us" "duckduckgo-for-firefox" ];
 
   policies =
@@ -55,7 +55,7 @@ let
     pkcs11Modules = old.pkcs11Modules or [ ];
   });
 
-  # Sine, at the zen flake's pins, so both browsers run one Sine
+  # Sine at the zen flake's pins, so both browsers share it
   sources = (lib.importJSON "${inputs.zen-browser}/sources.json").addons.sine;
   sine =
   {
@@ -63,13 +63,13 @@ let
     bootloader = pkgs.fetchFromGitHub { inherit (sources.bootloader) owner repo rev hash; };
   };
 
-  # Zen as the zen flake's Home Manager module built it (hm-module/package.nix)
+  # Zen as the zen flake's HM module built it (hm-module/package.nix)
   zenPolicies = policies //
   {
     DisableAppUpdate = true;
     DisableTelemetry = true;
   };
-  # the same file under the same name as the module's ./sine-default-prefs.js, so one store path
+  # same file and name as the module's ./sine-default-prefs.js: one store path
   defaultPrefs = builtins.path
   {
     path = "${inputs.zen-browser}/hm-module/sine-default-prefs.js";
@@ -78,10 +78,9 @@ let
   sineConfigJs =
     pkgs.runCommand "sine-config.js" {}
     ''
-      # sine-default-prefs.js exists only because Sine never applies a mod's
-      # defaultValue entries outside its settings UI. Fail the build when that
-      # TODO disappears, so the seed is re-examined on the sources.json bump
-      # that removes it instead of silently double-applying forever.
+      # sine-default-prefs.js exists because Sine applies a mod's defaultValue only in its
+      # settings UI. Fail when that TODO disappears, so the seed is rechecked on the
+      # sources.json bump instead of double-applying.
       if ! grep -q 'TODO: Apply default preferences\.' \
         "${sine.manager}/src/core/manager.sys.mjs"; then
         echo "sine: upstream dropped the 'Apply default preferences' TODO." >&2
@@ -116,8 +115,8 @@ let
     nativeMessagingHosts = [ ];
   });
 
-  # LibreWolf's own icon is swapped for icons/librewolf.png (a howling wolf), as
-  # librewolf-wolf in hicolor so icon themes don't cover it, at the usual sizes
+  # LibreWolf's icon swapped for icons/librewolf.png, as librewolf-wolf in hicolor so
+  # icon themes don't cover it
   librewolfIcon = pkgs.runCommand "librewolf-wolf-icon" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
     for size in 16 22 24 32 48 64 128 256 512; do
       dir=$out/share/icons/hicolor/''${size}x''${size}/apps
@@ -126,7 +125,7 @@ let
     done
   '';
 
-  # librewolf.cfg is LibreWolf's autoconfig; Sine's bootloader is appended to it
+  # librewolf.cfg is the autoconfig; Sine's bootloader is appended
   librewolf = withPolicies policies (pkgs.librewolf.override (old:
   {
     icon = "librewolf-wolf";

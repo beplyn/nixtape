@@ -5,26 +5,26 @@ import Quickshell.Io
 import qs.services
 import qs.widgets
 
-// Mod+V: clipboard history and pins, vim keys (j/k, y, p, dd, D), / searches, ? lists keys
+// Mod+V: history and pins; vim keys (j/k, y, p, dd, D), / searches, ? lists keys
 Panel {
     id: root
 
     name: "clipboard"
     align: Qt.AlignHCenter
     exclusiveKeys: true
-    // nothing copied and nothing pinned: only the title line
+    // nothing copied or pinned: only the title line
     readonly property bool minimal: Clipboard.history.length === 0 && Clipboard.pinned.length === 0 && !showKeys
 
     cardWidth: minimal ? 420 : 800
     spacing: Theme.gapMd
 
     property string tab: "history"
-    // the (i) tab: every key, over the list
+    // (i) tab: every key, over the list
     property bool showKeys: false
     property int current: 0
-    // D waits for its second press.
+    // D waits for a second press
     property bool armed: false
-    // the first key of gg and dd, as vim's showcmd
+    // first key of gg and dd, like showcmd
     property string pending: ""
 
     readonly property bool searching: search.activeFocus
@@ -41,7 +41,7 @@ Panel {
         binary: { icon: Icons.file, label: "File", tint: Theme.muted }
     })
 
-    // The (i) tab, and the footer's picks from it.
+    // (i) tab and the footer's picks
     readonly property var keymap: [
         { name: "Move", binds: [
             { keys: ["j", "k"], title: "Down / up (or arrows)" },
@@ -70,7 +70,7 @@ Panel {
 
     readonly property var source: tab === "pinned" ? Clipboard.pinned : Clipboard.history
     readonly property var terms: search.text.toLowerCase().split(/\s+/).filter(t => t !== "")
-    // every word somewhere in the preview or the kind ("image", "link")
+    // every word in the preview or the kind ("image", "link")
     readonly property var entries: source.filter(e => {
         const hay = (e.preview + " " + kinds[e.kind].label).toLowerCase()
         return terms.every(t => hay.includes(t))
@@ -172,7 +172,7 @@ Panel {
         return n + " " + word + (n === 1 ? "" : "s")
     }
 
-    // CSS hex (#rgb, #rgba, #rrggbb, #rrggbbaa); Qt reads 8 digits as #aarrggbb.
+    // CSS hex (#rgb, #rgba, #rrggbb, #rrggbbaa); Qt reads 8 digits as #aarrggbb
     function hexColor(hex) {
         let h = hex.slice(1)
         if (h.length <= 4) h = h.split("").map(c => c + c).join("")
@@ -197,7 +197,7 @@ Panel {
         Qt.callLater(toNormal)
     }
 
-    // a lone g or d is dropped after a second, as vim's timeoutlen
+    // drop a lone g or d after a second (timeoutlen)
     Timer {
         id: pendingReset
         interval: 1000
@@ -212,7 +212,7 @@ Panel {
 
     onSelectedKeyChanged: detailDelay.restart()
 
-    // skipped while the selection runs past under a held key
+    // skipped while a held key scrolls past
     Timer {
         id: detailDelay
         interval: 60
@@ -246,7 +246,7 @@ Panel {
         elide: Text.ElideRight
     }
 
-    // A key cap, as in the hotkey overlay.
+    // key cap, as in the hotkey overlay
     component Cap: Rectangle {
         property alias text: capText.text
         implicitWidth: Math.max(capText.implicitWidth + 12, implicitHeight)
@@ -266,7 +266,7 @@ Panel {
         }
     }
 
-    // caps for each key, with a slash between alternatives
+    // caps per key, slash between alternatives
     component KeyCaps: Row {
         id: keyRow
         property var keys: []
@@ -310,7 +310,6 @@ Panel {
         }
     }
 
-    // --- header: title, tabs, clear --------------------------------------
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.gapMd
@@ -352,7 +351,7 @@ Panel {
             Layout.fillWidth: true
         }
 
-        // History | Pinned | (i), the highlight sliding between them
+        // History | Pinned | (i), with a sliding highlight
         Rectangle {
             id: tabs
             visible: !root.minimal
@@ -491,7 +490,7 @@ Panel {
             ColorAnimation { duration: Theme.fast }
         }
 
-        // normal mode's keys land here
+        // normal mode keys land here
         Item {
             id: normalKeys
             Keys.onPressed: e => root.normalKey(e)
@@ -503,7 +502,7 @@ Panel {
             anchors.rightMargin: Theme.gapMd
             spacing: Theme.padSm
 
-            // vim's mode in the statusline
+            // vim mode, statusline-style
             Rectangle {
                 implicitWidth: modeText.implicitWidth + 16
                 implicitHeight: 28
@@ -569,7 +568,7 @@ Panel {
                 }
             }
 
-            // showcmd: the waiting g or d
+            // showcmd: waiting g or d
             Text {
                 visible: root.pending !== ""
                 text: root.pending
@@ -646,7 +645,7 @@ Panel {
                         anchors.margins: Theme.gapSm
                         spacing: Theme.padSm
 
-                        // kind glyph, the color itself, or the image
+                        // kind glyph, the colour, or the image
                         Rectangle {
                             implicitWidth: 44
                             implicitHeight: 44
@@ -769,7 +768,7 @@ Panel {
                     NumberAnimation { property: "y"; duration: Theme.fast; easing.type: Easing.OutCubic }
                 }
 
-                // empty tab, or nothing matches
+                // empty tab, or no match
                 ColumnLayout {
                     anchors.centerIn: parent
                     width: parent.width - 40
@@ -804,7 +803,7 @@ Panel {
                 }
             }
 
-            // the selected entry in full
+            // selected entry in full
             Rectangle {
                 id: preview
                 Layout.fillWidth: true
@@ -895,7 +894,7 @@ Panel {
                         mipmap: true
                     }
 
-                    // color: a big swatch and its values
+                    // colour: big swatch and values
                     ColumnLayout {
                         id: swatch
                         Layout.fillWidth: true
@@ -927,7 +926,6 @@ Panel {
                         }
                     }
 
-                    // text and the rest
                     Flickable {
                         id: textView
                         Layout.fillWidth: true
@@ -959,7 +957,7 @@ Panel {
             }
         }
 
-        // the (i) tab: every key, by section, in two columns
+        // (i) tab: keys by section, two columns
         Rectangle {
             anchors.fill: parent
             visible: root.showKeys

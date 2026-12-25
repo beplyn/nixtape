@@ -5,8 +5,8 @@ import Quickshell.Services.Notifications
 import qs.services
 import qs.widgets
 
-// One notification in hakuspace's swaync style: dark card, accent text
-// and a 3px accent underline (red for critical).
+// A notification in hakuspace's swaync style: dark card, accent text and a 3px accent
+// underline (red when critical).
 Rectangle {
     id: root
 
@@ -15,7 +15,7 @@ Rectangle {
     readonly property bool critical: notif?.urgency === NotificationUrgency.Critical
     readonly property bool hovered: hover.hovered
 
-    // The sender's image (e.g. a screenshot) wins over the app icon.
+    // the sender's image (a screenshot) beats the app icon
     readonly property string picture: {
         const img = notif?.image ?? ""
         if (img !== "") return img

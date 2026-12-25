@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ntfy-alert.sh UNIT PORT TOPIC: OnFailure= hook; sends UNIT's last log lines to ntfy
+# ntfy-alert.sh UNIT PORT TOPIC: OnFailure= hook sending UNIT's last log lines to ntfy
 set -euo pipefail
 unit="$1"
 port="$2"
@@ -8,7 +8,7 @@ topic="$3"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
-# the token goes through a header file, never argv
+# token via a header file, never argv
 token="$(k3s kubectl -n ntfy get secret ntfy -o 'jsonpath={.data.ALERT_TOKEN}' | base64 -d)"
 printf 'Authorization: Bearer %s\n' "$token" > "$tmp/headers"
 

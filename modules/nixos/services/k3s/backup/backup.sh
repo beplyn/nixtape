@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # backup.sh MOUNT TARGET STATE PGSPEC KEEP: copy state and cluster to TARGET/current,
-# snapshot it, keep the newest KEEP. sqlite: .backup; postgres: pg_dumpall.
+# snapshot, keep the newest KEEP. sqlite: .backup; postgres: pg_dumpall.
 # PGSPEC lines: "<namespace> <deployment> <user>"
 set -euo pipefail
 mount="$1"
@@ -21,7 +21,7 @@ mkdir -p "$cur/apps" "$cur/postgres" "$cur/k3s"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
-# sqlite by its header, whatever the file is called
+# sqlite by header, whatever the name
 find "$state" -name postgres -prune -o -type f -size +0 -print0 \
   | while IFS= read -r -d '' f; do
     if [ "$(head -c 15 "$f" | tr -d '\0')" = "SQLite format 3" ]; then
@@ -30,7 +30,7 @@ find "$state" -name postgres -prune -o -type f -size +0 -print0 \
   done > "$tmp/dbs"
 tr '\0' '\n' < "$tmp/dbs" | sed 's|^|/|' > "$tmp/exclude"
 
-# everything else as is; dbs, their journals and postgres raw files are skipped
+# the rest as is; dbs, journals and postgres raw files skipped
 rsync -a --delete \
   --exclude-from="$tmp/exclude" \
   --exclude='*-wal' --exclude='*-shm' --exclude='*-journal' \
@@ -49,11 +49,11 @@ while read -r ns deploy user; do
   mv "$tmp/$ns.sql.zst" "$cur/postgres/$ns.sql.zst"
 done < "$pgspec"
 
-# the cluster: every object and Secret (sealed-secrets key too) and the join token
+# cluster: every object and Secret (sealed-secrets key too) and the join token
 sqlite3 -readonly -cmd '.timeout 30000' "$k3s_dir/server/db/state.db" ".backup '$cur/k3s/state.db'"
 cp "$k3s_dir/server/token" "$cur/k3s/token"
 k3s kubectl get secrets -A -o yaml > "$cur/k3s/secrets.yaml"
-# local-path volumes, if anything ever asks for one
+# local-path volumes, if any
 if [ -d "$k3s_dir/storage" ]; then
   rsync -a --delete "$k3s_dir/storage/" "$cur/k3s/storage/"
 fi
@@ -62,7 +62,6 @@ snap="$target/$(date +%F)"
 [ ! -d "$snap" ] || btrfs subvolume delete "$snap"
 btrfs subvolume snapshot -r "$cur" "$snap"
 
-# dated names sort by age
 find "$target" -mindepth 1 -maxdepth 1 -name '????-??-??' | sort | head -n "-$keep" \
   | while read -r old; do
     btrfs subvolume delete "$old"

@@ -1,5 +1,5 @@
-# grub-preview: the boot menu in a QEMU window, with the theme as the last rebuild built it.
-# Dummy entries only: nothing is installed or booted. @width@x@height@ comes from grub-preview.nix.
+# grub-preview: the boot menu in QEMU, themed as the last rebuild built it. Dummy entries,
+# nothing boots. @width@x@height@ from grub-preview.nix.
 set -eu
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -22,7 +22,7 @@ set theme=/boot/grub/themes/rice/theme.txt
 export theme
 EOF
 
-# the theme's fonts, loaded as the installed GRUB config loads them: without these the menu falls back to GRUB's 16px font
+# theme fonts, loaded as the real config does; otherwise GRUB's 16px font
 for f in "$iso/boot/grub/themes/rice"/*.pf2; do
   echo "loadfont /boot/grub/themes/rice/$(basename "$f")" >> "$iso/boot/grub/grub.cfg"
 done
@@ -37,7 +37,7 @@ EOF
 
 grub-mkrescue -o "$work/preview.iso" "$iso" >/dev/null 2>&1
 
-# the menu's own size, in a window; the firmware is OVMF, as the real boot is EFI
+# OVMF, as the real boot is EFI
 accel=tcg
 if [ -w /dev/kvm ]; then accel=kvm; fi
 qemu-system-x86_64 \

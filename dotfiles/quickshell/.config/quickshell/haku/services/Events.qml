@@ -3,22 +3,22 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// calendar events for the dashboard; reloads when the calendar's .changed moves or the
-// day rolls over. Writes run one at a time
+// Calendar events for the dashboard; reloads when .changed moves or the day rolls
+// over. Writes run one at a time.
 Singleton {
     id: root
 
     readonly property string db: Theme.calendarDb
     readonly property string bin: Theme.bin.calendar
 
-    // Days the dashboard asked for, [first, last); today is always added.
+    // days the dashboard asked for, [first, last); today always included
     property date first: addDays(today, -7)
     property date last: addDays(today, 35)
 
-    // occurrences as `haku-calendar query` prints them; all-day `end` is exclusive
+    // rows from `haku-calendar query`; all-day `end` is exclusive
     property var events: []
     property bool loaded: false
-    // the tool's last complaint, for the agenda; "" when all is well
+    // the tool's last error, for the agenda; "" when fine
     property string error: ""
 
     property date today: midnight(new Date())
@@ -34,7 +34,7 @@ Singleton {
                 end = parseDate(e.end)
             } else {
                 d = midnight(new Date(e.start_ts * 1000))
-                // a zero-length event still belongs to its day
+                // zero-length events still belong to their day
                 end = new Date(Math.max(e.end_ts, e.start_ts + 1) * 1000)
             }
             for (let i = 0; d < end && i < 62; i++) {
@@ -55,7 +55,6 @@ Singleton {
 
     readonly property var todayAgenda: on(today)
 
-    // --- dates -----------------------------------------------------------
 
     function key(d) {
         return Qt.formatDate(d, "yyyy-MM-dd")
@@ -75,8 +74,7 @@ Singleton {
         return new Date(+p[0], +p[1] - 1, +p[2])
     }
 
-    // How a row should look: "cancelled", "past", "soon" (within the hour),
-    // "tentative" or "event".
+    // "cancelled", "past", "soon" (within the hour), "tentative" or "event"
     function state(e) {
         const t = now.getTime() / 1000
         if (e.status === "cancelled") return "cancelled"
@@ -96,9 +94,8 @@ Singleton {
         }
     }
 
-    // --- reading -----------------------------------------------------------
 
-    // The dashboard's grid moved: query those days.
+    // the grid moved: query those days
     function show(from, to) {
         const a = midnight(from), b = midnight(to)
         if (a.getTime() === first.getTime() && b.getTime() === last.getTime()) return
@@ -121,7 +118,7 @@ Singleton {
         query.running = true
     }
 
-    // the tool's message without its "haku-calendar: " prefix, last line first
+    // message minus "haku-calendar: ", last line first
     function complaint(err, code) {
         const lines = err.trim().split("\n").filter(l => l !== "")
         const last = lines.length > 0 ? lines[lines.length - 1].replace(/^haku-calendar: /, "") : ""
@@ -132,7 +129,7 @@ Singleton {
         id: query
         onDone: (code, out, err) => {
             if (code === 0) {
-                // stdout only: notes on stderr never reach the parser
+                // stdout only: stderr notes never reach the parser
                 try {
                     root.events = JSON.parse(out)
                     root.error = ""
@@ -143,7 +140,7 @@ Singleton {
                 root.error = root.complaint(err, code)
             }
             root.loaded = true
-            // the first query creates the sentinel; start following it
+            // the first query creates the sentinel; follow it
             if (!root.watching) sentinel.reload()
             if (root.again) {
                 root.again = false
@@ -152,16 +149,15 @@ Singleton {
         }
     }
 
-    // --- writing -----------------------------------------------------------
 
-    // Flags for the fields given; `--flag=value` so a leading "-" stays text.
+    // flags for the given fields; `--flag=value` so a leading "-" stays text
     function flags(f) {
         const a = []
         const opt = (name, v) => { if (v !== undefined) a.push("--" + name + "=" + v) }
         opt("title", f.title)
         opt("start", f.start)
         if (f.end !== undefined && f.end !== "") {
-            // "45m", "1h30m" or a bare number of minutes: a length, not a time
+            // "45m", "1h30m" or bare minutes: a length, not a time
             if (/^(\d+[smhdw])+$|^\d+$/.test(f.end)) a.push("--duration=" + f.end)
             else a.push("--end=" + f.end)
         }
@@ -172,16 +168,16 @@ Singleton {
         return a
     }
 
-    // f: { title, start, end, allDay, category, location, description, rrule }
-    // done(ok, message) when the tool has answered.
+    // f: { title, start, end, allDay, category, location, description, rrule };
+    // done(ok, message) once answered
     function add(f, done) {
         const a = ["add"].concat(flags(f))
         if (f.allDay) a.push("--all-day")
-        // an empty rule means a single event
+        // empty rule: a single event
         run(a, done)
     }
 
-    // changes the fields in f; with `occurrence` only that one, else the series
+    // changes f's fields; with `occurrence` only that one, else the series
     function edit(e, f, occurrence, done) {
         const a = ["edit", e.id].concat(flags(f))
         if (occurrence !== undefined && occurrence !== null) a.push("--occurrence=" + occurrence)
@@ -196,7 +192,7 @@ Singleton {
         run(a, done)
     }
 
-    // One tool call at a time, in order.
+    // one tool call at a time, in order
     property var queue: []
 
     function run(args, done) {
@@ -228,7 +224,6 @@ Singleton {
         }
     }
 
-    // --- following changes -------------------------------------------------
 
     property bool watching: false
 
@@ -238,7 +233,7 @@ Singleton {
         watchChanges: true
         printErrors: false
         onLoaded: root.watching = true
-        // not there until the first run creates it; the next query retries
+        // missing until the first run; the next query retries
         onLoadFailed: root.watching = false
         onFileChanged: {
             reload()
@@ -246,7 +241,7 @@ Singleton {
         }
     }
 
-    // a burst of writes (an import, a batch move) is one reload
+    // a burst of writes is one reload
     Timer {
         id: debounce
         interval: 150
@@ -267,8 +262,7 @@ Singleton {
 
     Component.onCompleted: refresh()
 
-    // A Process that reports once stdout, stderr and the exit code are all
-    // in, whatever order they arrive.
+    // a Process that reports once stdout, stderr and the exit code are all in
     component Call: Process {
         id: call
 

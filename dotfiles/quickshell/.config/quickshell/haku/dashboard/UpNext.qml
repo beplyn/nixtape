@@ -5,9 +5,8 @@ import Quickshell
 import qs.services
 import qs.widgets
 
-// Home, middle: what's coming: today's remaining events and the next few after,
-// with how long until each (click one for the Calendar tab); then the open todos,
-// ticked off with a click (more on the Focus tab).
+// Today's remaining events and the next few, with time until each (click for the
+// Calendar tab); then open todos, ticked with a click.
 Pane {
     id: root
 
@@ -98,7 +97,6 @@ Pane {
         font.pointSize: Theme.popupFontSize
     }
 
-    // --- todos ------------------------------------------------------------------
     RowLayout {
         Layout.fillWidth: true
         Layout.topMargin: Theme.gapSm
@@ -162,7 +160,7 @@ Pane {
             }
         }
     }
-    // a field to add one right here
+    // add one right here
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: 30
@@ -192,7 +190,7 @@ Pane {
         }
     }
 
-    // the card may be taller than its rows: they stay at the top
+    // rows stay at the top of a taller card
     Item {
         Layout.fillHeight: true
     }

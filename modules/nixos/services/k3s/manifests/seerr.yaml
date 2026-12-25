@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # Media request portal; users log in with Jellyfin or Pocket ID (configured in Settings)
 apiVersion: v1
 kind: Namespace

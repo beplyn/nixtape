@@ -1,5 +1,5 @@
--- this machine's monitors: outputs/<hostname>.lua; another machine gets none listed,
--- and session.lua's catch-all rule puts every monitor at its preferred mode
+-- monitors from outputs/<hostname>.lua; elsewhere none, and session.lua's catch-all
+-- rule uses each monitor's preferred mode
 local f = io.open("/proc/sys/kernel/hostname")
 local host = f and f:read("l") or ""
 if f then f:close() end

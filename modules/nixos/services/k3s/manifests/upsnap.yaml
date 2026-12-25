@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # Wake-on-LAN dashboard: wakes, pings and (with a shutdown command) stops machines.
 # On the host network, as magic packets are LAN broadcasts; first visit creates the admin
 apiVersion: v1

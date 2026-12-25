@@ -6,18 +6,17 @@ import Quickshell.Networking
 import qs.services
 import qs.widgets
 
-// The Wi-Fi list: fold it open to scan, click a network to join, type a password when asked.
-// Shown by the network menu and the dashboard.
+// Wi-Fi list: unfold to scan, click to join, password when asked. Used by the network
+// menu and the dashboard.
 Surface {
     id: root
 
-    // the card this list sits in is open; scanning only happens then
+    // scan only while the card is open
     property bool open: false
 
     readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
-    // Connected first, then strongest; hidden SSIDs dropped. The network taking a password
-    // always stays in, or its row (and the half-typed password) would vanish when it drops
-    // out of the top 8 in a crowded area.
+    // connected first, then strongest; hidden SSIDs dropped. The network awaiting a password
+    // stays in, or its row and half-typed password vanish when it leaves the top 8.
     readonly property var wifiNetworks: {
         if (!wifi) return []
         const top = wifi.networks.values
@@ -27,9 +26,9 @@ Surface {
         if (pskTarget && !top.includes(pskTarget)) top.push(pskTarget)
         return top
     }
-    // Network list stays folded so it doesn't push the sliders off screen.
+    // folded so it doesn't push the sliders off screen
     property bool networksOpen: false
-    // The secured network waiting for a password, if any.
+    // secured network awaiting a password
     property var pskTarget: null
     property string wifiError: ""
     onPskTargetChanged: wifiError = ""
@@ -39,8 +38,7 @@ Surface {
         pskTarget = null
     }
 
-    // Scan only while the list is on screen, and not while a password is being typed,
-    // so the rows hold still under the prompt.
+    // scan only while shown and not during a password, so rows hold still
     Binding {
         target: root.wifi
         property: "scannerEnabled"
@@ -48,7 +46,7 @@ Surface {
         when: root.wifi !== null
     }
 
-    // Quickshell only does PSK, so enterprise (username) networks go through nmcli.
+    // Quickshell only does PSK; enterprise networks go through nmcli
     Process {
         id: eapJoin
         property string ssid: ""
@@ -66,7 +64,6 @@ Surface {
         eapJoin.running = true
     }
 
-    // One line of the wi-fi credential prompt.
     component Field: Rectangle {
         property alias input: field
         property alias hint: hintText.text
@@ -109,7 +106,6 @@ Surface {
     visible: true && root.wifi !== null && Networking.wifiEnabled
     spacing: Theme.gapXs
 
-    // Click to fold the list open.
     Item {
         Layout.fillWidth: true
         implicitHeight: networksHeader.implicitHeight
@@ -150,7 +146,7 @@ Surface {
     }
 
     Repeater {
-        // ScriptModel keeps rows (and a half-typed password) across scan updates.
+        // ScriptModel keeps rows (and a half-typed password) across scans
         model: ScriptModel {
             values: root.networksOpen ? root.wifiNetworks : []
         }
@@ -160,7 +156,7 @@ Surface {
             required property var modelData
             readonly property bool secured: modelData.security !== WifiSecurityType.Open
                 && modelData.security !== WifiSecurityType.Owe
-            // 802.1X: wants a username as well as a password.
+            // 802.1X: needs a username too
             readonly property bool enterprise: modelData.security === WifiSecurityType.Wpa2Eap
                 || modelData.security === WifiSecurityType.WpaEap
             readonly property bool joining: eapJoin.running && eapJoin.ssid === modelData.name
@@ -237,7 +233,7 @@ Surface {
                 }
             }
 
-            // password prompt for a new network; enterprise asks a username first
+            // password prompt; enterprise asks a username first
             function submit() {
                 const pass = psk.input.text
                 if (pass === "") return

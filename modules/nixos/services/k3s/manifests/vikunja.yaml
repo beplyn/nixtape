@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # own login, no registration; make @username@ once:
 #   p="$(k3s kubectl -n vikunja get secret vikunja -o jsonpath='{.data.ADMIN_PASSWORD}' | base64 -d)"
 #   k3s kubectl -n vikunja exec deploy/vikunja -- /app/vikunja/vikunja user create \

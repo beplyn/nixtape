@@ -3,19 +3,16 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// The followed player and its spectrum: one cava for the island and the dashboard,
-// running only while something plays.
+// Followed player and its spectrum: one cava for island and dashboard, only while playing.
 Singleton {
     id: root
 
     readonly property var player: Session.player
     readonly property bool playing: player?.isPlaying ?? false
-    // bar heights 0..7, as cava.conf's ascii range gives them
+    // bar heights 0..7 (cava.conf's ascii range)
     property var spectrum: []
 
-    // the cover's own colour, for the player views (island, dashboard): its most
-    // vivid one that reads on the dark surfaces; the theme's accent with no cover,
-    // or a grey one
+    // the cover's most vivid colour that reads on dark surfaces; else the accent, or grey
     property color tint: Theme.accent
     Behavior on tint {
         ColorAnimation { duration: Theme.slow }
@@ -33,7 +30,7 @@ Singleton {
             }
         }
         if (!best) return Theme.accent
-        // lifted to a bright, even lightness so it reads like the accent does
+        // lifted to an even, bright lightness like the accent
         return Qt.hsla(best.hslHue, Math.min(0.85, Math.max(0.5, best.hslSaturation)), 0.65, 1)
     }
     onCoverColourChanged: tint = coverColour

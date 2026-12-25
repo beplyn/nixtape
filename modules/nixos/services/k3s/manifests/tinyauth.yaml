@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # forward auth for browser-only apps: nginx checks each request, passes Remote-User.
 # Logs in via Pocket ID; nobody gets in until oidc-sync has made tinyauth-oidc.
 # One login covers every subdomain

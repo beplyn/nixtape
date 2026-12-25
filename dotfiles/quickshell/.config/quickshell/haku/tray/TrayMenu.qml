@@ -7,8 +7,8 @@ import Quickshell.Widgets
 import qs.services
 import qs.widgets
 
-// The tray, from its pill on the bar: one row per item. Click activates it, right
-// click (or an item that is only a menu) opens its menu beside the row.
+// Tray drawer: a row per item. Click activates; right click (or a menu-only item)
+// opens its menu beside the row.
 Panel {
     id: root
 

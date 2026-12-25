@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Put the dotfiles in place on any Linux: the programs from Nix (off NixOS: `nix profile`,
-# installing Nix first if it's missing), the packages here stowed into ~, the third-party
-# assets linked, the theme rendered, the user units enabled. Safe to run again.
+# Dotfiles on any Linux: programs from Nix (`nix profile` off NixOS, installing Nix if
+# missing), packages stowed into ~, assets linked, theme rendered, user units enabled.
+# Safe to rerun.
 #
 #   dotfiles/install.sh [--profile desktop|headless] [--no-nix] [--theme <name>] [--dry-run]
 #
-# Files in the way go to ~/.dotfiles-backup/<time>/, except links into the Nix store, which
-# Home Manager left and are dropped. The packages a machine gets: theme/hosts.toml.
+# Files in the way go to ~/.dotfiles-backup/<time>/; Home Manager's store links are dropped.
+# Packages per machine: theme/hosts.toml.
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -96,7 +96,7 @@ then
         fi
     fi
     say "programs: nixtape#$profile into your Nix profile"
-    # upgrade an earlier install of it rather than adding a second
+    # upgrade an earlier install instead of adding a second
     if nix_cmd profile list 2>/dev/null | grep -q "packages\.[^.]*\.$profile\$"
     then
         run nix_cmd profile upgrade "$profile"
@@ -141,8 +141,7 @@ run python3 "$dotfiles/bin/.local/bin/theme" "${theme_args[@]}"
 
 # 4. clear the way, then stow -----------------------------------------------------------------
 
-# a target is ours if it's a link into dotfiles/; old Home Manager links into the store go,
-# anything else is moved to the backup
+# ours: a link into dotfiles/; Home Manager store links go, the rest is backed up
 clear_target()
 {
     local target="$1"
@@ -156,7 +155,7 @@ clear_target()
         case "$dest" in
             /nix/store/*) run rm "$target"; return 0 ;;
         esac
-        # a dangling link (the repo moved, say) holds nothing worth a backup
+        # dangling link: nothing to back up
         if [ ! -e "$target" ]
         then
             run rm "$target"
@@ -179,8 +178,8 @@ do
     while IFS= read -r -d '' file
     do
         rel="${file#"$dotfiles/$pkg"/}"
-        # parents first, outermost in: a directory Home Manager linked whole (into the
-        # read-only store) has to go before anything inside it can be looked at
+        # parents first: a dir Home Manager linked whole into the store must go before its
+        # contents can be checked
         parent="$HOME"
         IFS=/ read -r -a parts <<< "$(dirname "$rel")"
         for part in "${parts[@]}"
@@ -197,7 +196,7 @@ do
 done
 
 say "stowing into $HOME"
-# --no-folding: real directories in ~, so programs and the assets below never write into the repo
+# --no-folding: real dirs in ~, so nothing writes into the repo
 stow_args=(--dir "$dotfiles" --target "$HOME" --no-folding --ignore='\.tmpl$' --ignore='__pycache__' --restow)
 [ "$dry" = 1 ] && stow_args+=(--simulate --verbose=1)
 stow "${stow_args[@]}" "${packages[@]}"
@@ -225,10 +224,10 @@ then
         run mkdir -p "$(dirname "$target")"
         if printf '%s\n' "${copies[@]}" | grep -qxF -- "$rel"
         then
-            # a copy (something writes into it): refresh it when the store copy changed
+            # a copy (something writes into it): refresh when the store copy changed
             if [ "$(cat "$target/.dotfiles-asset" 2>/dev/null)" != "$src" ]
             then
-                # not one of our copies: keep it in the backup
+                # not our copy: keep it in the backup
                 if [ -e "$target" ] && [ ! -f "$target/.dotfiles-asset" ]
                 then
                     run mkdir -p "$backup/$(dirname "$rel")"
@@ -258,7 +257,7 @@ fi
 if [ -L "$HOME/.config/yazi/package.toml" ] && command -v ya >/dev/null 2>&1
 then
     say "yazi plugins"
-    # links left from when Nix provided them: ya can't write into the store
+    # old Nix links: ya can't write into the store
     for link in "$HOME/.config/yazi/plugins"/*.yazi
     do
         [ -L "$link" ] && [[ "$(readlink "$link")" == /nix/store/* ]] && run rm "$link"
@@ -306,7 +305,7 @@ then
 EOF
 fi
 
-# 7. the user units: enable every stowed one that says where it belongs -----------------------
+# 7. user units: enable every stowed one that names its target -----------------------------
 
 if command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1
 then
@@ -327,7 +326,7 @@ then
     [ ${#units[@]} -gt 0 ] && run systemctl --user enable "${units[@]}"
 fi
 
-# 8. the theme in full: copies, wallpapers, running programs told ----------------------------
+# 8. the full theme: copies, wallpapers, programs reloaded ------------------------------------
 
 say "theme"
 theme_args=()

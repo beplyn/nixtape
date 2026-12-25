@@ -3,26 +3,23 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Failed systemd units (system and user) and the last rebuild, every minute; the
-// age of the flake's inputs from flake.lock, and updating them (rebuild --update in a
-// terminal); and
-// after a rebuild, what changed since the generation before (nix store
-// diff-closures), as one notification and a line in the System tab.
+// Failed units (system and user) and the last rebuild, each minute; flake input ages and
+// updating them; after a rebuild, the closure diff as a notification and a System tab line.
 Singleton {
     id: root
 
     // [{ scope: "system" | "user", unit: "name.service" }]
     property var failed: []
-    // unix seconds: when the running generation was built, when flake.lock last changed
+    // unix seconds: running generation's build, flake.lock's last change
     property real builtAt: 0
     property real lockedAt: 0
     property int generation: 0
     onGenerationChanged: root.checkRebuild()
 
-    // the generation last seen, kept on disk so a rebuild while the shell was down
-    // (or restarted by it) is still caught; -1 until read
+    // last seen generation, on disk so a rebuild while the shell was down is caught;
+    // -1 until read
     property int seen: -1
-    // the last rebuild's change: { from, to, updated, added, removed, bytes, lines: [""] }
+    // last rebuild's change: { from, to, updated, added, removed, bytes, lines: [""] }
     property var change: null
 
     function checkRebuild() {
@@ -52,7 +49,6 @@ Singleton {
         if (parts.length === 0) parts.push("no version changes")
         return parts.join(" · ") + " · " + root.size(c.bytes)
     }
-    // the whole list in a terminal
     function showChanges() {
         if (!root.change) return
         Quickshell.execDetached([Theme.bin.terminal, "start", "--", "sh", "-c",
@@ -123,7 +119,7 @@ Singleton {
         id: notice
         onExited: code => { if (code === 7) root.showChanges() }
     }
-    // the flake's own inputs, oldest first: [{ name, days }]; nixpkgs is the one that matters
+    // own inputs, oldest first: [{ name, days }]; nixpkgs matters
     readonly property var inputs: stamps.map(i => ({ name: i.name, days: Math.floor((now - i.at) / 86400) }))
         .sort((a, b) => b.days - a.days)
     property var stamps: []
@@ -131,10 +127,8 @@ Singleton {
     readonly property int nixpkgsDays: inputs.find(i => i.name === "nixpkgs")?.days ?? 0
     readonly property bool outdated: nixpkgsDays >= 14
 
-    // --- rebuilding -------------------------------------------------------------
-    // `rebuild`, or with update `rebuild --update` (flake inputs and Neovim's plugins, left
-    // for you to commit), in a terminal. The password once, in haku's card (sudo -A), then
-    // sudo's per-terminal grace kept fresh while it runs so later sudo calls don't ask again
+    // `rebuild` or `rebuild --update` in a terminal. Password once via haku's card (sudo -A);
+    // sudo's grace is kept fresh while it runs so later calls don't ask
     function rebuild(update) {
         Quickshell.execDetached([Theme.bin.terminal, "start", "--", "sh", "-c", `
             export SUDO_ASKPASS="$HOME/.local/bin/haku-askpass"

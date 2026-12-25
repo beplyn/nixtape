@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# prune-manifests.sh KEEP: NixOS links each manifest into k3s's folder but never removes
-# one, so a dropped app stays deployed. Each store link not named in KEEP (one file name per
-# line) loses its k3s AddOn, which takes the app's objects with it, then the link itself.
-# Namespaces stay: delete those by hand. k3s's own files there aren't links, so they stay.
+# prune-manifests.sh KEEP: NixOS links manifests into k3s's folder but never removes
+# them. Each store link not in KEEP (a file name per line) loses its k3s AddOn, taking
+# the app's objects along, then the link. Namespaces stay (delete by hand); k3s's own
+# files aren't links, so they stay.
 set -euo pipefail
 keep="$1"
 dir="${K3S_DIR:-/var/lib/rancher/k3s}/server/manifests"
@@ -26,7 +26,7 @@ do
 done
 [ "${#stale[@]}" -gt 0 ] || exit 0
 
-# the AddOn goes first: with the link gone, a failed delete would never be retried
+# AddOn first: without the link, a failed delete would never retry
 for _ in $(seq 60)
 do
     k3s kubectl get --raw /readyz >/dev/null 2>&1 && break

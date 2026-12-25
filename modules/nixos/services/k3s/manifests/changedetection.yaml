@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # watches pages without feeds, behind tinyauth (no own password). ntfy URL:
 # ntfys://@ntfy.host@/<topic>. Plain HTTP only, no JavaScript pages
 apiVersion: v1

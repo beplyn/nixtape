@@ -3,15 +3,15 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// The wg0 NetworkManager profile (modules/nixos/services/wireguard.nix, networkManager),
-// toggled from the control centre. Hidden when the host has no such profile.
+// The wg0 NetworkManager profile (services/wireguard.nix), toggled from the control
+// centre; hidden without the profile.
 Singleton {
     id: root
 
     readonly property string profile: "wg0"
     property bool available: false
     property bool active: false
-    // wg0's own address, and the public IP and place seen through the tunnel
+    // wg0's address, and the public IP and location through the tunnel
     property string address: ""
     property var exit: null
 
@@ -32,7 +32,7 @@ Singleton {
         recheck.restart()
     }
 
-    // `nmcli -t -f NAME,TYPE,STATE connection show` lines look like `wg0:wireguard:activated`
+    // lines like `wg0:wireguard:activated`
     Process {
         id: query
         command: [Theme.bin.nmcli, "-t", "-f", "NAME,TYPE,STATE", "connection", "show"]
@@ -47,7 +47,7 @@ Singleton {
         }
     }
 
-    // NetworkManager takes a moment to settle after up/down
+    // NetworkManager settles a moment after up/down
     Timer {
         id: recheck
         interval: 2000
@@ -62,7 +62,7 @@ Singleton {
         }
     }
 
-    // ipinfo.io sees the address the tunnel exits with
+    // ipinfo.io sees the tunnel's exit address
     Process {
         id: geo
         command: [Theme.bin.curl, "-fsS", "--max-time", "8", "https://ipinfo.io/json"]
@@ -77,7 +77,7 @@ Singleton {
         }
     }
 
-    // the tunnel needs a moment before the exit address is the VPN's
+    // the exit address takes a moment to become the VPN's
     Timer {
         id: infoSoon
         interval: 3000

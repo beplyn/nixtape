@@ -10,12 +10,12 @@ import qs.network
 import qs.services
 import qs.widgets
 
-// The dashboard's quick settings: toggle tiles, VPN, Wi-Fi and Bluetooth lists,
-// sliders and shortcuts. Shown on its Home tab; the session buttons are in its header.
+// Quick settings on the dashboard's Home tab: toggles, VPN, Wi-Fi and Bluetooth lists,
+// sliders, shortcuts. Session buttons live in the header.
 ColumnLayout {
     id: root
 
-    // the dashboard's open state, from its panel
+    // dashboard open state
     property bool open: false
     spacing: Theme.gapMd
     Layout.fillWidth: true
@@ -24,12 +24,12 @@ ColumnLayout {
     readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
     readonly property var wifiNetwork: wifi?.networks.values.find(n => n.connected) ?? null
     readonly property var wired: Networking.devices.values.find(d => d.type === DeviceType.Wired) ?? null
-    // One network tile: "wifi", "ethernet" or "offline". Ethernet only counts while a cable is in.
+    // network tile: "wifi", "ethernet" or "offline"; ethernet only with a cable in
     readonly property bool cable: wired?.hasLink ?? false
     readonly property bool wiredUp: wired?.connected ?? false
     readonly property string netMode: wiredUp ? "ethernet"
         : (wifi && Networking.wifiEnabled) ? "wifi" : "offline"
-    // wifi, then ethernet if a cable is in, then offline, around again
+    // wifi, ethernet (if plugged), offline, around
     function nextNetMode() {
         const modes = []
         if (wifi) modes.push("wifi")
@@ -52,7 +52,7 @@ ColumnLayout {
     onOpenChanged: btOpen = false
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property var btDevices: Bluetooth.devices.values.filter(d => d.connected)
-    // Connected, then paired, then by name; unnamed beacons dropped.
+    // connected, paired, then by name; unnamed beacons dropped
     readonly property var btList: !adapter ? [] : adapter.devices.values
         .filter(d => d.deviceName !== "" || d.paired)
         .sort((a, b) => (b.connected - a.connected) || (b.paired - a.paired) || a.name.localeCompare(b.name))
@@ -60,13 +60,13 @@ ColumnLayout {
     property bool btOpen: false
     property string btError: ""
 
-    // after Pair() connect() refuses; BlueZ's Connect still brings up audio
+    // connect() refuses after Pair(); BlueZ's Connect still brings up audio
     function btConnect(d) {
         if (d.connected) Quickshell.execDetached([Theme.bin.bluetoothctl, "connect", d.address])
         else d.connect()
     }
 
-    // Discover only while the list is on screen.
+    // discover only while the list shows
     Binding {
         target: root.adapter
         property: "discovering"
@@ -76,7 +76,7 @@ ColumnLayout {
 
     readonly property var profiles: [PowerProfile.PowerSaver, PowerProfile.Balanced, PowerProfile.Performance]
 
-    // One label / value line of the VPN details.
+    // one VPN detail line
     component Info: RowLayout {
         property string label
         property string value
@@ -99,7 +99,7 @@ ColumnLayout {
         }
     }
 
-    // --- quick toggles: the four used most, two by two, and game mode -------
+    // --- quick toggles: the four most used, and game mode -------
     GridLayout {
         Layout.fillWidth: true
         columns: 2
@@ -181,7 +181,7 @@ ColumnLayout {
         }
     }
 
-    // --- vpn: its switch, and details while wg0 is up -------------------------
+    // --- vpn: switch, details while wg0 is up -------------------------
     IconButton {
         Layout.fillWidth: true
         visible: true && VPN.available
@@ -267,7 +267,7 @@ ColumnLayout {
                 readonly property bool busy: modelData.pairing
                     || modelData.state === BluetoothDeviceState.Connecting
                     || modelData.state === BluetoothDeviceState.Disconnecting
-                // Set when we paired it, so it connects once pairing lands.
+                // set when we paired it, so it connects once paired
                 property bool connectAfterPair: false
 
                 Layout.fillWidth: true
@@ -331,7 +331,7 @@ ColumnLayout {
                     }
                 }
 
-                // Left: connect / disconnect (pairing new devices first). Right: forget.
+                // left: connect/disconnect (pair first if new); right: forget
                 MouseArea {
                     id: btRow
                     anchors.fill: parent
@@ -348,7 +348,7 @@ ColumnLayout {
                         if (d.pairing) d.cancelPair()
                         else if (btEntry.busy) return
                         else if (d.connected && !d.paired) {
-                            // linked without a bond: no audio, so pair it now
+                            // linked without a bond: no audio, so pair now
                             btEntry.connectAfterPair = true
                             d.pair()
                         }
@@ -388,7 +388,6 @@ ColumnLayout {
         onClicked: PowerProfiles.profile = root.profiles[(root.profiles.indexOf(profile) + 1) % root.profiles.length]
     }
 
-    // --- sliders -------------------------------------------------------------
     Surface {
         Layout.fillWidth: true
         visible: true
@@ -396,7 +395,7 @@ ColumnLayout {
 
         Heading { text: "Sound" }
 
-        // where the sound goes: one chip per output, the current one lit
+        // output chips, current one lit
         Flow {
             Layout.fillWidth: true
             visible: Audio.outputs.length > 1
@@ -452,7 +451,6 @@ ColumnLayout {
             onIconClicked: Audio.toggleMicMute()
         }
 
-        // --- per app ------------------------------------------------------------
         Heading {
             visible: Audio.streams.length > 0
             Layout.topMargin: Theme.gapXs
@@ -485,7 +483,7 @@ ColumnLayout {
                             font.family: Theme.font
                             font.pointSize: Theme.popupFontSize - 2
                         }
-                        // where this app plays; a click sends it to the next output
+                        // click sends the app to the next output
                         Rectangle {
                             id: route
                             visible: Audio.outputs.length > 1
@@ -544,7 +542,6 @@ ColumnLayout {
         }
     }
 
-    // --- shortcuts -----------------------------------------------------------
     RowLayout {
         Layout.fillWidth: true
         visible: true

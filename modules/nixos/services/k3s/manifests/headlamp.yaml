@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # Headlamp, a web UI for the cluster, behind tinyauth. Everyone it lets through acts as its
 # ServiceAccount: read everything but Secrets, restart, scale and delete pods, nothing else
 apiVersion: v1

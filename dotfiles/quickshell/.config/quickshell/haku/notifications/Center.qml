@@ -4,8 +4,7 @@ import Quickshell
 import qs.services
 import qs.widgets
 
-// Notification history, dropped from the bar's bell (right click there
-// toggles do not disturb). Quick settings live in the control center.
+// Notification history from the bar's bell (right click toggles do not disturb).
 Panel {
     id: root
 
@@ -40,7 +39,7 @@ Panel {
 
     ListView {
         Layout.fillWidth: true
-        // Grow with the list, then scroll.
+        // grow with the list, then scroll
         Layout.preferredHeight: Notifs.count === 0 ? 120 : Math.min(contentHeight, 560)
         clip: true
         spacing: Theme.padXs

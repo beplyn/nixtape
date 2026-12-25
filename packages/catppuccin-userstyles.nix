@@ -1,5 +1,5 @@
-# Catppuccin's userstyles compiled in the theme's palette, for Stylus; `theme` calls it
-# (docs/dotfiles.md). The styles are the catppuccin-userstyles input, LESS is nixpkgs' lessc.
+# Catppuccin's userstyles in the theme's palette, for Stylus; `theme` calls it
+# (docs/dotfiles.md). Styles from the catppuccin-userstyles input, LESS via lessc.
 { inputs, pkgs }:
 
 pkgs.runCommand "catppuccin-userstyles" { } ''

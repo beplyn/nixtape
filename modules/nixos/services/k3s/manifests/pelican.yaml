@@ -1,4 +1,4 @@
-# @x@ placeholders are filled in by apps.nix; extra manifest of the minecraft app, same namespace and secret
+# extra manifest of the minecraft app, same namespace and secret
 # Panel at https://@minecraft.host@; finish setup at /installer (MariaDB and Redis below)
 apiVersion: apps/v1
 kind: Deployment

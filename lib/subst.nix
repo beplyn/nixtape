@@ -1,4 +1,4 @@
-# subst { name = value; } text: replaces every @name@ in text with value.
+# subst { name = value; } text: replaces each @name@ with value.
 { lib }:
 
 vars: text:

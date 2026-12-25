@@ -3,7 +3,7 @@
 let
   dir = "/var/lib/glance";
 
-  # "H S L" from a base16 hex, the form glance takes
+  # "H S L" from a base16 hex, as glance takes it
   hsl = hex:
     let
       channel = i: lib.fromHexString (builtins.substring i 2 hex) / 255.0;
@@ -38,7 +38,7 @@ let
     contrast-multiplier = themeTable.${themeName}.contrast;
   };
 
-  # block yaml: glance splices $include text in as-is, so flow style won't parse
+  # block yaml: glance splices $include text as-is, so flow style won't parse
   themeFile = pkgs.writeText "glance-theme.yml" ("theme:\n" + lib.concatStrings
     (lib.mapAttrsToList (k: v: "  ${k}: ${v}\n")
     (glance //
@@ -61,7 +61,7 @@ let
   };
 in
 {
-  # runs on every switch/boot and whenever auto-rebuild polls the remote repo
+  # on every switch/boot and each auto-rebuild poll
   config = lib.mkIf (builtins.elem "glance" config.k3s.apps)
   {
     system.activationScripts.glanceRebuildStats =

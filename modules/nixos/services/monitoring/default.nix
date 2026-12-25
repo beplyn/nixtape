@@ -6,7 +6,7 @@
 }:
 
 # on the host (needs the disks): Beszel for stats, Scrutiny for SMART. Behind tinyauth;
-# state is regenerable, so not backed up
+# state is regenerable, not backed up
 let
   cfg = config.monitoring;
   hub = config.services.beszel.hub;
@@ -49,7 +49,7 @@ in
       environment =
       {
         APP_URL = "https://${cfg.metricsHost}.${config.proxy.domain}";
-        # tinyauth login: the Beszel user with your Pocket ID email, no second password
+        # tinyauth login: the Beszel user with your Pocket ID email
         TRUSTED_AUTH_HEADER = "Remote-Email";
       };
     };

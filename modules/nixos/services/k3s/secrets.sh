@@ -12,7 +12,7 @@ for _ in $(seq 60); do
 done
 kubectl get --raw /readyz >/dev/null
 
-# values go through files, never argv where ps can see them
+# values via files, never argv (ps)
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
@@ -21,21 +21,21 @@ generate() {
     "")
       openssl rand -hex 32 | tr -d '\n'
       ;;
-    # tk_ and 29 more, what ntfy accepts
+    # tk_ plus 29 chars, as ntfy accepts
     ntfy-token)
       local s
       s="$(head -c 1000 /dev/urandom | tr -dc 'a-z0-9')"
       printf 'tk_%s' "${s:0:29}"
       ;;
-    # ntfy wants cost 10 or more
+    # ntfy wants cost ≥10
     bcrypt:*)
       mkpasswd -m bcrypt -R 10 -s < "$tmp/${1#bcrypt:}" | tr -d '\n'
       ;;
-    # laravel APP_KEY: base64 of 32 random bytes
+    # base64 of 32 random bytes
     laravel)
       printf 'base64:%s' "$(openssl rand -base64 32 | tr -d '\n')"
       ;;
-    # Fernet key: url-safe base64 of 32 random bytes
+    # url-safe base64 of 32 random bytes
     fernet)
       openssl rand -base64 32 | tr '+/' '-_' | tr -d '\n'
       ;;
@@ -49,7 +49,7 @@ generate() {
 while read -r ns name specs; do
   [ -n "$ns" ] || continue
   rm -f "$tmp"/*
-  # the app's manifest may not have made it yet
+  # the app's manifest may not be applied yet
   kubectl get namespace "$ns" >/dev/null 2>&1 || kubectl create namespace "$ns"
 
   exists=0

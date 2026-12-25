@@ -5,10 +5,9 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.services
 
-// The wallpaper, drawn by the shell so it can move: a little larger than the
-// screen, it slides as this monitor's workspaces go up and down (WallSwitch.shift),
-// the way a far background drifts behind near things. A new picture fades in over
-// the old. hyprpaper stays underneath for game mode and for when the shell is down.
+// Shell-drawn wallpaper, slightly oversized, sliding with this monitor's workspaces
+// (WallSwitch.shift) like a far background. New pictures fade in. hyprpaper stays under
+// it for game mode and when the shell is down.
 Variants {
     model: Quickshell.screens
 
@@ -50,7 +49,7 @@ Variants {
             }
         }
 
-        // the picture before, under the new one while it fades in
+        // the previous picture, under the new one while it fades
         Picture {
             id: under
         }

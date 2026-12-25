@@ -1,8 +1,7 @@
-# the prompt: chunks with shaded ░▒▓ fades for edges (the host in the accent fading into the path, then
-# git and toolchains each a chunk of their own, so any of them can drop out), a mirrored fading chunk with
-# the clock on the right, the arrow below. After Starship Studio's shading presets. Tonal: the bar is the
-# accent tinted into the background and the icons are lighter shades of it, so it's one colour family;
-# only the warnings (yellow, orange, red) step out of it. Every colour is a theme token
+# Chunks with ░▒▓ fades: host in the accent into the path, git and toolchains each their
+# own chunk, a mirrored clock chunk on the right, the arrow below (after Starship Studio's
+# shading presets). Tonal: accent tinted into the background, icons lighter shades; only
+# warnings (yellow, orange, red) step out. Every colour is a theme token
 "$schema" = 'https://starship.rs/config-schema.json'
 
 format = """
@@ -31,19 +30,19 @@ orange = "@orange@"
 red = "@red@"
 softred = "@maroon@"
 
-# who, in the head before the host, only over SSH or as root
+# user before the host, only over SSH or as root
 [username]
 style_user = "bg:accent fg:ink bold"
 style_root = "bg:accent fg:ink bold"
 format = "[ $user]($style)"
 
-# the head: this machine's icon (host_icon in theme/hosts.toml)
+# this machine's icon (host_icon in theme/hosts.toml)
 [hostname]
 ssh_only = false
 style = "bg:accent fg:ink bold"
 format = "[ @host_icon@ ]($style)"
 
-# the repo's root stands out; the path above it is dimmer
+# repo root stands out; the path above dims
 [directory]
 style = "bg:surface fg:text"
 format = "[ [󰉋](bg:surface fg:light) $path]($style)[$read_only]($read_only_style)"
@@ -57,14 +56,14 @@ truncation_symbol = "…/"
 home_symbol = "~"
 
 [git_branch]
-# detached, git_commit shows the hash instead
+# detached: git_commit shows the hash
 only_attached = true
 style = "bg:surface fg:lighter bold"
 format = "[  $branch]($style)"
 truncation_length = 28
 truncation_symbol = "…"
 
-# changes yellow, trouble a lighter red, staged and sync in accent shades
+# changes yellow, trouble lighter red, staged and sync accent shades
 [git_status]
 style = "bg:surface fg:text"
 format = "([ $all_status]($style))([ $ahead_behind]($style))"
@@ -80,14 +79,14 @@ behind = "[⇣$count](bg:surface fg:light)"
 diverged = "[⇡$ahead_count⇣$behind_count](bg:surface fg:orange)"
 up_to_date = ""
 
-# the commit when HEAD is on none of the branches (jj, a checkout), and its tag
+# commit when HEAD is on no branch (jj, a checkout), and its tag
 [git_commit]
 tag_disabled = false
 tag_symbol = " 󰓹 "
 style = "bg:surface fg:light"
 format = "[ $hash$tag]($style)"
 
-# local branches, when there's more than the one checked out
+# local branches, when more than one
 [custom.branches]
 command = "git for-each-ref --format=. refs/heads | wc -l"
 when = 'test "$(git for-each-ref --format=. refs/heads | wc -l)" -gt 1'
@@ -96,7 +95,7 @@ shell = ["sh"]
 style = "bg:surface fg:dim"
 format = "[ 󰘬$output]($style)"
 
-# a rebase, merge or bisect under way, with its step
+# rebase, merge or bisect step
 [git_state]
 style = "bg:surface fg:orange bold"
 format = "[ $state( $progress_current/$progress_total)]($style)"
@@ -108,8 +107,7 @@ added_style = "bg:surface fg:lighter"
 deleted_style = "bg:surface fg:softred"
 format = "([ +$added]($added_style))([ -$deleted]($deleted_style))"
 
-# toolchains and the project around them, inside a project only: a toolbox or other container, the
-# .envrc's state when direnv hasn't loaded it, the project's own version
+# in projects only: toolbox or container, unloaded .envrc state, the project version
 [container]
 style = "bg:surface fg:light"
 format = "[ 󰆧 $name]($style)"
@@ -128,7 +126,7 @@ denied_msg = " denied"
 style = "bg:surface fg:dim"
 format = "[ 󰏗 $version]($style)"
 
-# toolchains, inside a project only
+# toolchains, in projects only
 [nix_shell]
 format = "[ ]($style)"
 style = "bg:surface fg:light"
@@ -164,8 +162,8 @@ style = "bg:surface fg:dim"
 [fill]
 symbol = " "
 
-# the rest of the right side shows only when it matters: the cluster in a folder of manifests,
-# sudo still unlocked, a nested shell, memory or battery running low
+# right side, only when it matters: cluster in a manifests dir, sudo unlocked, nested
+# shell, low memory or battery
 [kubernetes]
 disabled = false
 detect_folders = ["manifests", "k8s", "charts"]
@@ -176,7 +174,7 @@ format = "[󱃾 $context( \\($namespace\\))](fg:light) "
 disabled = false
 format = "[󰆥 ](fg:orange)"
 
-# the shell, unless it's fish (the usual one); an empty indicator hides it
+# the shell unless fish; an empty indicator hides it
 [shell]
 disabled = false
 fish_indicator = ""

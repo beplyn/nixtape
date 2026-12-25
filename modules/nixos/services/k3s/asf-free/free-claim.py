@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-# free-claim.py: addlicense every game the store lists at 100% off, through ASF's IPC.
-# Runs from asf-free.service. Reaches ASF with a port-forward, like asf-login.sh.
-# Already-sent app IDs are kept in $STATE_DIRECTORY/claimed.txt.
+# free-claim.py: addlicense every 100%-off game via ASF's IPC (from asf-free.service,
+# through a port-forward like asf-login.sh). Sent app IDs: $STATE_DIRECTORY/claimed.txt.
 import json
 import os
 import re

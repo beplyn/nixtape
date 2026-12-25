@@ -3,8 +3,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// The weather where the night light thinks we are, from open-meteo (no key), every
-// 30 minutes; the last answer is kept on disk, so a reload shows it at once.
+// Weather where the night light thinks we are, from open-meteo (no key), every 30
+// minutes; the last answer is on disk for instant reloads.
 Singleton {
     id: root
 
@@ -12,11 +12,10 @@ Singleton {
     property real updated: 0
     // { temp, feels, code, day, wind, humidity }
     property var now: null
-    // the next 24 hours: [{ time, temp, code, rain, day }]
+    // next 24 hours: [{ time, temp, code, rain, day }]
     property var hours: []
-    // the next two hours by the quarter, from open-meteo's 15-minute data:
-    // [{ time, mm }], and from them the minutes until rain starts (-1: none within
-    // the hour, 0: raining now)
+    // next two hours by quarter (open-meteo's 15-minute data): [{ time, mm }], and minutes
+    // until rain (-1: none within the hour, 0: raining)
     property var quarters: []
     readonly property int rainIn: {
         const now = Date.now()
@@ -71,7 +70,7 @@ Singleton {
         const c = d.current
         now = { temp: c.temperature_2m, feels: c.apparent_temperature, code: c.weather_code,
                 day: c.is_day === 1, wind: c.wind_speed_10m, humidity: c.relative_humidity_2m }
-        // from the current hour on
+        // from the current hour
         const h = d.hourly
         const hourNow = c.time.slice(0, 13)
         const start = Math.max(0, h.time.findIndex(t => t.slice(0, 13) === hourNow))
@@ -91,7 +90,7 @@ Singleton {
     }
 
     Timer {
-        // a quarter of an hour, for the rain-soon notice
+        // quarter hours, for the rain notice
         interval: 15 * 60 * 1000
         running: true
         repeat: true

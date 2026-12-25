@@ -5,7 +5,7 @@
   # early KMS: native-res Plymouth unlock
   boot.initrd.kernelModules = [ "i915" ];
 
-  # mesa covers iris/ANV; iHD + oneVPL for VA-API/QSV
+  # iHD + oneVPL for VA-API/QSV
   hardware.enableRedistributableFirmware = true;
   hardware.graphics =
   {

@@ -34,7 +34,7 @@ Singleton {
         Quickshell.execDetached([Theme.bin.record, "stop"])
     }
 
-    // Like hakuspace's record.sh with no args: stop, else open the picker.
+    // no args: stop, else open the picker
     function toggle() {
         if (recording) stop()
         else openMenu()

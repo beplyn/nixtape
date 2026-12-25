@@ -10,7 +10,7 @@ let
   inherit (config.proxy) domain;
   direct = map (h: "${h}.${domain}") cfg.dnsOnly;
 
-  # only the scripts, not the binaries: they call k3s's own kubectl and crictl, so versions match
+  # only the scripts: they call k3s's own kubectl and crictl, so versions match
   completions = pkgs.runCommand "k3s-fish-completions" { }
   ''
     dir=$out/share/fish/vendor_completions.d
@@ -50,13 +50,11 @@ in
     {
       enable = true;
       role = "server";
-      # kubectl without sudo for wheel
       extraFlags =
         [
           "--write-kubeconfig-mode=0640"
           "--write-kubeconfig-group=wheel"
         ]
-      # nginx already owns 80/443
       ++ lib.optionals config.proxy.enable
       [
         "--disable=traefik"
@@ -100,7 +98,7 @@ in
         ddns.source = pkgs.writeText "ddns.yaml" (subst
         {
           domains = lib.concatStringsSep "," ([ domain "*.${domain}" ] ++ direct);
-          # DNS-only without proxy.cloudflareOnly; else proxied but the apps' non-HTTP subdomains
+          # DNS-only without proxy.cloudflareOnly; else proxied, but the apps' non-HTTP subdomains
           proxied =
             if !config.proxy.cloudflareOnly then "false"
             else if direct == [ ] then "true"
@@ -110,12 +108,12 @@ in
       };
     };
 
-    # the k3s updater takes over the proxy's records
+    # the k3s updater takes over the proxy's records,
     proxy.dyndns = lib.mkIf cfg.ddns.enable false;
-    # and ACME uses its sealed token, so rebuild doesn't ask for another
+    # and ACME uses its sealed token
     proxy.acmeEnvFile = lib.mkIf acmeToken "/run/acme-cloudflare/env";
 
-    # the unsealed Secret as an env file, root-only and never on disk
+    # unsealed Secret as a root-only env file, never on disk
     systemd.services.acme-cloudflare-token = lib.mkIf acmeToken
     {
       wants = [ "k3s.service" ];
@@ -151,8 +149,8 @@ in
       after = [ "acme-cloudflare-token.service" ];
     };
 
-    # drops the AddOn and link of each manifest no longer here; the keep list is in
-    # ExecStart, so a switch that changes the apps runs it again
+    # drops the AddOn and link of removed manifests; the keep list is in ExecStart, so
+    # changing the apps reruns it
     systemd.services.k3s-prune-manifests =
     {
       wantedBy = [ "multi-user.target" ];
@@ -176,10 +174,10 @@ in
     };
 
     environment.variables.KUBECONFIG = "/etc/rancher/k3s/k3s.yaml";
-    # k3s already provides kubectl; fish offers k3s's commands on TAB, not paths
+    # k3s provides kubectl; fish completes k3s's commands, not paths
     environment.systemPackages = [ pkgs.kubeseal completions ];
 
-    # pods reach the API server on the host through cni0
+    # pods reach the host API server through cni0
     networking.firewall.trustedInterfaces = [ "cni0" ];
   };
 }

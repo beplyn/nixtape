@@ -1,10 +1,9 @@
 import QtQuick
 import QtQuick.Shapes
 
-// A concave corner: the square between two edges meeting at a right angle, less a
-// quarter circle, so one surface flows into another (a drawer into the bar, the bar
-// into the screen edge) instead of meeting it at a hard corner. Unmirrored it fills
-// towards the top right; `mirror` flips it to the top left.
+// Concave corner: a square minus a quarter circle, so one surface flows into another
+// (drawer into bar, bar into screen edge). Fills toward the top right; `mirror` flips
+// it to the top left.
 Shape {
     id: root
 

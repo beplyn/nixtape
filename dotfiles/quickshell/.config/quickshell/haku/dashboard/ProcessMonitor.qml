@@ -3,8 +3,7 @@ import QtQuick.Layouts
 import qs.services
 import qs.widgets
 
-// The dashboard as a process monitor: every process, sorted by CPU, memory or name in
-// either direction, and ended or killed from its row. Shown in place of the dashboard's columns.
+// Every process, sorted by CPU, memory or name either way; end or kill from its row.
 ColumnLayout {
     id: root
 
@@ -13,7 +12,7 @@ ColumnLayout {
 
     property string sortKey: "cpu"
     property bool descending: true
-    // an end or kill waits for a second press, for a few seconds
+    // end or kill waits a few seconds for a second press
     property int armedPid: -1
     property string armedSig: ""
 
@@ -59,7 +58,7 @@ ColumnLayout {
         onTriggered: root.disarm()
     }
 
-    // a column heading: sorts by its key, shows the direction on the one in use
+    // sorts by its key, shows the direction when active
     component SortHead: Text {
         property string key: ""
         property string label: ""
@@ -77,7 +76,7 @@ ColumnLayout {
         }
     }
 
-    // end (TERM) or kill (KILL); the first press arms it, the second sends it
+    // end (TERM) or kill (KILL): first press arms, second sends
     component Act: Rectangle {
         property int pid: -1
         property string sig: "TERM"
@@ -110,7 +109,6 @@ ColumnLayout {
         }
     }
 
-    // --- load and the count (the usage is in the rings beside it) -----------------------------------------------
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.gapMd
@@ -131,7 +129,6 @@ ColumnLayout {
         }
     }
 
-    // --- column headings: name, pid, user, cpu, memory, then the actions -----------
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.gapSm
@@ -173,7 +170,6 @@ ColumnLayout {
         Item { Layout.preferredWidth: 130 }
     }
 
-    // --- the processes -------------------------------------------------------------
     ListView {
         id: list
         Layout.fillWidth: true

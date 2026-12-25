@@ -5,7 +5,7 @@
   ...
 }:
 
-# OpenRGB server, the LEDs always on the lighting profile (lighting.json, made in the GUI)
+# OpenRGB server, LEDs always on lighting.json (made in the GUI)
 let
   cfg = config.services.hardware.openrgb;
   profile = "lighting";
@@ -18,7 +18,7 @@ let
     text = builtins.readFile ./openrgb-profile.sh;
   };
 
-  # OpenRGB's own switches for it: on service start, on resume, when the GUI opens
+  # OpenRGB's own switches: on start, on resume, when the GUI opens
   profileManager = builtins.toJSON (lib.genAttrs
     [ "service_startup_profile" "resume_profile" "open_profile" ]
     (_: { enabled = true; name = profile; }));
@@ -36,7 +36,7 @@ in
 
     environment.systemPackages = [ openrgb-profile ];
 
-    # the repo's copy wins over a GUI save: change it in the GUI, then copy it back here
+    # the repo's copy beats GUI saves: change it in the GUI, then copy it here
     systemd.services.openrgb.preStart = ''
       install -Dm644 ${./lighting.json} ${state}/profiles/${profile}.json
       cfg=${state}/OpenRGB.json
@@ -45,14 +45,14 @@ in
       mv "$cfg.new" "$cfg"
     '';
 
-    # and again once detection is done, which the startup switch can beat
+    # again after detection, which the startup switch can beat
     systemd.services.openrgb-profile =
     {
       description = "Load the lighting profile into OpenRGB";
       wantedBy = [ "openrgb.service" ];
       after = [ "openrgb.service" ];
       bindsTo = [ "openrgb.service" ];
-      # a server restart resets the LEDs, so reload after it too
+      # a server restart resets the LEDs, so reload after it
       partOf = [ "openrgb.service" ];
       restartTriggers = [ ./lighting.json ];
       serviceConfig =
@@ -67,7 +67,7 @@ in
       };
     };
 
-    # the GUI in the tray at login, a client of the server
+    # GUI in the tray at login, as a client
     systemd.user.services.openrgb-gui =
     {
       description = "OpenRGB GUI in the tray";
@@ -76,15 +76,15 @@ in
       after = [ "graphical-session.target" ];
       serviceConfig =
       {
-        # skip the greeter, whose home is read-only /var/empty
+        # skip the greeter (home is read-only /var/empty)
         ExecCondition = "${pkgs.coreutils}/bin/test -w %h";
-        # only a client of the server, which holds the colours
+        # only a client; the server holds the colours
         ExecStart = "${lib.getExe cfg.package} --startminimized --nodetect";
         Restart = "on-failure";
       };
     };
 
-    # some controllers forget their colours over suspend
+    # some controllers forget colours over suspend
     powerManagement.resumeCommands = "${config.systemd.package}/bin/systemctl restart --no-block openrgb-profile.service";
   };
 }

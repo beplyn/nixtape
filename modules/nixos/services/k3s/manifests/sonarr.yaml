@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # TV and anime automation as @username@: root folders /video/series and /video/animes
 apiVersion: v1
 kind: Namespace

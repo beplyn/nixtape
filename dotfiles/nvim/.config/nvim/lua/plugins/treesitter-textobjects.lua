@@ -1,6 +1,5 @@
--- text objects from treesitter: af / if a function, ac / ic a class, aa / ia an argument,
--- ai / ii a conditional. ]f / [f jump to the next / previous function, ]F / [F to its end
--- (only functions: Neovim's own ]a, ]l and ]c stay).
+-- af / if function, ac / ic class, aa / ia argument, ai / ii conditional. ]f / [f next /
+-- previous function, ]F / [F its end (functions only: Neovim's ]a, ]l and ]c stay).
 require("nvim-treesitter-textobjects").setup({
   select = { lookahead = true },
   move = { set_jumps = true },

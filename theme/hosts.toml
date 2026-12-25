@@ -1,10 +1,10 @@
-# Per-machine values for the dotfiles templates (@kb_layout@, @laptop@, @host_icon@). A machine that
-# isn't listed gets [default]; `theme` also sets @host@ (its hostname) and @home@.
+# Per-machine values for dotfiles templates (@kb_layout@, @laptop@, @host_icon@); unlisted
+# machines get [default]. `theme` also sets @host@ and @home@.
 
 [default]
 kb_layout = "us"
 laptop = false
-# the prompt's head (starship); a generic server unless the host has its own
+# the prompt's head (starship); a generic server unless set
 host_icon = "󰒋"
 
 [chonktop]
@@ -15,7 +15,7 @@ host_icon = "󰄛"
 laptop = true
 host_icon = "󰞇"
 
-# stow packages (dotfiles/<name>) for a machine; [default]'s "all" is every package
+# stow packages (dotfiles/<name>) per machine; "all" is every package
 [default.stow]
 packages = ["all"]
 

@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// 0..1 slider row: clickable glyph (e.g. mute), hairline track, percentage.
-// Drag, click or scroll on the track to move it.
+// 0..1 slider row: clickable glyph (mute), hairline track, percentage. Drag, click or
+// scroll the track.
 RowLayout {
     id: root
 
@@ -56,7 +56,7 @@ RowLayout {
             }
         }
 
-        // a single tick marks the value; no knob
+        // a tick marks the value; no knob
         Rectangle {
             x: track.width * root.clamped - width / 2
             anchors.verticalCenter: parent.verticalCenter
@@ -74,7 +74,7 @@ RowLayout {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            // a drag, not a click: no hint for it
+            // a drag, not a click: no hint
             property bool hint: false
             function update(x) {
                 root.moved(Math.max(0, Math.min(1, x / track.width)))

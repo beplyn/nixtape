@@ -3,14 +3,14 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Commits per day across every git repo under $HOME, read every 30 minutes.
+// Commits per day across every git repo under $HOME, every 30 minutes.
 Singleton {
     id: root
 
-    // days of history: the dashboard's 26-week grid, and the streak can look back this far
+    // history days: the 26-week grid, and how far the streak can look back
     readonly property int span: 189
 
-    // "yyyy-MM-dd" -> commit count
+    // "yyyy-MM-dd" -> count
     property var counts: ({})
 
     Timer {
@@ -25,7 +25,7 @@ Singleton {
 
     Process {
         id: read
-        // find skips caches and node_modules; each repo's own commits are printed, one date per line
+        // find skips caches and node_modules; prints each repo's own commit dates
         command: ["sh", "-c", "find \"$HOME\" -maxdepth 6 \\( -name node_modules -o -name .cache -o -name .local -o -name .cargo -o -name .npm -o -name .steam -o -name .var \\) -prune -o -name .git -print -prune 2>/dev/null | while read -r g; do r=\"$(dirname \"$g\")\"; e=\"$(git -C \"$r\" config user.email)\" || continue; [ -n \"$e\" ] && git -C \"$r\" log --author=\"<$e>\" --since=\"$1 days ago\" --date=short --pretty=format:%ad 2>/dev/null; echo; done", "sh", String(root.span + 1)]
         stdout: StdioCollector {
             onStreamFinished: {

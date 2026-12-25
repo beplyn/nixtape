@@ -5,8 +5,7 @@ import QtQuick.Layouts
 import qs.services
 import qs.widgets
 
-// The dashboard's Focus tab, right: quick notes. Chips for each note, the chosen
-// one in an editor; edits save themselves.
+// Quick notes: a chip per note, the chosen one in an editor; autosaves.
 ColumnLayout {
     id: root
 

@@ -4,17 +4,17 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 
-// xdph share picker (share-picker.sh): answers "screen:<output>" or
-// "window:<handle>" down a fifo, "r" prefix = restore token, empty = cancel
+// xdph share picker (share-picker.sh): answers "screen:<output>" or "window:<handle>"
+// down a fifo; "r" prefix = restore token, empty = cancel
 Singleton {
     id: root
 
     property string fifo: ""
     readonly property bool pending: fifo !== ""
-    // remember the choice: the app may restore it without asking next time
+    // remember: the app may restore it without asking next time
     property bool remember: false
 
-    // parsed from XDPH_WINDOW_SHARING_LIST; address finds the preview
+    // from XDPH_WINDOW_SHARING_LIST; address finds the preview
     property var windows: []
 
     function parse(list) {
@@ -33,7 +33,7 @@ Singleton {
     }
 
     function open(path, list) {
-        // a new request replaces one left hanging
+        // a new request replaces a hanging one
         if (pending) answer("")
         windows = parse(list)
         remember = false
@@ -53,7 +53,7 @@ Singleton {
     function shareScreen(name) { answer("screen:" + name) }
     function shareWindow(handle) { answer("window:" + handle) }
 
-    // closing the panel any other way (click outside, Escape) cancels
+    // closing any other way (outside click, Escape) cancels
     Connections {
         target: Panels
         function onCurrentChanged() {

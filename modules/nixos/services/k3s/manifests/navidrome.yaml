@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # @bulk@/music over Subsonic, read-only; own login (phone apps).
 # @username@ is admin (ADMIN_PASSWORD in the Secret)
 apiVersion: v1

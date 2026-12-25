@@ -7,7 +7,7 @@
 
 let
   p = config.themes.palette;
-  # white, so the accent tint below takes cleanly
+  # white, so the accent tint takes cleanly
   snowflake = "${pkgs.nixos-icons}/share/icons/hicolor/scalable/apps/nix-snowflake-white.svg";
 in
 pkgs.runCommand "stylix-wallpaper.png"

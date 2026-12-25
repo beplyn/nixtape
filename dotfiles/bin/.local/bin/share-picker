@@ -1,6 +1,6 @@
 #!/bin/sh
-# xdph runs this from a systemd user service whose PATH is bare (Nix store dirs,
-# no bash, no qs): fix PATH from /bin/sh, then go on in bash
+# xdph runs this from a user service with a bare PATH (no bash, no qs): fix PATH from
+# /bin/sh, then continue in bash
 PATH="$HOME/.local/bin:/etc/profiles/per-user/${USER:-$(id -un)}/bin:/run/current-system/sw/bin:$PATH"
 export PATH
 [ -n "${HAKU_PICKER_BASH:-}" ] || HAKU_PICKER_BASH=1 exec bash "$0" "$@"
@@ -9,14 +9,14 @@ set -o errexit
 set -o nounset
 set -o pipefail
 
-# xdph share picker: quickshell asks, answers down a fifo.
-# Prints "[SELECTION]<flags>/<choice>", nothing on cancel.
-# Repeats within seconds (Chromium, Discord) reuse the first answer.
+# xdph share picker: quickshell asks, answers down a fifo. Prints
+# "[SELECTION]<flags>/<choice>", nothing on cancel. Quick repeats (Chromium, Discord)
+# reuse the first answer.
 
 STATE_DIR="${XDG_RUNTIME_DIR:-/tmp}/haku-share-picker"
 CACHE="$STATE_DIR/last"
-# a choice is reused for a while; a cancel only for the app's instant retry, so
-# the picker can be opened again right after closing it
+# choices are reused for a while; a cancel only for the instant retry, so the picker
+# reopens right after closing
 REUSE_SECONDS=8
 REUSE_CANCEL_SECONDS=2
 
@@ -34,7 +34,7 @@ else
   qs -c haku ipc call sharepicker pick "$fifo" "${XDPH_WINDOW_SHARING_LIST:-}" > /dev/null || exit 1
   # xdph waits on us; give up if the shell never answers
   selection=$(timeout 300 cat "$fifo") || exit 1
-  # a cancel is reused too, or the next session would ask again
+  # cancels are reused too, or the next session would ask again
   printf '%s' "$selection" > "$CACHE"
 fi
 

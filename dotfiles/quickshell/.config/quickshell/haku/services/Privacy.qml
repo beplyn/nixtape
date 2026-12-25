@@ -3,14 +3,13 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
 
-// Who is listening, watching or looking: the apps Pipewire links to a microphone,
-// a camera or a shared screen (xdg-desktop-portal-hyprland's stream), for the bar's
-// privacy pill. haku's own cava hears the speakers, not a mic, and the rnnoise filter
-// is part of the mic itself: neither counts.
+// Apps Pipewire links to a mic, camera or shared screen (xdph's stream), for the
+// privacy pill. haku's cava hears speakers and the rnnoise filter is part of the mic:
+// neither counts.
 Singleton {
     id: root
 
-    // [{ node, name }] each, one entry per app
+    // [{ node, name }], one per app
     readonly property var mic: users(g => isMic(g.source))
     readonly property var camera: users(g => isCamera(g.source))
     readonly property var screen: users(g => isScreen(g.source))
@@ -26,7 +25,7 @@ Singleton {
         return n?.type === PwNodeType.VideoSource && !isScreen(n)
     }
 
-    // an app's own stream, not a filter or loopback in the middle of the chain
+    // an app's own stream, not a filter or loopback mid-chain
     function isApp(n) {
         if (!n?.isStream) return false
         const p = n.properties ?? {}
@@ -51,7 +50,7 @@ Singleton {
         return out
     }
 
-    // stream properties only fill in once tracked
+    // stream properties fill in only once tracked
     PwObjectTracker {
         objects: Pipewire.linkGroups.values.map(g => g.target).filter(n => n?.isStream)
     }

@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// A tile on the dashboard: a soft rounded box with an optional small-caps title.
+// Dashboard tile: soft rounded box, optional small-caps title.
 Rectangle {
     id: root
 

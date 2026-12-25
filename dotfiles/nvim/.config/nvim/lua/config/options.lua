@@ -26,7 +26,6 @@ opt.expandtab = true
 opt.termguicolors = true
 opt.guifont = ("%s:h%d"):format(host.font.name, host.font.size)
 
--- command line and completion popups
 opt.wildmenu = true
 opt.wildmode = "longest:full,full"
 opt.wildoptions = { "pum" }
@@ -34,19 +33,19 @@ opt.completeopt = { "menu", "menuone", "noselect" }
 opt.pumheight = 8
 opt.pumblend = 0
 
--- nvim 0.11+ hides virtual text by default; show messages inline
--- auto-session keeps each buffer's local options too
+-- nvim 0.11+ hides virtual text; show messages inline
+-- auto-session keeps buffer-local options too
 vim.opt.sessionoptions:append("localoptions")
 
--- short text at line ends; the cursor's line gets every message in full, below it
+-- short text at line ends; the cursor line gets every message in full, below
 vim.diagnostic.config({
   virtual_text = { current_line = false },
   virtual_lines = { current_line = true },
   severity_sort = true,
 })
 
--- Plugins (lspconfig, neotest, plenary, …) still call these two, deprecated since Neovim 0.11 and
--- gone in 0.15. Plain copies keep them working, without a deprecation warning in checkhealth.
+-- lspconfig, neotest, plenary… still call these two, deprecated in 0.11 and gone in 0.15;
+-- plain copies keep them working without a checkhealth warning.
 vim.tbl_flatten = function(t)
   local out = {}
   local function walk(list)
@@ -70,6 +69,5 @@ vim.F.if_nil = function(...)
   end
 end
 
--- no plugins in these languages
 vim.g.loaded_node_provider = 0
 vim.g.loaded_perl_provider = 0

@@ -1,5 +1,4 @@
-# the variables in ~/.config/shell/env.sh, which is in sh syntax: one sh evaluates it, and
-# each variable the file exports comes across (PATH as a list)
+# import ~/.config/shell/env.sh (sh syntax) through sh; PATH comes across as a list
 set -l env_sh $HOME/.config/shell/env.sh
 if test -r $env_sh
     set -l names (string replace -rf '^[^#]*\bexport ([A-Za-z_][A-Za-z0-9_]*)=.*' '$1' < $env_sh)

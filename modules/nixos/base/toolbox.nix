@@ -5,7 +5,7 @@
   ...
 }:
 
-# network poking and Android, on the machines I sit at
+# network poking and Android, on the machines I use
 {
   options.toolbox.enable = lib.mkEnableOption "network and Android tools";
 
@@ -16,12 +16,11 @@
       nmap
       arp-scan
       wakeonlan
-      # adb and fastboot; systemd's uaccess rules cover the phone
+      # adb and fastboot; systemd's uaccess covers the phone
       android-tools
       scrcpy
     ];
 
-    # raw sockets without sudo
     security.wrappers.arp-scan =
     {
       source = lib.getExe pkgs.arp-scan;

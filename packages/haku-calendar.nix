@@ -1,4 +1,4 @@
-# The bar's calendar: events in ~/.local/share/calendars/local (quickshell calls it)
+# The bar's calendar: events in ~/.local/share/calendars/local
 { pkgs }:
 
 pkgs.writers.writePython3Bin "haku-calendar"

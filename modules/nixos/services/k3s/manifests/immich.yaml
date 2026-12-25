@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # originals on tank, thumbs on the cache SSD, encodes on scratch, db on the system SSD.
 # First signup is admin
 apiVersion: v1

@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # own login, no signups: invite yourself from /admin (ADMIN_TOKEN), then register
 apiVersion: v1
 kind: Namespace

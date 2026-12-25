@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # Real-time k3s pod log viewer behind tinyauth; needs read-only cluster RBAC
 apiVersion: v1
 kind: Namespace

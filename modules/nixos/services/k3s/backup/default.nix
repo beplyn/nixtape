@@ -88,7 +88,7 @@ in
       wantedBy = [ "timers.target" ];
       timerConfig =
       {
-        # the apps are quietest at night
+        # apps are quietest at night
         OnCalendar = "*-*-* 03:30:00";
         RandomizedDelaySec = "15min";
         Persistent = true;

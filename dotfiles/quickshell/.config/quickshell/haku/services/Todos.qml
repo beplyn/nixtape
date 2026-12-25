@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// A todo list: open items first (newest on top), done ones under them until cleared.
+// Todos: open first (newest on top), done ones below until cleared.
 Singleton {
     id: root
 

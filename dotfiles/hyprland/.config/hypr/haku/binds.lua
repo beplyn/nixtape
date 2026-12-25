@@ -1,5 +1,5 @@
--- Binds from binds.nix: each names an hl.dsp dispatcher by its path, or one
--- of the functions below, with the argument it takes.
+-- Binds from binds.nix: each names an hl.dsp dispatcher path or a function below,
+-- with its argument.
 local binds = require("haku.data.binds")
 local hs = require("hyprsplit")
 
@@ -11,7 +11,7 @@ local function address(w)
     return w and w.address
 end
 
--- each workspace keeps its own layout (Mod+T); look.lua's until switched
+-- per-workspace layout (Mod+T); look.lua's until switched
 local function layout()
     local ws = hl.get_active_workspace()
     return ws and ws.tiled_layout or hl.get_config("general.layout")
@@ -21,16 +21,14 @@ local function scrolling()
     return layout() == "scrolling"
 end
 
--- Mod+Tab, for niri's overview: hyprtasking's grid of this monitor's
--- workspaces, in either layout (plugins.lua)
+-- Mod+Tab: hyprtasking's grid of this monitor's workspaces (plugins.lua)
 function haku.overview()
     return function()
         hl.plugin.hyprtasking.toggle("cursor")
     end
 end
 
--- a scrolling layout message, which dwindle rejects with an error; there
--- the tiling { dsp, arg } instead, if any
+-- a scrolling layout message (dwindle errors on it); there the tiling { dsp, arg }
 function haku.scrolling(b)
     local tiling = b.tiling and dispatcher(b.tiling.dsp, b.tiling.arg)
     return function()
@@ -42,8 +40,8 @@ function haku.scrolling(b)
     end
 end
 
--- scrolling's column widths (settings.nix); dwindle has no columns, so the
--- window's width cycles through the same fractions of the screen
+-- scrolling's column widths (settings.nix); in dwindle the window cycles the same
+-- fractions of the screen
 local widths = { 1 / 3, 1 / 2, 2 / 3 }
 function haku.cycle_width()
     return function()
@@ -58,7 +56,7 @@ function haku.cycle_width()
         local m = hl.get_active_monitor()
         local screen = m.width / m.scale
         local current = w.size.x / screen
-        -- the first one wider than this, or back to the narrowest
+        -- first one wider than this, else the narrowest
         local target = widths[1]
         for _, f in ipairs(widths) do
             if f > current + 0.02 then
@@ -74,8 +72,7 @@ function haku.cycle_width()
     end
 end
 
--- the next of these layouts, for the focused workspace only; a reload
--- starts every workspace over at look.lua's
+-- next layout for the focused workspace; a reload resets to look.lua's
 function haku.cycle_layout(layouts)
     return function()
         local ws = hl.get_active_workspace()
@@ -93,9 +90,8 @@ function haku.cycle_layout(layouts)
     end
 end
 
--- scrolling's column_width per workspace id, set by Mod+T's picker through
--- haku_column_width(id, width); no workspace rule takes it, so a window that
--- opens focused on such a workspace gets its column resized instead
+-- column_width per workspace id from Mod+T's picker (haku_column_width); no workspace
+-- rule takes it, so windows opening there get their column resized
 local column_widths = {}
 function haku_column_width(id, width)
     column_widths[id] = width
@@ -111,7 +107,7 @@ hl.on("window.open", function(w)
     end
 end)
 
--- the windows of w's column, top to bottom; just w outside scrolling
+-- w's column top to bottom; just w outside scrolling
 local function column(w)
     local l = w.layout
     if scrolling() and type(l) == "table" and l.column then
@@ -120,8 +116,7 @@ local function column(w)
     return { w }
 end
 
--- niri's focus-window-or-workspace: up and down the column, then on past
--- its end to the workspace above or below, on this monitor
+-- niri's focus-window-or-workspace: along the column, then to the workspace beyond
 function haku.focus_or_workspace(direction)
     local workspace = hs.dsp.focus({ workspace = direction == "down" and "+1" or "-1" })
     return function()
@@ -133,8 +128,7 @@ function haku.focus_or_workspace(direction)
     end
 end
 
--- niri's move-column-left/right: swap the whole column with its neighbour;
--- the window alone in tiling
+-- niri's move-column-left/right: swap columns; the window alone in tiling
 function haku.move_column(direction)
     return function()
         if scrolling() then
@@ -145,7 +139,7 @@ function haku.move_column(direction)
     end
 end
 
--- move the focused column to { workspace = n } or { offset = ±1 }; focus follows
+-- focused column to { workspace = n } or { offset = ±1 }; focus follows
 function haku.move_column_to_workspace(target)
     return function()
         local focused = hl.get_active_window()
@@ -167,8 +161,7 @@ function haku.move_column_to_workspace(target)
             }))
         end
         hl.dispatch(hl.dsp.focus({ workspace = workspace }))
-        -- they land as columns of their own, in order: stack each onto the
-        -- one before
+        -- they land as separate columns: stack each onto the one before
         for i = 2, #windows do
             hl.dispatch(hl.dsp.focus({ window = "address:" .. windows[i].address }))
             hl.dispatch(hl.dsp.layout("consume_or_expel prev"))
@@ -177,8 +170,7 @@ function haku.move_column_to_workspace(target)
     end
 end
 
--- the focused window alone to the workspace offset by ±1 on this monitor;
--- focus follows
+-- focused window to the workspace ±1 on this monitor; focus follows
 function haku.move_window_to_workspace(offset)
     return function()
         local focused = hl.get_active_window()
@@ -197,14 +189,14 @@ function haku.move_window_to_workspace(offset)
     end
 end
 
--- the focused window to the monitor at direction ("l", "r", "u", "d")
+-- focused window to the monitor at "l", "r", "u" or "d"
 function haku.move_window_to_monitor(direction)
     return function()
         hl.dispatch(hl.dsp.window.move({ monitor = direction }))
     end
 end
 
--- hyprsunset at this temperature, or back to none
+-- hyprsunset at this temperature, or off
 local night = false
 function haku.night_light(temperature)
     return function()
@@ -213,7 +205,7 @@ function haku.night_light(temperature)
     end
 end
 
--- "haku.x" from above, "split.x" from hyprsplit's hs.dsp, else hl.dsp
+-- "haku.x" from above, "split.x" from hs.dsp, else hl.dsp
 function dispatcher(path, arg)
     local custom = path:match("^haku%.(.+)$")
     if custom then
@@ -234,7 +226,7 @@ for _, b in ipairs(binds) do
     hl.bind(b.key, dispatcher(b.dsp, b.arg), b.opts)
 end
 
--- Mod+drag moves, Mod+right-drag resizes, as in niri
+-- Mod+drag moves, Mod+right-drag resizes
 hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
 

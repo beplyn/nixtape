@@ -1,7 +1,7 @@
 import QtQuick
 import qs.services
 
-// line graph of `values` in [min, max], newest on the right; null = gap
+// line graph of `values` in [min, max], newest right; null = gap
 Canvas {
     id: root
 
@@ -25,7 +25,6 @@ Canvas {
         const w = width, h = height
         const pad = 2
 
-        // Quarter gridlines.
         ctx.strokeStyle = Theme.alpha(Theme.muted, 0.35)
         ctx.lineWidth = 1
         ctx.setLineDash([3, 4])
@@ -46,8 +45,7 @@ Canvas {
         const span = Math.max(1e-6, max - min)
         const y = v => pad + (h - pad * 2) * (1 - Math.max(0, Math.min(1, (v - min) / span)))
 
-        // runs of consecutive values, each drawn on its own; a lone point
-        // gets a dot
+        // runs of consecutive values drawn separately; lone points get a dot
         const runs = []
         let run = null
         for (let i = 0; i < n; i++) {

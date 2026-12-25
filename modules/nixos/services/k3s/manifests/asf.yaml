@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # ArchiSteamFarm idles the games in farm.json for playtime and card drops. No web UI outside the cluster.
 # Login: farm.json in the asf-bot secret, so the pod runs idle until it's there:
 #   k3s kubectl -n asf create secret generic asf-bot --from-file=farm.json=<file>

@@ -6,10 +6,9 @@ import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.services
 
-// A hovered workspace on the bar, in small: its monitor's outline with each
-// window where it sits, live, and its title under the pointer. A click on a
-// window goes there and focuses it. Shown a moment after the pointer settles
-// (WorkspacePeek.show), gone a moment after it leaves both pill and popup.
+// Hovered workspace in miniature: the monitor outline with live windows and the hovered
+// title. Click a window to focus it. Appears once the pointer settles (WorkspacePeek.show),
+// goes a moment after it leaves pill and popup.
 PopupWindow {
     id: root
 
@@ -40,7 +39,7 @@ PopupWindow {
                 toplevel: t.wayland
             }
         })
-        // floating ones over the tiled
+        // floating over tiled
         .sort((a, b) => a.floating - b.floating)
 
     property string hoveredTitle: ""
@@ -94,7 +93,6 @@ PopupWindow {
         border.width: Theme.borderWidth
         border.color: Theme.alpha(Theme.accent, 0.35)
 
-        // the monitor
         Rectangle {
             id: mon
             x: Theme.padMd

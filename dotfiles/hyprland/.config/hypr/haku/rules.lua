@@ -1,13 +1,13 @@
 -- Floats for dialogs and the hypr tools.
 
--- Steam's News and Friends List windows float by default
+-- Steam's News and Friends List float by default
 hl.window_rule({
     name = "steam-popups",
     match = { class = "^steam$", title = "^(News|Friends List)$" },
     float = true,
 })
 
--- Steam toasts top right, unfocused, just under the bar
+-- Steam toasts top right, unfocused, under the bar
 local t = require("haku.data.theme")
 hl.window_rule({
     name = "steam-toasts",
@@ -23,7 +23,6 @@ hl.window_rule({
     float = true,
 })
 
--- file pickers and the like, centred
 hl.window_rule({
     name = "dialogs",
     match = { title = "^(Open File|Open Folder|Select a File|Save As|File Upload|Choose wallpaper).*$" },
@@ -31,7 +30,7 @@ hl.window_rule({
     center = true,
 })
 
--- hyprland-dialog's prompts (the quit confirm), centred at their own size
+-- hyprland-dialog prompts (quit confirm), centred at their size
 hl.window_rule({
     name = "hypr-dialogs",
     match = { class = "^hyprland-dialog$" },
@@ -39,7 +38,6 @@ hl.window_rule({
     center = true,
 })
 
--- the hypr tools, centred at a comfortable size
 hl.window_rule({
     name = "hypr-tools",
     match = { class = "^(hyprpwcenter|hyprsysteminfo)$" },
@@ -48,7 +46,7 @@ hl.window_rule({
     size = { "(monitor_w*0.45)", "(monitor_h*0.5)" },
 })
 
--- picture-in-picture pinned to the bottom right
+-- PiP pinned bottom right
 hl.window_rule({
     name = "pip",
     match = { title = "^([Pp]icture[- ]?[Ii]n[- ]?[Pp]icture).*$" },
@@ -59,7 +57,7 @@ hl.window_rule({
     move = { "(monitor_w*0.73)", "(monitor_h*0.72)" },
 })
 
--- the layout decides sizes, not apps asking to maximize
+-- layout decides sizes, not apps asking to maximize
 hl.window_rule({
     name = "suppress-maximize",
     match = { class = ".*" },

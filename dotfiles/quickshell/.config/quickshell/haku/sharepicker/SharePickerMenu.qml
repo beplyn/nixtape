@@ -6,8 +6,8 @@ import Quickshell.Wayland
 import qs.services
 import qs.widgets
 
-// What to share, for xdph: every output and window as a live preview.
-// Click one to share it; Escape or a click outside shares nothing.
+// xdph share picker: every output and window as a live preview. Click shares; Escape or
+// an outside click shares nothing.
 Panel {
     id: root
 
@@ -25,7 +25,7 @@ Panel {
         font.letterSpacing: 1
     }
 
-    // A preview card: live capture on top, glyph or app icon and a caption below.
+    // preview card: live capture, glyph or app icon, caption
     component Choice: Rectangle {
         id: choice
 
@@ -65,7 +65,7 @@ Panel {
             color: Theme.alpha(Theme.background, 0.7)
             clip: true
 
-            // only while the picker is up, so nothing is captured otherwise
+            // only while open, so nothing is captured otherwise
             ScreencopyView {
                 anchors.fill: parent
                 anchors.margins: Theme.gapXs
@@ -147,7 +147,6 @@ Panel {
         return Quickshell.iconPath(icon, true)
     }
 
-    // --- header ----------------------------------------------------------------
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.gapMd
@@ -196,7 +195,6 @@ Panel {
         }
     }
 
-    // --- outputs ---------------------------------------------------------------
     Heading { text: "Screens" }
 
     GridLayout {
@@ -221,13 +219,12 @@ Panel {
         }
     }
 
-    // --- windows ---------------------------------------------------------------
     Heading {
         visible: SharePicker.windows.length > 0
         text: "Windows"
     }
 
-    // Scrolls once there are more than two rows.
+    // scrolls past two rows
     Flickable {
         Layout.fillWidth: true
         visible: SharePicker.windows.length > 0
@@ -261,7 +258,6 @@ Panel {
         }
     }
 
-    // --- remember --------------------------------------------------------------
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: 40

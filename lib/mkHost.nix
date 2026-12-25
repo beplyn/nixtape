@@ -3,23 +3,22 @@
   inputs,
   username,
   email,
-  # hoststop serves it; the other hosts are its clients
+  # hoststop serves it; the others are clients
   domain,
-  # this repo's https URL
   repo,
   # hoststop's static LAN address, gateway and subnet; empty elsewhere
   lan,
-  # wg0 public keys by host name, from the vars file; empty until filled in
+  # wg0 public keys by host, from vars; empty until filled
   wgKeys,
-  # public profile names (leetcode, typemonkey) for the dashboard streaks
+  # public profile names for the dashboard streaks
   accounts,
   # every theme in the flake, for the rebuild shortcuts
   themes,
-  # per-theme data, see lib/themes.nix
+  # per-theme data (lib/themes.nix)
   themeTable,
 }:
 
-# dir: the host's modules, hosts/<name> unless given
+# dir: hosts/<name> unless given
 {
   hostname,
   themeName,
@@ -32,13 +31,13 @@ let
   metaFile = dir + "/meta.nix";
   meta = if builtins.pathExists metaFile then import metaFile else { };
   headless = meta.headless or false;
-  # <dir>/facter.json: what install.sh's nixos-facter found on the machine (docs/disks.md)
+  # <dir>/facter.json: install.sh's nixos-facter report (docs/disks.md)
   facterFile = dir + "/facter.json";
   hardware =
     if builtins.pathExists facterFile then
       { hardware.facter.reportPath = facterFile; }
     else
-      # no report yet: every boot driver and both microcodes, like the installer ISO
+      # no report: every boot driver and both microcodes, like the ISO
       {
         hardware.enableAllHardware = true;
         hardware.cpu.intel.updateMicrocode = nixpkgs.lib.mkDefault true;
@@ -75,7 +74,7 @@ nixpkgs.lib.nixosSystem
     hardware
     ../modules/nixos
     dir
-    # built on our nixpkgs, whose cargo hook links -sys crates to system libs
+    # on our nixpkgs, whose cargo hook links -sys crates to system libs
     {
       nixpkgs.overlays =
       [
@@ -88,8 +87,8 @@ nixpkgs.lib.nixosSystem
           });
           system = final.stdenv.hostPlatform.system;
 
-          # nixpkgs pins a GitHub .diff for qtutilities (syncthingtray dep) whose generated
-          # output changed; same upstream commit, new hash. Drop once nixpkgs fixes it.
+          # nixpkgs' pinned qtutilities .diff changed upstream (same commit, new hash);
+          # drop once nixpkgs fixes it
           fixQtutilities = qfinal: qprev:
           {
             qtutilities = qprev.qtutilities.overrideAttrs
@@ -108,7 +107,7 @@ nixpkgs.lib.nixosSystem
         in
         {
           netspd = withSystemLibs inputs.netspd.packages.${system}.default [ final.aws-lc ];
-          # upstream player test compares EOF error strings and is flaky
+          # flaky upstream test comparing EOF error strings
           cliamp = inputs.cliamp.packages.${system}.default.overrideAttrs { doCheck = false; };
 
           qt6Packages = prev.qt6Packages.overrideScope fixQtutilities;
@@ -123,7 +122,7 @@ nixpkgs.lib.nixosSystem
   ++
   [
     inputs.stylix.nixosModules.stylix
-    # pkgs.nur.repos.<owner>.<package>; lazy, so nothing is fetched until one is used
+    # pkgs.nur.repos.<owner>.<package>; lazy, fetched on use
     { nixpkgs.overlays = [ inputs.nur.overlays.default ]; }
   ];
 }

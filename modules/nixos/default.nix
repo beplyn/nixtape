@@ -9,6 +9,5 @@
     ./user
     ../theme
   ]
-  # servers: no GUI
   ++ lib.optionals (!headless) [ ./desktop ];
 }

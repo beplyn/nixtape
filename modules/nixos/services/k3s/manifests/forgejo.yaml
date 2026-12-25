@@ -1,7 +1,6 @@
-# @x@ placeholders are filled in by apps.nix
 # own login, no registration; @username@ is admin (ADMIN_PASSWORD in the Secret).
-# ssh on LAN port 22 (2222 inside, rootless can't bind 22).
-# Pocket ID login once oidc-sync has made forgejo-oidc (docs/pocket-id.md)
+# ssh on LAN port 22 (2222 inside: rootless can't bind 22). Pocket ID once forgejo-oidc
+# exists (docs/pocket-id.md)
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -30,8 +29,8 @@ spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
       initContainers:
-        # uid 3000 has no passwd entry in the image; ssh (push mirrors) aborts on
-        # "No user exists for uid". Copy the image's passwd and add one for it.
+        # uid 3000 has no passwd entry; ssh (push mirrors) aborts on "No user exists for uid".
+        # Copy the image's passwd and add one.
         - name: passwd
           image: codeberg.org/forgejo/forgejo:17-rootless
           command: ["/bin/sh", "-ec"]
@@ -53,9 +52,8 @@ spec:
           volumeMounts:
             - name: passwd
               mountPath: /out
-        # push mirrors over ssh read $HOME/.ssh/known_hosts and can't create the
-        # dir themselves ("Failed to add the host"). Pin GitHub's keys
-        # (api.github.com/meta), keeping any other hosts already in the file.
+        # push mirrors read /home/beplyn/.ssh/known_hosts but can't create the dir. Pin GitHub's keys
+        # (api.github.com/meta), keeping other hosts in the file.
         - name: known-hosts
           image: codeberg.org/forgejo/forgejo:17-rootless
           command: ["/bin/sh", "-ec"]
@@ -87,7 +85,7 @@ spec:
               mountPath: /var/lib/gitea
         - name: bootstrap
           image: codeberg.org/forgejo/forgejo:17-rootless
-          # the image's entrypoint writes app.ini from the env first
+          # the entrypoint writes app.ini from env first
           command: ["/usr/local/bin/docker-entrypoint.sh"]
           args:
             - /bin/sh
@@ -98,7 +96,7 @@ spec:
                 gitea admin user create --admin --username "$ADMIN_USERNAME" \
                   --email "$ADMIN_EMAIL" --password "$ADMIN_PASSWORD" --must-change-password=false
               fi
-              # Pocket ID as a second login, once oidc-sync has made its client; kept in step with it
+              # Pocket ID as second login, once oidc-sync made the client
               if [ -n "${OIDC_CLIENT_ID:-}" ]; then
                 set -- --name pocket-id --provider openidConnect \
                   --key "$OIDC_CLIENT_ID" --secret "$OIDC_CLIENT_SECRET" \
@@ -114,7 +112,7 @@ spec:
                 fi
               fi
           env: &env
-            # FORGEJO__section__KEY is written into app.ini on start
+            # FORGEJO__section__KEY lands in app.ini on start
             - name: FORGEJO__database__DB_TYPE
               value: "sqlite3"
             - name: FORGEJO__server__DOMAIN
@@ -123,7 +121,7 @@ spec:
               value: "https://@forgejo.host@/"
             - name: FORGEJO__server__HTTP_PORT
               value: "3000"
-            # split-horizon DNS points the LAN at this host
+            # split-horizon DNS points the LAN here
             - name: FORGEJO__server__DISABLE_SSH
               value: "false"
             - name: FORGEJO__server__START_SSH_SERVER
@@ -138,15 +136,15 @@ spec:
               value: "true"
             - name: FORGEJO__service__DISABLE_REGISTRATION
               value: "true"
-            # browser logins go through Pocket ID only; SSH and API tokens are unaffected
+            # browser logins via Pocket ID only; SSH and API tokens unaffected
             - name: FORGEJO__service__ENABLE_PASSWORD_SIGNIN_FORM
               value: "false"
             - name: FORGEJO__service__ALLOW_ONLY_EXTERNAL_REGISTRATION
               value: "true"
-            # Pocket ID already requires its own 2FA, so no local 2FA prompt after it
+            # Pocket ID does 2FA, so no local prompt
             - name: FORGEJO__oauth2_client__SKIP_LOCAL_2FA
               value: "true"
-            # link Pocket ID logins to an existing account with the same email
+            # link Pocket ID logins to an account with the same email
             - name: FORGEJO__oauth2_client__ACCOUNT_LINKING
               value: "auto"
             # from oidc-sync; absent until then
@@ -174,10 +172,10 @@ spec:
                 secretKeyRef:
                   name: forgejo
                   key: INTERNAL_TOKEN
-            # one theme per colour scheme in lib/themes.nix, see forgejo-themes.nix
+            # a theme per lib/themes.nix scheme (forgejo-themes.nix)
             - name: FORGEJO__ui__THEMES
               value: "@forgejo.uiThemes@"
-            # the host's own scheme, so hoststop's theme is the default
+            # the host's scheme is the default
             - name: FORGEJO__ui__DEFAULT_THEME
               value: "@forgejo.defaultTheme@"
             - name: FORGEJO__actions__ENABLED
@@ -228,11 +226,11 @@ spec:
             - name: passwd
               mountPath: /etc/passwd
               subPath: passwd
-            # the generated theme CSS, read-only over Forgejo's custom assets dir
+            # generated theme CSS, read-only over custom assets
             - name: themes
               mountPath: /var/lib/gitea/custom/public/assets/css
               readOnly: true
-            # the logo and favicon, over Forgejo's custom assets dir too
+            # logo and favicon, same place
             - name: logo
               mountPath: /var/lib/gitea/custom/public/assets/img
               readOnly: true

@@ -8,10 +8,10 @@ ColumnLayout {
     id: root
 
     required property date day
-    // Back to the list whenever this goes false (the dashboard closing).
+    // back to the list whenever this goes false (dashboard closing)
     property bool active: true
 
-    // undefined: the list; null: a new event; a row: editing that one
+    // undefined: list; null: new event; a row: editing it
     property var editing: undefined
     readonly property bool isEditing: editing !== undefined
     readonly property var events: Events.on(day)
@@ -160,7 +160,6 @@ ColumnLayout {
         }
     }
 
-    // --- the next three weeks after the day, by day -----------------------------
     readonly property var upcoming: {
         Events.events
         const out = []
@@ -251,7 +250,7 @@ ColumnLayout {
                 id: upHover
                 cursorShape: Qt.PointingHandCursor
             }
-            // a click opens it on its own day
+            // click opens it on its day
             TapHandler {
                 onTapped: root.jumpTo(new Date(up.modelData.e.start_ts * 1000))
             }
@@ -262,6 +261,6 @@ ColumnLayout {
         visible: root.upcoming.length === 0 || root.isEditing
         Layout.fillHeight: true
     }
-    // the day isn't picked here: the calendar beside has it
+    // the day is picked in the calendar beside
     signal jumpTo(date day)
 }

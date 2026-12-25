@@ -3,15 +3,13 @@ import QtQuick.Layouts
 import qs.services
 import qs.widgets
 
-// The streaks, one at a time: commits, LeetCode and Monkeytype. Each tab shows its streak
-// and a day grid of the last weeks (26 unless told otherwise). Switching tabs swaps only this card's content;
-// opening the dashboard or a tab replays the intro (numbers count up, grids fill in).
+// Streaks one at a time: commits, LeetCode, Monkeytype. Each tab: the streak and a day
+// grid (26 weeks by default). Opening replays the intro (counts up, grids fill).
 ColumnLayout {
     id: root
 
-    // the dashboard's open state
     property bool open: false
-    // how much history the grids show; the dashboard's wide Focus tab shows a year
+    // grid history; the wide Focus tab shows a year
     property int weeks: 26
     spacing: Theme.gapSm
     Layout.fillWidth: true
@@ -19,7 +17,7 @@ ColumnLayout {
     property int current: 0
     readonly property var names: ["Commits", "LeetCode", "Monkeytype"]
 
-    // commits: local days, from every repo (services/Commits.qml)
+    // commits: local days, every repo (services/Commits.qml)
     readonly property int commitToday: Commits.counts[Qt.formatDate(new Date(), "yyyy-MM-dd")] || 0
     readonly property int commitStreak: {
         const counts = Commits.counts
@@ -40,7 +38,6 @@ ColumnLayout {
     readonly property real monkeyRatio: open && Streaks.monkeyBest > 0
         ? Math.min(1, Streaks.monkeyStreak / Streaks.monkeyBest) : 0
 
-    // intro state, driven by the animation below
     property real reveal: 0
     property real shownCommit: 0
     property real shownLeet: 0
@@ -57,7 +54,7 @@ ColumnLayout {
     onOpenChanged: if (open) intro.restart()
     onCurrentChanged: intro.restart()
 
-    // new numbers arriving while open play the intro again
+    // new numbers while open replay the intro
     Connections {
         target: Streaks
         function onLeetStreakChanged() { if (root.open) intro.restart() }
@@ -74,7 +71,7 @@ ColumnLayout {
         font.pointSize: Theme.popupFontSize - 1
     }
 
-    // one tab's page: the streak large on the left, the totals on the right, the grid below
+    // page: streak left, totals right, grid below
     component StreakPage: Surface {
         id: page
 
@@ -85,10 +82,9 @@ ColumnLayout {
         property string topRight: ""
         property string bottomRight: ""
         property string caption: ""
-        // false: show the hint instead, for a username that isn't set
+        // false: show the hint (username unset)
         property bool configured: true
         property string hint: ""
-        // the day grid's inputs
         property var counts: ({})
         property bool utc: false
         property bool binary: false
@@ -172,7 +168,7 @@ ColumnLayout {
                 font.family: Theme.font
                 font.pointSize: Theme.micro
             }
-            // the window's total, as the desktop commit map showed it; Monkeytype has no counts
+            // the window's total; Monkeytype has no counts
             Label {
                 text: page.binary
                     ? dayGrid.active + " of " + dayGrid.tracked + " days"
@@ -181,7 +177,6 @@ ColumnLayout {
         }
     }
 
-    // --- tabs ----------------------------------------------------------------
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.gapXs
@@ -213,7 +208,7 @@ ColumnLayout {
                     font.bold: parent.selected
                 }
 
-                // a short bar under the selected tab, sliding between them
+                // sliding bar under the selected tab
                 Rectangle {
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: 2
@@ -239,7 +234,6 @@ ColumnLayout {
         }
     }
 
-    // --- the pages: only the current one is shown -----------------------------
     StackLayout {
         Layout.fillWidth: true
         currentIndex: root.current

@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # vanilla 26.3 on tcp://<hoststop>:25565; forward it on the router to play from outside.
 # Console: kubectl -n minecraft exec deploy/minecraft -- rcon-cli
 apiVersion: v1

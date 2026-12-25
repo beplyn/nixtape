@@ -7,8 +7,8 @@
 }:
 
 let
-  # nixpkgs builds Vinegar's patched Wine (kombucha) privately; the MCP server
-  # has to run under that same Wine and prefix as Studio
+  # nixpkgs builds Vinegar's Wine (kombucha) privately; the MCP server must run under
+  # the same Wine and prefix as Studio
   vinegarWine = lib.findFirst (p: lib.hasPrefix "wine" (p.pname or "")) null pkgs.vinegar.buildInputs;
 
   roblox-studio-mcp = pkgs.writeShellApplication
@@ -41,7 +41,6 @@ in
       package = pkgs.millennium-steam;
     };
 
-    # gamemoderun %command%
     programs.gamemode =
     {
       enable = true;
@@ -55,16 +54,13 @@ in
     };
     users.users.${username}.extraGroups = [ "gamemode" ];
 
-    # Roblox Studio under Wine, kept up to date by Vinegar itself; and
-    # roblox-studio-mcp, Studio's own MCP server (StudioMCP.exe, next to Studio)
-    # run over stdio with the same Wine in Studio's prefix, so an MCP client
-    # (Claude Code: `claude mcp add -s user Roblox_Studio -- roblox-studio-mcp`)
-    # can work in an open Studio. Studio side: Assistant > ... > Manage MCP
-    # Servers > Enable Studio as MCP server.
+    # Roblox Studio under Wine, updated by Vinegar; roblox-studio-mcp runs Studio's MCP
+    # server (StudioMCP.exe) over stdio in Studio's prefix. Client: `claude mcp add -s user
+    # Roblox_Studio -- roblox-studio-mcp`; in Studio: Assistant > ... > Manage MCP Servers >
+    # Enable Studio as MCP server.
     environment.systemPackages = [ pkgs.vinegar roblox-studio-mcp ];
 
-    # the Roblox player: Sober (Vinegar's runner for Roblox's Android build) ships
-    # only on Flathub, so it's installed system-wide once Flathub is there
+    # Sober (the Roblox player) is Flathub-only, installed system-wide once Flathub is there
     systemd.services.flatpak-sober =
     {
       description = "Install Sober (Roblox) from Flathub";

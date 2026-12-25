@@ -9,7 +9,6 @@
 {
   users.defaultUserShell = pkgs.fish;
 
-  # root locked; use sudo
   users.users.root.hashedPassword = "!";
 
   users.users."${username}" =

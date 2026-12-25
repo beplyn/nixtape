@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Compiles the shaders next to this script into .qsb files in $1 (haku's cache;
-# WallSwitch runs this at startup). Only what changed is rebuilt. The repo keeps
-# no binaries, so the .qsb files are never committed.
+# Compiles the shaders here into .qsb files in $1 (WallSwitch runs it at startup), only
+# what changed. The .qsb files are never committed.
 set -euo pipefail
 src=$(dirname "$(readlink -f "$0")")
 out=${1:?usage: build.sh <output dir>}

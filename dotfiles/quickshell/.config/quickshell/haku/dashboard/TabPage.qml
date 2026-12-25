@@ -2,9 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// One dashboard tab: fills its parent (the dashboard's fixed-size page area), sits
-// beside the others and slides to the front when it's the current one; scrolls if
-// its content grows past the height.
+// A dashboard tab: fills the fixed page area beside the others, slides in when current,
+// scrolls past the height.
 Flickable {
     id: page
 

@@ -7,8 +7,8 @@ import Quickshell.Services.Mpris
 Singleton {
     id: root
 
-    // The player the dashboard and island follow: one that plays, else the one
-    // that played last, so pausing keeps it here to resume; else one with a track.
+    // followed player: one playing, else the last that played (so pause keeps it), else
+    // one with a track
     property MprisPlayer last: null
     readonly property MprisPlayer player: {
         const players = Mpris.players.values

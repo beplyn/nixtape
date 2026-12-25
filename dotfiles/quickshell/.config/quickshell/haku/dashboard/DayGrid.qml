@@ -1,24 +1,24 @@
 import QtQuick
 import qs.services
 
-// Days as a grid, a column per week with Monday on top. It fills the width it is given.
-// Counts are keyed "yyyy-MM-dd": local days, or UTC days with utc set (LeetCode).
+// Day grid, a column per week, Monday on top; fills its width.
+// Counts keyed "yyyy-MM-dd": local days, or UTC with utc set (LeetCode).
 Item {
     id: root
 
     property var counts: ({})
     property bool utc: false
-    // a day is active or not, rather than a count (Monkeytype)
+    // active or not instead of counts (Monkeytype)
     property bool binary: false
-    // days before this key are not tracked yet; "" = all of them are
+    // days before this key aren't tracked; "" = all are
     property string since: ""
     property int weeks: 26
     property color tint: Theme.accent
-    // the word after the count in the hover line
+    // word after the count in the hover line
     property string unit: "days"
-    // the intro's progress, 0 to 1
+    // intro progress, 0 to 1
     property real reveal: 1
-    // the day under the mouse, or null
+    // hovered day, or null
     property var hovered: null
 
     readonly property int gap: 3
@@ -30,7 +30,7 @@ Item {
     }
     readonly property string todayKey: keyOf(new Date())
 
-    // one entry per day, oldest first, ending on today's column
+    // a day per entry, oldest first, ending on today's column
     readonly property var days: {
         const now = new Date()
         const y = utc ? now.getUTCFullYear() : now.getFullYear()
@@ -52,7 +52,7 @@ Item {
         return out
     }
 
-    // the totals under the grid: the counts, and the days with any
+    // totals: counts and active days
     readonly property int total: days.reduce((s, c) => s + (c.future || c.untracked ? 0 : c.count), 0)
     readonly property int active: days.reduce((s, c) => s + (!c.future && !c.untracked && c.count > 0 ? 1 : 0), 0)
     readonly property int tracked: days.reduce((s, c) => s + (!c.future && !c.untracked ? 1 : 0), 0)
@@ -78,7 +78,7 @@ Item {
             id: tileItem
             required property var modelData
             required property int index
-            // each tile fades in a little after the one before it
+            // tiles fade in one after another
             readonly property real start: index / root.days.length * 0.6
 
             x: Math.floor(index / 7) * (root.tile + root.gap)
@@ -91,7 +91,7 @@ Item {
             border.width: 1
             border.color: root.hovered === modelData ? Theme.foreground : "transparent"
 
-            // today's tile beats when it has something in it
+            // today's tile pulses when it has something
             SequentialAnimation on scale {
                 running: tileItem.modelData.key === root.todayKey && tileItem.modelData.count > 0
                 loops: Animation.Infinite

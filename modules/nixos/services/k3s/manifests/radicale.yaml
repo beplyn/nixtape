@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # CalDAV/CardDAV, own login as @username@ (ADMIN_PASSWORD in the Secret).
 # Point clients at https://@radicale.host@/
 apiVersion: v1

@@ -4,7 +4,7 @@ set -o nounset
 set -o pipefail
 
 # eap-connect.sh <ssid>: join WPA-Enterprise (PEAP, MSCHAPv2, no CA), e.g. eduroam.
-# Credentials come in EAP_IDENTITY / EAP_PASSWORD to keep them out of argv.
+# Credentials in EAP_IDENTITY / EAP_PASSWORD, out of argv.
 
 ssid=$1
 
@@ -19,7 +19,7 @@ nmcli connection add type wifi con-name "$ssid" ssid "$ssid" \
 if ! printf '802-1x.identity:%s\n802-1x.password:%s\n' "$EAP_IDENTITY" "$EAP_PASSWORD" \
   | nmcli --wait 45 connection up id "$ssid" passwd-file /dev/stdin >/dev/null
 then
-  # Drop the half-made profile so the network isn't "Saved" with no password.
+  # drop the half-made profile so it isn't "Saved" without a password
   nmcli connection delete id "$ssid" >/dev/null 2>&1 || true
   exit 1
 fi

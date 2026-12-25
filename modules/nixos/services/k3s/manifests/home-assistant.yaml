@@ -1,4 +1,3 @@
-# @x@ placeholders are filled in by apps.nix
 # Smart home hub with hostNetwork for LAN device discovery; own login (for companion apps)
 apiVersion: v1
 kind: Namespace
