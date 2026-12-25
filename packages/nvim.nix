@@ -70,8 +70,12 @@ let
   # braces on their own line (brace_style) is a nightly-only rustfmt option
   rustfmt = pkgs.rustfmt.override { asNightly = true; };
 
-  # cord.nvim's server; rocks.toml keeps the plugin at its version
-  cord = pkgs.vimPlugins.cord-nvim.passthru.cord-server;
+  # cord.nvim's server; rocks.toml keeps the plugin at its version. Its #![deny(warnings)] fails
+  # the build on every lint a newer rustc adds (unreachable_code in 2.3.29), so lints only warn
+  cord = pkgs.vimPlugins.cord-nvim.passthru.cord-server.overrideAttrs (old:
+  {
+    env = (old.env or { }) // { RUSTFLAGS = "--cap-lints warn"; };
+  });
 in
 pkgs.symlinkJoin
 {
