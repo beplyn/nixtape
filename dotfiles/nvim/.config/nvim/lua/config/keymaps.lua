@@ -26,6 +26,24 @@ map("n", "<leader>bd", "<cmd>bdelete<cr>", { desc = "Delete buffer" })
 map("n", "<leader>w", "<cmd>write<cr>", { desc = "Save buffer" })
 map("n", "<leader>tc", "<cmd>TSContext toggle<cr>", { desc = "Toggle Treesitter Context" })
 
+-- Esc also clears the search highlight
+map("n", "<Esc>", "<cmd>nohlsearch<cr><Esc>", { desc = "Clear search highlight" })
+
+-- j / k move by screen line over wrapped text; with a count (5j) by real lines
+map({ "n", "x" }, "j", "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true })
+map({ "n", "x" }, "k", "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true })
+
+-- <A-j> / <A-k>: move the line (or selection) down / up, reindented
+map("n", "<A-j>", "<cmd>execute 'move .+' . v:count1<cr>==", { desc = "Move line down" })
+map("n", "<A-k>", "<cmd>execute 'move .-' . (v:count1 + 1)<cr>==", { desc = "Move line up" })
+map("i", "<A-j>", "<esc><cmd>m .+1<cr>==gi", { desc = "Move line down" })
+map("i", "<A-k>", "<esc><cmd>m .-2<cr>==gi", { desc = "Move line up" })
+map("x", "<A-j>", ":<C-u>execute \"'<,'>move '>+\" . v:count1<cr>gv=gv", { silent = true, desc = "Move selection down" })
+map("x", "<A-k>", ":<C-u>execute \"'<,'>move '<-\" . (v:count1 + 1)<cr>gv=gv", { silent = true, desc = "Move selection up" })
+
+-- pasting over a selection keeps what you yanked, not what it replaced
+map("x", "p", "P", { desc = "Paste, keep the register" })
+
 map("v", ">", ">gv", { silent = true, desc = "Indent right and preserve visual selection" })
 map("v", "<", "<gv", { silent = true, desc = "Indent left and preserve visual selection" })
 

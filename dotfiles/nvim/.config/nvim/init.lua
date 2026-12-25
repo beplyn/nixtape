@@ -6,6 +6,7 @@ vim.g.start_time = vim.uv.hrtime()
 
 require("config.options")
 require("config.keymaps")
+require("config.autocmds")
 require("config.terminal")
 require("config.highlights")
 

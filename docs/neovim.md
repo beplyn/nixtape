@@ -37,7 +37,12 @@ Press `<Space>` and wait for the full menu (which-key). The main keys:
 |----------------|---------------------------------------|
 | `<leader>ff` / `fg` / `fb` / `fr` / `fh` / `fp` | files, grep, buffers, recent, help, projects (snacks picker) |
 | `<leader>e`    | file tree (snacks explorer)           |
-| `<Tab>` `<CR>` | pick a completion, confirm it (blink.cmp; also after `:`) |
+| `<Tab>` `<CR>`  | pick a completion, confirm it (blink.cmp); on `:` `<Tab>` takes the first, `<CR>` runs it |
+| `<C-Space>` / `<C-e>` / `<C-f>` `<C-b>` | completion: open (then docs), close, scroll its docs |
+| `<Tab>` / `<S-Tab>` (no menu) | next / previous snippet placeholder (function arguments) |
+| `<Esc>`         | also clears the search highlight       |
+| `<A-j>` / `<A-k>` | move the line or selection down / up |
+| `q`             | closes help, man, quickfix, checkhealth, test output |
 | `gd`, `grr`, `grn`, `gra`, `K` | definition, references, rename, code actions, hover (LSP) |
 | `<leader>rn`   | rename with a live preview (inc-rename) |
 | `<leader>ss` / `sS` | symbols in the file / workspace  |
@@ -60,6 +65,10 @@ Press `<Space>` and wait for the full menu (which-key). The main keys:
 Terminals: no line numbers, typing goes to the shell when you enter one, and floating ones
 (lazygit) keep every key. `nvim file` in a terminal opens the file here rather than a Neovim
 inside this one, and `git commit` waits for the message buffer to close (flatten.nvim).
+
+`y` and `p` use the system clipboard; `p` over a selection keeps what you yanked. `:q` with
+unsaved changes asks, `:s` previews its matches, files changed outside reload when you come
+back, and a file opens where you left it.
 
 Diagnostics: short text at the end of each line; the cursor's line shows every message in full
 below it.

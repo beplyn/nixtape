@@ -22,6 +22,17 @@ opt.smartcase = true
 opt.shiftwidth = 2
 opt.tabstop = 2
 opt.expandtab = true
+-- the system clipboard for y / p (wl-clipboard); after start-up, its check costs ~10ms
+vim.schedule(function() opt.clipboard = "unnamedplus" end)
+-- :q with unsaved changes asks instead of failing
+opt.confirm = true
+-- :s/…/…/ previews every match, the off-screen ones in a split
+opt.inccommand = "split"
+-- wrapped lines scroll by screen line; splits keep the text where it was
+opt.smoothscroll = true
+opt.splitkeep = "screen"
+-- block selections can go past line ends
+opt.virtualedit = "block"
 
 opt.termguicolors = true
 opt.guifont = ("%s:h%d"):format(host.font.name, host.font.size)
