@@ -29,7 +29,7 @@ spec:
         # Spring Boot aborts startup if oauth2 registration has an empty client-id,
         # so only emit the OIDC block once oidc-sync has made komga-oidc
         - name: oidc-config
-          image: docker.io/library/busybox:1
+          image: docker.io/library/busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
           command:
             - /bin/sh
             - -ec
@@ -82,7 +82,7 @@ spec:
               type: RuntimeDefault
       containers:
         - name: komga
-          image: gotson/komga:latest
+          image: gotson/komga:1.30.3@sha256:3585021bc37f2a6dd4247c7501c918cf5d760f4e20aaded6cbdc02730369e115
           env:
             - name: SERVER_FORWARD_HEADERS_STRATEGY
               value: framework

@@ -28,7 +28,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: postgres
-          image: postgres:18-alpine
+          image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
           env:
             - name: POSTGRES_USER
               value: wakapi
@@ -110,7 +110,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: wakapi
-          image: ghcr.io/muety/wakapi:latest
+          image: ghcr.io/muety/wakapi:2.20.0@sha256:aae8ad1fcc0c369ed38d3ba0bcac66169b02c6b0773712249a297b36b9729a9c
           env:
             - name: ENVIRONMENT
               value: prod

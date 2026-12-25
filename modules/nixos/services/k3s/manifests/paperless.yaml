@@ -27,7 +27,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: valkey
-          image: valkey/valkey:9-alpine
+          image: valkey/valkey:9.2.2-alpine@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c
           args: ["--save", "", "--appendonly", "no"]
           ports:
             - name: redis
@@ -86,7 +86,7 @@ spec:
       containers:
         # starts as root and drops to USERMAP_UID itself
         - name: paperless
-          image: ghcr.io/paperless-ngx/paperless-ngx:latest
+          image: ghcr.io/paperless-ngx/paperless-ngx:3.6.3@sha256:51992fd0d2b070a52c55b389025ee13d80991f05828f3c07b360e15d6a58b517
           env:
             - name: PAPERLESS_URL
               value: "https://@paperless.host@"

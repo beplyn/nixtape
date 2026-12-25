@@ -30,7 +30,7 @@ spec:
       dnsPolicy: ClusterFirstWithHostNet
       containers:
         - name: upsnap
-          image: ghcr.io/seriousm4x/upsnap:5
+          image: ghcr.io/seriousm4x/upsnap:5.7.7@sha256:a89dc32f05d30ac134c2e099d4e4b3ab5247cb36275e7cbd1297957ec1fbeeba
           env:
             # Beszel has 8090
             - name: UPSNAP_HTTP_LISTEN

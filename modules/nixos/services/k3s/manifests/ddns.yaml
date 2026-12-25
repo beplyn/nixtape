@@ -32,7 +32,7 @@ spec:
       # IPv4 only; AAAA needs hostNetwork: true
       containers:
         - name: ddns
-          image: favonia/cloudflare-ddns:1
+          image: favonia/cloudflare-ddns:1.18.0@sha256:345b41895a8846d74c62d30bd27e61101a754f8ab8da10c68115823883803afb
           env:
             - name: CLOUDFLARE_API_TOKEN
               valueFrom:

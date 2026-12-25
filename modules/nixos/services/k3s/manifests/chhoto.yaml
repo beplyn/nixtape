@@ -28,7 +28,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: chhoto
-          image: sintan1729/chhoto-url:7
+          image: sintan1729/chhoto-url:7.11.16@sha256:7cde3da609896f86068e67e3cecf88d4b3c382006462814e016df3c5ffc45980
           env:
             - name: CHHOTO_PASSWORD
               valueFrom:

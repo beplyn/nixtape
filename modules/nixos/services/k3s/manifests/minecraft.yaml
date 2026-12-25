@@ -32,7 +32,7 @@ spec:
       terminationGracePeriodSeconds: 60
       containers:
         - name: minecraft
-          image: itzg/minecraft-server:stable-java25
+          image: itzg/minecraft-server:2026.12.1-java25@sha256:d71916ce6996a920963e385a9b48fb1888a96ca1c430e9a2290404f094d234c1
           env:
             - name: EULA
               value: "TRUE"

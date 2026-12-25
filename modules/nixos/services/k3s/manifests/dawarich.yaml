@@ -42,7 +42,7 @@ spec:
       containers:
         # upstream's pick; a PostGIS major is dump and restore, so it stays
         - name: postgres
-          image: postgis/postgis:17-3.5-alpine
+          image: postgis/postgis:17-3.5-alpine@sha256:894f570c0cf0664ed5576a8fd5d5bfb8fb1b19d592885b686c3a88c8bd90c41f
           env:
             - name: POSTGRES_USER
               value: dawarich
@@ -133,7 +133,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: valkey
-          image: valkey/valkey:9-alpine
+          image: valkey/valkey:9.2.2-alpine@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c
           args: ["--save", "3600", "1", "--appendonly", "no", "--dir", "/data"]
           ports:
             - name: redis
@@ -205,7 +205,7 @@ spec:
       containers:
         # starts as root, chowns to PUID, drops via gosu
         - name: dawarich
-          image: freikin/dawarich:latest
+          image: freikin/dawarich:1.26.3@sha256:b9408d0b6b633edc1ed2c5a68550b54c6a6d8aba92e5b6893e11b91a3bdaf1c4
           command: ["web-entrypoint.sh"]
           args: ["bin/rails", "server", "-p", "3000", "-b", "::"]
           env:

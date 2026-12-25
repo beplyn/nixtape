@@ -25,7 +25,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: stirling-pdf
-          image: stirlingtools/stirling-pdf:latest
+          image: stirlingtools/stirling-pdf:3.6.3@sha256:140fb187a1a4d6b3fc2d10713c24c52eced6f0898743ce277a77d14ca57d8667
           env:
             # init.sh starts as root, remaps its user to these and drops to it; LibreOffice
             # gets a second user of its own

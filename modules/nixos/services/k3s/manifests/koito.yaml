@@ -29,7 +29,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: koito
-          image: gabehf/koito:latest
+          image: gabehf/koito:v0.3.3@sha256:27a56bd34e1ce57b9d17dec9b879131ec2cb46300c24f3a9051930f4ff7338cb
           env:
             # applied on the first start only
             - name: KOITO_DEFAULT_USERNAME

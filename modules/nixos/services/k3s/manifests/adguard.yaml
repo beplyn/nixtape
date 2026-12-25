@@ -100,7 +100,7 @@ spec:
       initContainers:
         # bcrypt hash from the Secret, written in at start
         - name: render
-          image: busybox:1
+          image: busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
           command: ["sh", "-c", 'sed "s|HASH_PLACEHOLDER|$ADMIN_HASH|" /template/AdGuardHome.yaml > /conf/AdGuardHome.yaml']
           env:
             - name: ADMIN_HASH
@@ -126,7 +126,7 @@ spec:
               type: RuntimeDefault
       containers:
         - name: adguard
-          image: adguard/adguardhome:latest
+          image: adguard/adguardhome:v1.0.3@sha256:3b4649c9b1488ba0f4aca57c9a054bf70af1d712d34accd061c7d6fb7e450eb5
           args: ["-c", "/opt/adguardhome/conf/AdGuardHome.yaml", "-w", "/opt/adguardhome/work", "--no-check-update"]
           env:
             - name: TZ

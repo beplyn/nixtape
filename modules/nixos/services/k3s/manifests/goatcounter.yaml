@@ -29,7 +29,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: goatcounter
-          image: arp242/goatcounter:2.7
+          image: arp242/goatcounter:2.7.0@sha256:791df3317bf5ce379511181a4802aaf29127a318b372d4fe39ec59e1c5af44be
           # every serve flag also reads GOATCOUNTER_<FLAG>; TLS ends at nginx, which sends
           # X-Forwarded-Proto and X-Real-IP
           env:

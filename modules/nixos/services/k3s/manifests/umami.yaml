@@ -27,7 +27,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: postgres
-          image: postgres:18-alpine
+          image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
           env:
             - name: POSTGRES_USER
               value: umami
@@ -109,7 +109,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: umami
-          image: ghcr.io/umami-software/umami:3
+          image: ghcr.io/umami-software/umami:3.5.1@sha256:3a7d6bc4a873db874c0674fd38cddb2507d416dc7beccacd19e2d196d02222a0
           env:
             - name: POSTGRES_PASSWORD
               valueFrom:

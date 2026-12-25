@@ -27,7 +27,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: postgres
-          image: postgres:18-alpine
+          image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
           env:
             - name: POSTGRES_USER
               value: airtrail
@@ -110,7 +110,7 @@ spec:
       containers:
         # started as non-root, the entrypoint skips its chown and runs migrations, then the server
         - name: airtrail
-          image: johly/airtrail:latest
+          image: johly/airtrail:v3.16.0@sha256:f864f8e7d47e2697675cf08196d8792a6a3fdc10a8e2a48fe9d20918766be167
           env:
             - name: POSTGRES_PASSWORD
               valueFrom:

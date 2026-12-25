@@ -32,7 +32,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: vikunja
-          image: vikunja/vikunja:2
+          image: vikunja/vikunja:2.9.1@sha256:16a1048ae97df4a591b5f58e7481445c96a1fbc66bf63c0d76533259612f200a
           env:
             - name: VIKUNJA_SERVICE_PUBLICURL
               value: "https://@vikunja.host@/"

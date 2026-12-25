@@ -48,7 +48,7 @@ spec:
       initContainers:
         # the password file lives in memory, rebuilt from the secret on every start
         - name: passwd
-          image: eclipse-mosquitto:2
+          image: eclipse-mosquitto:2.1.4-alpine@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
           command:
             - /bin/sh
             - -ec
@@ -79,7 +79,7 @@ spec:
               type: RuntimeDefault
       containers:
         - name: mosquitto
-          image: eclipse-mosquitto:2
+          image: eclipse-mosquitto:2.1.4-alpine@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
           ports:
             - name: lan
               containerPort: 1883

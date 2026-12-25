@@ -28,7 +28,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: ocis
-          image: owncloud/ocis:8
+          image: owncloud/ocis:8.2.4@sha256:4f849e524c5b90cd33ef7bab1dc0425487f73bf09ae3eba1f8204733aafc4fe8
           args: ["server"]
           env:
             - name: OCIS_URL

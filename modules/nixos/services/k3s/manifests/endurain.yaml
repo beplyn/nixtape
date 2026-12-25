@@ -28,7 +28,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: postgres
-          image: postgres:18-alpine
+          image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
           env:
             - name: POSTGRES_USER
               value: endurain
@@ -110,7 +110,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: endurain
-          image: ghcr.io/endurain-project/endurain:latest
+          image: ghcr.io/endurain-project/endurain:v0.22.4@sha256:0b2bc3b2ce6274b0189997ae7563d7968d7979d0e870661434077ad67c2557bd
           env:
             - name: ENDURAIN_HOST
               value: "https://@endurain.host@"

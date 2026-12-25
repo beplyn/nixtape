@@ -29,7 +29,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: changedetection
-          image: ghcr.io/dgtlmoon/changedetection.io:0
+          image: ghcr.io/dgtlmoon/changedetection.io:0.71.5@sha256:ec6510a6f983c9e472f88ab063c2b74b50d498b39ca57d0a1dd9c6051222b9be
           env:
             # for the links in notifications
             - name: BASE_URL
