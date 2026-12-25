@@ -180,7 +180,6 @@ spec:
             # the host's own scheme, so hoststop's theme is the default
             - name: FORGEJO__ui__DEFAULT_THEME
               value: "@forgejo.defaultTheme@"
-            # Actions, for the workflows in .forgejo/
             - name: FORGEJO__actions__ENABLED
               value: "true"
             - name: TZ
