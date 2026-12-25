@@ -63,28 +63,6 @@ jobs:
             echo
           done
 
-  iso:
-    name: eval the live ISO
-    runs-on: codeberg-medium
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Install Nix
-        run: |
-          curl --proto '=https' --tlsv1.2 -sSf -L https://install.determinate.systems/nix | sh -s -- install linux \
-            --init none \
-            --no-confirm
-
-          echo "/nix/var/nix/profiles/default/bin" >> "$GITHUB_PATH"
-
-      # iso/default.nix, released twice a week by iso.yml
-      - name: Evaluate .#iso
-        shell: bash
-        run: |
-          export PATH="/nix/var/nix/profiles/default/bin:$PATH"
-          nix eval --raw .#iso.drvPath
-
   shellcheck:
     name: shellcheck install.sh
     runs-on: codeberg-medium

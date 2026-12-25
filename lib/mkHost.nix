@@ -19,7 +19,7 @@
   themeTable,
 }:
 
-# dir: the host's modules, hosts/<name> unless given (the live ISO's are in iso/)
+# dir: the host's modules, hosts/<name> unless given
 {
   hostname,
   themeName,

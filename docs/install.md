@@ -1,31 +1,69 @@
 # Fresh install
 
-Run `install.sh` from an existing NixOS system, as your normal user (not root). It uses `sudo`
-where needed and asks on the terminal, so run it from a terminal. From the live ISO it also
-partitions a disk and runs `nixos-install`; see [iso.md](iso.md).
+`install.sh` puts a host on a machine. It runs in one of two places:
 
-```sh
-# from a checkout
-bash install.sh
+| Booted into                          | What it installs onto                                          |
+|--------------------------------------|----------------------------------------------------------------|
+| The NixOS installer (USB stick)      | A disk you pick, erased and partitioned, then `nixos-install`  |
+| An installed NixOS                   | That system, built and set for the next boot                   |
 
-# or without one; asks for the repo URL
-curl -fsSL <url-to-install.sh> | bash
-```
+Run it as a normal user from a terminal (on the installer, that's the `nixos` user). It uses `sudo`
+where needed.
+
+## A blank machine
+
+1. Get the NixOS installer from [nixos.org/download](https://nixos.org/download) (minimal or
+   graphical, either works) and write it to a stick:
+   `sudo dd if=nixos-*.iso of=/dev/disk/by-id/usb-<stick> bs=4M status=progress oflag=sync`.
+2. Boot the stick in **UEFI** mode. The script stops on a BIOS boot.
+3. Connect to the network: a cable just works, Wi-Fi is `nmtui` (graphical installer: the network icon).
+4. Run:
+
+   ```sh
+   curl -fsSL https://git.beplyn.dev/beplyn/nixtape/raw/branch/master/install.sh | bash
+   ```
+
+   It asks for the repo URL; `| bash -s -- --repo <url>` skips the question.
 
 ## What it does
 
-1. **Repo.** Uses the checkout it runs from, or clones `REPO_URL` (or asks for it) into `~/Projects/.config/<repo>`.
-2. **Host and theme.** Lists `hosts/*` and the themes in `theme/themes.toml` (via `lib/themes.nix`).
-3. **Values.** Reads the username from `vars/vars.toml` ([vars.md](vars.md)).
-4. **Unfree software.** Asks once, then edits the host's `default.nix` to match.
-5. **Hardware and disks.** Scans the machine with nixos-facter into `hosts/<host>/facter.json`, and
-   gives the boot partitions their fixed GPT names. No LUKS disables the encryption module. See
-   [disks.md](disks.md).
-6. **/etc/nixos.** Links it to the repo.
-7. **Build.** Evaluates `<host>-<theme>`, builds it, and installs it for the next boot.
-8. **Next steps.** Lists the host secrets it needs, and offers a reboot.
+All the questions come first. The disk isn't touched until the last confirmation.
 
-If something fails before step 7, the host's files are put back. The partition names stay; they are harmless.
+1. **Checks.** A terminal, sudo, Nix; on the installer also UEFI, the network (cache.nixos.org)
+   and RAM (under 4 GB gets a warning, since the installer's store is in RAM).
+2. **Repo.** On the installer: a clone in `/tmp/nixtape-install`. On an installed NixOS: the checkout
+   it runs from, copied or cloned into `~/Projects/.config/<repo>`.
+3. **Host, theme, unfree software.** Picked from `hosts/*` and `lib/themes.nix`; the unfree answer is
+   written to the host's `default.nix`. The user comes from `vars/vars.toml` ([vars.md](vars.md)).
+4. **Disk.**
+   - On the installer: pick the disk (not the stick), and whether to encrypt it with LUKS.
+   - On an installed NixOS: the boot partitions get their GPT names (`disk-labels`, [disks.md](disks.md)).
+5. **Hardware.** nixos-facter scans the machine into `hosts/<host>/facter.json`.
+6. **Evaluation.** `<host>-<theme>` is evaluated in full. A broken host or setting stops the run
+   here, with nothing changed. This also reads the host's binary caches, so chonktop's CachyOS kernel
+   comes from its cache instead of being compiled.
+7. **Last check.** A summary. On the installer you type the disk's name to erase it.
+8. **Install.**
+   - On the installer: 1 GiB EFI `nixtape-boot`, the rest `nixtape-crypt` or `nixtape-root`, ext4,
+     mounted at `/mnt`. The repo is copied to the user's `~/Projects/.config/<repo>` on it and
+     `/etc/nixos` links there. Then `nixos-install`, and a password for the user.
+   - On an installed NixOS: `/etc/nixos` links to the checkout, then the host is built and set
+     as the next boot.
+9. **Next steps.** The host secrets `rebuild` will ask for, the repo's changes to commit, a reboot.
+
+Every run is logged to `/tmp/nixtape-install-<time>.log`. From the installer, the log is copied to
+`/var/log/nixtape-install.log` on the new system.
+
+## When something fails
+
+| What                         | What happens                                                        |
+|------------------------------|---------------------------------------------------------------------|
+| Before the last check        | The host's files are put back; nothing else was changed             |
+| A clone, build or `nixos-install` | It offers to try again on the spot (a dropped network is the usual cause) |
+| The run stopped anyway       | Run it again. A disk still mounted at `/mnt`, or one with nixtape partitions after the stick rebooted, is offered for reuse instead of being erased |
+
+`--dry-run` asks the questions, scans and evaluates, then stops. It changes no disk, file or
+system, so use it to check a host before the real run.
 
 ## After the reboot
 
@@ -34,9 +72,5 @@ rebuild
 ```
 
 `rebuild` sets up your GPG and SSH keys through `keys` (upload them to the git host it names),
-asks for the host secrets, and switches to the new system. See [rebuild.md](rebuild.md).
-
-## Re-running
-
-Safe to run again. It reuses the saved vars and an existing repo, scans the hardware again, and
-leaves partitions that already have their names alone.
+asks for the host secrets, and switches to the new system. See [rebuild.md](rebuild.md). Commit
+the new `facter.json` and the host's `default.nix` once your keys are set up.

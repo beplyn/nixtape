@@ -105,7 +105,7 @@ host_secret() {
 }
 # this machine's secrets only; an override host has its own
 if $this; then
-  # a system with no host secrets (the live ISO) fills in nothing here
+  # a system with no host secrets fills in nothing here
   :
 @hostSecrets@
 fi

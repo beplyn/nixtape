@@ -14,12 +14,6 @@
   services.openssh.enable = true;
   # every push to master, see docs/rebuild.md
   rebuild.auto.enable = true;
-  # runs the ISO release (.forgejo/workflows/iso.yml); the UUID comes from Forgejo (docs/iso.md)
-  forgejoRunner =
-  {
-    enable = true;
-    uuid = "c86bb857-93de-4bee-81f3-d279c63301cf";
-  };
 
   # the k3s ddns keeps the apex and *. pointed here; k3s.apps add their subdomains
   proxy =
