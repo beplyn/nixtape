@@ -7,6 +7,8 @@ template, @name@ is a palette colour as #rrggbb and @name:form@ another spelling
 NAME is a section of theme/themes.toml; without it the last one (or gruvbox) is used.
 Needs only python3; lutgen and imagemagick for the wallpapers, if they're installed.
 """
+import hashlib
+import json
 import math
 import os
 import re
@@ -15,6 +17,7 @@ import socket
 import subprocess
 import sys
 import tomllib
+import uuid
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[4]
@@ -249,6 +252,7 @@ def templates():
         if ".git" not in p.parts:
             yield p
     yield from sorted((REPO / "theme/copies").glob("*.tmpl"))
+    yield from sorted((REPO / "theme/stylus").glob("*.tmpl"))
 
 
 def mozlz4(data):
@@ -332,6 +336,98 @@ def logo():
                     "-resize", "256x256", "PNG32:" + str(png)], check=False)
 
 
+# Stylus, in Zen and LibreWolf: Catppuccin's site styles compiled in the palette
+# (catppuccin-userstyles, from the Nix profile) and theme/stylus/generic.css everywhere else.
+# Stylus keeps its styles in the add-on's own storage once dbInChromeStorage is set, and user.js
+# keeps that storage the JSON file below, so `theme` writes all of it; Stylus's own edits are lost
+STYLUS = "{7a7a4a92-a2a0-41d1-9fd7-1e92480d612d}"
+STYLUS_PROFILES = [".config/zen/default", ".librewolf/default"]
+CATPPUCCIN = ["rosewater", "flamingo", "pink", "mauve", "red", "maroon", "peach", "yellow",
+              "green", "teal", "sky", "sapphire", "blue", "lavender", "text", "subtext1",
+              "subtext0", "overlay2", "overlay1", "overlay0", "surface2", "surface1", "surface0",
+              "base", "mantle", "crust"]
+
+
+def catppuccin(p):
+    """the palette under Catppuccin's names; mantle and crust sit below the background, as there."""
+    base01_below = luminance(p["mantle"]) < luminance(p["background"])
+    c = {
+        "rosewater": mix(30, p["red"], p["foreground"]), "flamingo": mix(50, p["red"], p["foreground"]),
+        "pink": p["pink"], "mauve": p["accent"], "red": p["red"], "maroon": p["maroon"],
+        "peach": p["orange"], "yellow": p["yellow"], "green": p["green"], "teal": p["cyan"],
+        "sky": p["sky"], "sapphire": p["sapphire"], "blue": p["blue"],
+        "lavender": mix(60, p["blue"], p["foreground"]),
+        "text": p["foreground"], "subtext1": p["subtext1"], "subtext0": p["subtext"],
+        "overlay2": p["overlay2"], "overlay1": p["overlay1"], "overlay0": p["muted"],
+        "surface2": p["surface2"], "surface1": mix(50, p["surface"], p["surface2"]),
+        "surface0": p["surface"], "base": p["background"],
+        "mantle": p["mantle"] if base01_below else p["shade"], "crust": p["crust"],
+    }
+    return {k: FORMS["hash"](c[k]) for k in CATPPUCCIN}
+
+
+def js_escape(s):
+    return re.sub(r"[.*+?^${}()|[\]\\/]", r"\\\g<0>", s)
+
+
+def elsewhere(styles):
+    """one Stylus regexp for every URL that none of these styles' sections match."""
+    alts = []
+    for style in styles:
+        for sec in style["sections"]:
+            alts += [f"(?:{r})$" for r in sec.get("regexps", [])]
+            alts += [r"[a-z][a-z0-9+.-]*://(?:[^/@]*@)?(?:[^/?#]*\.)?" + js_escape(d.lower()) + r"(?:[:/?#]|$)"
+                     for d in sec.get("domains", [])]
+            alts += [js_escape(u) for u in sec.get("urlPrefixes", [])]
+            alts += [js_escape(u) + "(?:#.*)?$" for u in sec.get("urls", [])]
+    return "(?!" + "|".join(sorted(set(alts))) + ").*" if alts else ".*"
+
+
+def userstyles(p):
+    """Catppuccin's styles in the palette, cached per palette and per build of the compiler."""
+    tool = shutil.which("catppuccin-userstyles")
+    if not tool:
+        return []
+    light = luminance(p["background"]) > 0.4
+    request = json.dumps({"flavor": "latte" if light else "mocha", "colors": catppuccin(p)}, sort_keys=True)
+    key = hashlib.sha256((os.path.realpath(tool) + request).encode()).hexdigest()[:16]
+    cache = CACHE / "theme" / "userstyles"
+    hit = cache / f"{key}.json"
+    if not hit.exists():
+        run = subprocess.run([tool], input=request, capture_output=True, text=True, check=False)
+        if run.returncode != 0:
+            print(f"theme: catppuccin-userstyles failed:\n{run.stderr}", file=sys.stderr)
+            return []
+        # one palette kept: a theme change compiles again (a few seconds)
+        if cache.is_dir():
+            shutil.rmtree(cache)
+        cache.mkdir(parents=True)
+        hit.write_text(run.stdout)
+    return json.loads(hit.read_text())
+
+
+def stylus(p):
+    profiles = [Path.home() / d for d in STYLUS_PROFILES if (Path.home() / d).is_dir()]
+    if not profiles:
+        return
+    styles = userstyles(p)
+    generic = REPO / "theme/stylus/generic.css"
+    styles.append({"name": f"Everywhere else ({p['scheme_name']})",
+                   "sections": [{"code": generic.read_text(), "regexps": [elsewhere(styles)]}]})
+    data = {"dbInChromeStorage": True}
+    for i, s in enumerate(styles, 1):
+        data[f"style-{i}"] = {
+            "id": i, "name": s["name"], "enabled": True, "sections": s["sections"],
+            # same uuid each run, so Stylus sees the same style; no updateUrl, so it never
+            # swaps one for Catppuccin's own colours
+            "_id": str(uuid.uuid5(uuid.NAMESPACE_URL, "nixtape-stylus:" + s["name"])),
+            **({"url": s["homepage"]} if s.get("homepage") else {}),
+        }
+    out = json.dumps(data, separators=(",", ":")).encode()
+    for prof in profiles:
+        write_if_changed(prof / "browser-extension-data" / STYLUS / "storage.js", out)
+
+
 def reload():
     """tell running programs; each is optional."""
     def run(*cmd):
@@ -390,6 +486,7 @@ def main(argv):
         if (Path.home() / needs).is_dir() and (d.is_symlink() or not d.exists()):
             data = s.read_bytes()
             write_if_changed(d, mozlz4(data) if dst.endswith("lz4") and src.endswith(".json") else data)
+    stylus(values)
     if "--no-wallpapers" not in flags:
         wallpapers(theme)
     if "--no-reload" not in flags:
@@ -412,9 +509,6 @@ COPIES = [
     ("millennium-quick.css", ".config/millennium/quick.css", ".config/millennium"),
     ("spacetheme-root.css", ".local/share/Steam/millennium/themes/SpaceTheme for Steam/src/css/root.css",
      ".local/share/Steam/millennium/themes/SpaceTheme for Steam"),
-    # Dark Reader saves its settings over the file, and they carry the theme's colours
-    ("zen-darkreader-storage.js", ".config/zen/default/browser-extension-data/addon@darkreader.org/storage.js",
-     ".config/zen/default"),
 ]
 
 # theme/seeds/<file> -> ~/<path>, when the folder <needs> is there: a starting point the

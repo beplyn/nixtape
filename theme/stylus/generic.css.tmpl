@@ -1,0 +1,202 @@
+/* Stylus, on every site no Catppuccin style covers (`theme` adds the match): the theme's colours
+   for what a page leaves to the browser, and in the dark modes of the common site kits, which
+   keep their layout and only get the palette. Light-only sites stay light. */
+
+/* zero specificity, so any colour the site sets wins */
+:where(:root) {
+  accent-color: @accent@;
+  caret-color: @accent@;
+  scrollbar-color: @muted@ transparent;
+}
+
+::selection {
+  background-color: rgba(@accent:rgbc@, 0.3);
+}
+
+/* Bootstrap 5.3 */
+[data-bs-theme="dark"] {
+  --bs-body-bg: @background@ !important;
+  --bs-body-bg-rgb: @background:rgbc@ !important;
+  --bs-body-color: @foreground@ !important;
+  --bs-body-color-rgb: @foreground:rgbc@ !important;
+  --bs-emphasis-color: @bright@ !important;
+  --bs-emphasis-color-rgb: @bright:rgbc@ !important;
+  --bs-secondary-color: @subtext@ !important;
+  --bs-secondary-bg: @surface@ !important;
+  --bs-secondary-bg-rgb: @surface:rgbc@ !important;
+  --bs-tertiary-color: @muted@ !important;
+  --bs-tertiary-bg: @mantle@ !important;
+  --bs-tertiary-bg-rgb: @mantle:rgbc@ !important;
+  --bs-border-color: @surface@ !important;
+  --bs-primary: @accent@ !important;
+  --bs-primary-rgb: @accent:rgbc@ !important;
+  --bs-link-color: @accent@ !important;
+  --bs-link-color-rgb: @accent:rgbc@ !important;
+  --bs-link-hover-color: @accent80@ !important;
+  --bs-link-hover-color-rgb: @accent80:rgbc@ !important;
+  --bs-code-color: @pink@ !important;
+  --bs-success: @green@ !important;
+  --bs-success-rgb: @green:rgbc@ !important;
+  --bs-danger: @red@ !important;
+  --bs-danger-rgb: @red:rgbc@ !important;
+  --bs-warning: @yellow@ !important;
+  --bs-warning-rgb: @yellow:rgbc@ !important;
+  --bs-info: @cyan@ !important;
+  --bs-info-rgb: @cyan:rgbc@ !important;
+}
+
+/* Docusaurus */
+html[data-theme="dark"] {
+  --ifm-background-color: @background@ !important;
+  --ifm-background-surface-color: @mantle@ !important;
+  --ifm-navbar-background-color: @mantle@ !important;
+  --ifm-footer-background-color: @shade@ !important;
+  --ifm-font-color-base: @foreground@ !important;
+  --ifm-heading-color: @bright@ !important;
+  --ifm-color-primary: @accent@ !important;
+  --ifm-color-primary-dark: @accentdark@ !important;
+  --ifm-color-primary-darker: @accentdark@ !important;
+  --ifm-color-primary-darkest: @accentdark@ !important;
+  --ifm-color-primary-light: @accent80@ !important;
+  --ifm-color-primary-lighter: @accent65@ !important;
+  --ifm-color-primary-lightest: @accent50@ !important;
+  --ifm-toc-border-color: @surface@ !important;
+  --ifm-code-background: @surface@ !important;
+  --ifm-color-emphasis-100: @mantle@ !important;
+  --ifm-color-emphasis-200: @surface@ !important;
+  --ifm-color-emphasis-300: @surface2@ !important;
+  --docusaurus-highlighted-code-line-bg: rgba(@accent:rgbc@, 0.15) !important;
+}
+
+/* pydata-sphinx-theme */
+html[data-theme="dark"] {
+  --pst-color-background: @background@ !important;
+  --pst-color-on-background: @mantle@ !important;
+  --pst-color-surface: @surface@ !important;
+  --pst-color-on-surface: @foreground@ !important;
+  --pst-color-text-base: @foreground@ !important;
+  --pst-color-text-muted: @subtext@ !important;
+  --pst-color-heading: @bright@ !important;
+  --pst-color-primary: @accent@ !important;
+  --pst-color-link: @accent@ !important;
+  --pst-color-link-hover: @accent80@ !important;
+  --pst-color-border: @surface@ !important;
+  --pst-color-inline-code: @pink@ !important;
+}
+
+/* Starlight (Astro's docs) */
+:root[data-theme="dark"] {
+  --sl-color-bg: @background@ !important;
+  --sl-color-bg-nav: @mantle@ !important;
+  --sl-color-bg-sidebar: @mantle@ !important;
+  --sl-color-black: @shade@ !important;
+  --sl-color-white: @bright@ !important;
+  --sl-color-text: @foreground@ !important;
+  --sl-color-text-accent: @accent@ !important;
+  --sl-color-accent: @accent@ !important;
+  --sl-color-accent-high: @accent65@ !important;
+  --sl-color-accent-low: @accenttint@ !important;
+  --sl-color-hairline: @surface@ !important;
+  --sl-color-hairline-light: @surface2@ !important;
+  --sl-color-hairline-shade: @mantle@ !important;
+  --sl-color-gray-1: @bright@ !important;
+  --sl-color-gray-2: @foreground@ !important;
+  --sl-color-gray-3: @subtext@ !important;
+  --sl-color-gray-4: @muted@ !important;
+  --sl-color-gray-5: @surface@ !important;
+  --sl-color-gray-6: @mantle@ !important;
+}
+
+/* VitePress */
+html.dark {
+  --vp-c-bg: @background@ !important;
+  --vp-c-bg-alt: @mantle@ !important;
+  --vp-c-bg-elv: @mantle@ !important;
+  --vp-c-bg-soft: @surface@ !important;
+  --vp-c-text-1: @foreground@ !important;
+  --vp-c-text-2: @subtext@ !important;
+  --vp-c-text-3: @muted@ !important;
+  --vp-c-brand-1: @accent@ !important;
+  --vp-c-brand-2: @accent80@ !important;
+  --vp-c-brand-3: @accentdark@ !important;
+  --vp-c-brand-soft: rgba(@accent:rgbc@, 0.15) !important;
+  --vp-c-divider: @surface@ !important;
+  --vp-c-gutter: @shade@ !important;
+  --vp-code-color: @pink@ !important;
+}
+
+/* Material for MkDocs */
+[data-md-color-scheme="slate"] {
+  --md-default-bg-color: @background@ !important;
+  --md-default-fg-color: @foreground@ !important;
+  --md-default-fg-color--light: @subtext@ !important;
+  --md-default-fg-color--lighter: @muted@ !important;
+  --md-default-fg-color--lightest: @surface@ !important;
+  --md-primary-fg-color: @mantle@ !important;
+  --md-primary-bg-color: @foreground@ !important;
+  --md-accent-fg-color: @accent@ !important;
+  --md-typeset-color: @foreground@ !important;
+  --md-typeset-a-color: @accent@ !important;
+  --md-code-bg-color: @mantle@ !important;
+  --md-code-fg-color: @foreground@ !important;
+  --md-footer-bg-color: @shade@ !important;
+  --md-footer-bg-color--dark: @crust@ !important;
+}
+
+/* Furo (Sphinx), set dark or following the system */
+body[data-theme="dark"] {
+  --color-background-primary: @background@ !important;
+  --color-background-secondary: @mantle@ !important;
+  --color-background-hover: @surface@ !important;
+  --color-background-border: @surface@ !important;
+  --color-foreground-primary: @foreground@ !important;
+  --color-foreground-secondary: @subtext@ !important;
+  --color-foreground-muted: @muted@ !important;
+  --color-brand-primary: @accent@ !important;
+  --color-brand-content: @accent@ !important;
+  --color-code-background: @mantle@ !important;
+  --color-code-foreground: @foreground@ !important;
+}
+@media (prefers-color-scheme: dark) {
+  body:not([data-theme="light"]) {
+    --color-background-primary: @background@ !important;
+    --color-background-secondary: @mantle@ !important;
+    --color-background-hover: @surface@ !important;
+    --color-background-border: @surface@ !important;
+    --color-foreground-primary: @foreground@ !important;
+    --color-foreground-secondary: @subtext@ !important;
+    --color-foreground-muted: @muted@ !important;
+    --color-brand-primary: @accent@ !important;
+    --color-brand-content: @accent@ !important;
+    --color-code-background: @mantle@ !important;
+    --color-code-foreground: @foreground@ !important;
+  }
+}
+
+/* MediaWiki's night mode (Codex tokens), on wikis other than Wikipedia's */
+html.skin-theme-clientpref-night {
+  --background-color-base: @background@ !important;
+  --background-color-neutral-subtle: @mantle@ !important;
+  --background-color-interactive: @surface@ !important;
+  --background-color-interactive-subtle: @mantle@ !important;
+  --color-base: @foreground@ !important;
+  --color-emphasized: @bright@ !important;
+  --color-subtle: @subtext@ !important;
+  --color-progressive: @accent@ !important;
+  --color-visited: @purple@ !important;
+  --border-color-base: @surface2@ !important;
+  --border-color-subtle: @surface@ !important;
+}
+
+/* Pico CSS */
+[data-theme="dark"] {
+  --pico-background-color: @background@ !important;
+  --pico-color: @foreground@ !important;
+  --pico-muted-color: @subtext@ !important;
+  --pico-muted-border-color: @surface@ !important;
+  --pico-primary: @accent@ !important;
+  --pico-primary-background: @accent@ !important;
+  --pico-primary-hover: @accent80@ !important;
+  --pico-card-background-color: @mantle@ !important;
+  --pico-code-background-color: @mantle@ !important;
+}

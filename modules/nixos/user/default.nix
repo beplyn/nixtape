@@ -166,6 +166,7 @@ let
     quickshell hyprlock hypridle hyprpaper hyprsunset hyprpolkitagent hyprshade
     pyprland cliphist wl-clipboard wl-clip-persist bibataHyprcursor lutgen
     (import ../../../packages/haku-calendar.nix { inherit pkgs; })
+    (import ../../../packages/catppuccin-userstyles.nix { inherit inputs pkgs; })
 
     # what the scripts in ~/.local/bin call
     wl-screenrec pulseaudio libnotify jq procps socat imagemagick grim slurp wayfreeze satty

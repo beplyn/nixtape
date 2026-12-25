@@ -46,7 +46,6 @@
 /kitty/.config/kitty/kitty.conf
 /kitty/.config/kitty/theme.conf
 /lazygit/.config/lazygit/config.yml
-/librewolf/.librewolf/default/browser-extension-data/addon@darkreader.org/storage.js
 /librewolf/.librewolf/default/chrome/userChrome.css
 /librewolf/.librewolf/default/chrome/userContent.css
 /librewolf/.librewolf/default/user.js

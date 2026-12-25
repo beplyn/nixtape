@@ -12,7 +12,8 @@ let
   # AMO slug -> addon id; force-installed from AMO, auto-updating
   addons =
   {
-    darkreader = "addon@darkreader.org";
+    # site styles in the theme's colours, written by `theme` (docs/dotfiles.md)
+    styl-us = "{7a7a4a92-a2a0-41d1-9fd7-1e92480d612d}";
     duckduckgo-for-firefox = "jid1-ZAdIEUB7XOzOJw@jetpack";
     libredirect = "7esoorv3@alefvanoon.anonaddy.me";
     duckduckgo-maps = "ddgm@de.de";
@@ -32,7 +33,7 @@ let
     wakatimes = "addons@wakatime.com";
   };
   # on the toolbar, the rest in the extensions menu
-  pinned = [ "bitwarden-password-manager" "darkreader" "duckduckgo-for-firefox" ];
+  pinned = [ "bitwarden-password-manager" "styl-us" "duckduckgo-for-firefox" ];
 
   policies =
   {

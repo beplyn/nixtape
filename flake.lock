@@ -80,6 +80,22 @@
       },
       "parent": []
     },
+    "catppuccin-userstyles": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797537959,
+        "narHash": "sha256-3FhCJxEhr54lxtXDyuUrroWrOVl0aHGypta1vmxIHxs=",
+        "owner": "catppuccin",
+        "repo": "userstyles",
+        "rev": "e60d1fc2afd0f8e28598f06f6df9c8458fbbfbe5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "catppuccin",
+        "repo": "userstyles",
+        "type": "github"
+      }
+    },
     "cliamp": {
       "inputs": {
         "nixpkgs": [
@@ -382,6 +398,7 @@
     "root": {
       "inputs": {
         "bootwall": "bootwall",
+        "catppuccin-userstyles": "catppuccin-userstyles",
         "cliamp": "cliamp",
         "netspd": "netspd",
         "nix-cachyos-kernel": "nix-cachyos-kernel",

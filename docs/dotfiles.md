@@ -12,7 +12,9 @@ theme/schemes/                      their base16 files
 theme/hosts.toml                    per-machine values, and which packages a machine stows
 theme/copies/                       rendered files that are copied, not linked, on every run
 theme/seeds/                        files copied once, then the program's own (Zen's containers)
-packages/                           Neovim's wrapper, the browsers, dotfiles-assets, haku-calendar (Nix)
+theme/stylus/                       Stylus's style for sites Catppuccin doesn't cover
+packages/                           Neovim's wrapper, the browsers, dotfiles-assets, haku-calendar,
+                                    catppuccin-userstyles (Nix)
 modules/nixos/user/                 the program list: users.users.<name>.packages
 ```
 
@@ -64,6 +66,31 @@ A token `theme` doesn't know stays as it is. Scripts read the colours from
 The papirus folder colour and the system (console, greeter, boot) still take the theme from the
 NixOS build, so they follow on the next `rebuild <theme>`. Neovim is a template like the rest
 (`nvim/.config/nvim/lua/host.lua.tmpl`); restart it to pick up a new theme ([neovim.md](neovim.md)).
+
+## Website colours (Stylus)
+
+Zen and LibreWolf get Stylus by policy (`packages/browsers.nix`). Every `theme` run writes all its
+styles into `browser-extension-data/{7a7a4a92-…}/storage.js` in both profiles:
+
+| Style | Where | From |
+|-------|-------|------|
+| Catppuccin's, one per site (~140) | the sites each one names | the `catppuccin-userstyles` input, compiled by `catppuccin-userstyles` with the palette in every flavour |
+| Everywhere else | every URL none of them match | `theme/stylus/generic.css.tmpl` |
+
+The compile takes a few seconds and is cached in `~/.cache/theme/userstyles/` per palette.
+Catppuccin's colours come from the theme under their names (`mauve` is the accent,
+`peach` orange, `teal` cyan; rosewater, flamingo and lavender are mixes), so their
+`darken()` and `mix()` work on the theme's colours. The icon filters are solved for them too.
+
+The generic style can't read a page's colours, so it does two things. It gives the theme's
+colours to what a page leaves to the browser: scrollbars, selection, the caret, checkboxes.
+It also swaps the palette in the dark modes of common site kits: Bootstrap, Docusaurus,
+VitePress, Starlight, Material for MkDocs, Furo, pydata-sphinx, MediaWiki and Pico. A site
+with no dark mode of its own stays light. Add a kit to the `.tmpl`.
+
+`storage.js` only becomes Stylus's store because `dbInChromeStorage` is set in it and user.js
+turns off `ExtensionStorageIDB`. Without that pref Stylus keeps styles in IndexedDB, and
+nothing here reaches it.
 
 ## Per machine
 
@@ -131,6 +158,7 @@ bookmarks still call `ya.mgr_emit`, gone since yazi 26; these copies call `ya.em
 | What | Why |
 |------|-----|
 | Equibop GUI settings don't stick | `~/.config/equibop/settings.json` and `settings/settings.json` are copies from `theme/copies/*.tmpl`, rewritten by every `theme` run. Change the `.tmpl`. |
+| Websites keep the old theme's colours | The browser holds Stylus's storage in memory while it runs, and it writes the old copy back over the new one. Close the browser and run `theme` again. Edits made in Stylus's own editor are lost the same way on the next `theme`; change the `.tmpl` instead. |
 | bat keeps an old theme's colours | bat reads themes from its cache, not `~/.config/bat/themes`. `theme` runs `bat cache --build`. |
 | Equibop plays a video's audio over a frozen thumbnail | HEVC needs VA-API, and Electron finds no `libva.so.2` on NixOS. The user module wraps Equibop with libva on `LD_LIBRARY_PATH`. |
 | The language bar shows Go Template | GitHub and Forgejo count `*.tmpl` as Go Template. `.gitattributes` maps each to what it renders to; add a line for a new kind of code template. |

@@ -17,6 +17,13 @@
       flake = false;
     };
 
+    # Catppuccin's site styles, compiled in the theme's colours for Stylus (docs/dotfiles.md)
+    catppuccin-userstyles =
+    {
+      url = "github:catppuccin/userstyles";
+      flake = false;
+    };
+
     netspd =
     {
       url = "github:TarunVishwakarma1/netspd";
