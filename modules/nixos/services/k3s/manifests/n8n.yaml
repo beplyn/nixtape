@@ -29,7 +29,7 @@ spec:
       containers:
         - name: n8n
           # stable; 3.x is still a release candidate
-          image: n8nio/n8n:3.8.0@sha256:5817a5cd561e7b49ccbb706e6cbc900b3dc61803a525d33cfff6b180e2d81609
+          image: n8nio/n8n:3.8.1@sha256:b409d1da15911fc7e84c8b8f5f3369fdad682649dca07e9dffd2b7a18213bb5a
           env:
             # uid @uid@ has no passwd entry, so HOME is / and it'd make /.n8n
             - name: N8N_USER_FOLDER
