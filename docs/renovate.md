@@ -37,7 +37,8 @@ Renovate rebases its PRs whenever `master` moves, so fast-forward is always poss
 At boot and whenever it changes, `k3s-renovate-sync` (`renovate-sync.sh`) makes sure that:
 
 - the `renovate` user exists in Forgejo
-- it has a working API token and a GPG key, both kept in the `renovate` Secret in the `renovate` namespace
+- it has a working API token and a GPG key, both kept in the `renovate` Secret in the `renovate` namespace.
+  The token's scopes are `scopes` in `renovate-sync.sh`; changing them makes a new token on the next switch
 - the key is on its account and Forgejo verifies its email (`renovate@noreply.<forgejo host>`)
 - it can push to the repo from `vars.toml`; the admin login (`ADMIN_PASSWORD`) adds it the first time
 

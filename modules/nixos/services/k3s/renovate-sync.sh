@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 # renovate-sync.sh PORT OWNER/REPO EMAIL: the renovate Forgejo user, its token and GPG key
 # in the renovate Secret, the key on its account (so Forgejo verifies its commits) and write
-# access to the repo. Existing ones are kept; a dead token or a lost key is replaced.
+# access to the repo. Existing ones are kept; a dead token, one with other scopes than
+# $scopes, or a lost key is replaced.
 set -euo pipefail
 shopt -s inherit_errexit
 api="http://127.0.0.1:$1/api/v1"
 repo="$2"
 email="$3"
 bot=renovate
+# what Renovate needs on Forgejo: the repo and its PRs, issues for the dashboard, owner lookups
+scopes="write:repository,write:issue,write:user,read:organization,read:package"
 
 kubectl() { k3s kubectl "$@"; }
 forgejo() { kubectl -n forgejo exec deploy/forgejo -c forgejo -- gitea "$@"; }
@@ -55,10 +58,12 @@ fi
 
 key TOKEN > "$tmp/TOKEN"
 printf 'Authorization: token %s\n' "$(cat "$tmp/TOKEN")" > "$tmp/hdr"
-if [ ! -s "$tmp/TOKEN" ] || [ "$(bot_api GET /user)" != 200 ]; then
+if [ ! -s "$tmp/TOKEN" ] || [ "$(key SCOPES)" != "$scopes" ] || [ "$(bot_api GET /user)" != 200 ]; then
   forgejo admin user generate-access-token --username "$bot" --token-name "renovate-$(date +%s)" \
-    --scopes "write:repository,write:issue,write:user" --raw | tr -d '\r\n' > "$tmp/TOKEN"
+    --scopes "$scopes" --raw | tr -d '\r\n' > "$tmp/TOKEN"
   store TOKEN "$tmp/TOKEN"
+  printf '%s' "$scopes" > "$tmp/SCOPES"
+  store SCOPES "$tmp/SCOPES"
   printf 'Authorization: token %s\n' "$(cat "$tmp/TOKEN")" > "$tmp/hdr"
   echo "token: new"
 fi
