@@ -1,4 +1,5 @@
-# users: admin (ADMIN_PASSWORD in the Secret) and hoststop, publish-only to @alertTopic@
+# users: admin (ADMIN_PASSWORD in the Secret), hoststop (publish-only)
+# and desktop (read-only) on @alertTopic@
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -64,13 +65,23 @@ spec:
                 secretKeyRef:
                   name: ntfy
                   key: ALERT_TOKEN
+            - name: DESKTOP_HASH
+              valueFrom:
+                secretKeyRef:
+                  name: ntfy
+                  key: DESKTOP_HASH
+            - name: DESKTOP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: ntfy
+                  key: DESKTOP_TOKEN
             # comma-separated; created or updated on every start
             - name: NTFY_AUTH_USERS
-              value: "admin:$(ADMIN_HASH):admin,hoststop:$(ALERT_HASH):user"
+              value: "admin:$(ADMIN_HASH):admin,hoststop:$(ALERT_HASH):user,desktop:$(DESKTOP_HASH):user"
             - name: NTFY_AUTH_ACCESS
-              value: "hoststop:@alertTopic@:wo"
+              value: "hoststop:@alertTopic@:wo,desktop:@alertTopic@:ro"
             - name: NTFY_AUTH_TOKENS
-              value: "hoststop:$(ALERT_TOKEN):host alerts"
+              value: "hoststop:$(ALERT_TOKEN):host alerts,desktop:$(DESKTOP_TOKEN):desktop notifications"
           ports:
             - name: http
               containerPort: 8080

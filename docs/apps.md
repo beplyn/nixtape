@@ -21,6 +21,26 @@ running tag at 03:00 and restarts what moved. It skips images pinned by digest.
 Pinned on purpose: Immich's Postgres (its vector extensions upgrade by hand), and every database's
 major version.
 
+## Alerts
+
+ntfy denies anonymous access. Its users, tokens and rights are set in `manifests/ntfy.yaml`:
+
+| User       | On `alerts` | Used by                                                          |
+|------------|-------------|------------------------------------------------------------------|
+| `admin`    | Everything  | You: the phone app and the web app                               |
+| `hoststop` | Publish     | Failed host jobs (`k3s.onFailure`) and Gatus                     |
+| `desktop`  | Read        | `ntfy.enable` on a desktop (`modules/nixos/desktop/ntfy`)        |
+
+- **Gatus** alerts after 5 failed checks in a row (2 for Public), and again once the app is back. A new
+  endpoint needs its own `alerts: [{ type: ntfy }]`. ntfy has none, as it couldn't send it. With a
+  `[STATUS] < 500` condition, add `[CONNECTED] == true`: an unreachable app has status 0.
+- **Desktops** show each message as a notification. After being off they catch up on what ntfy still
+  keeps (12 hours). `rebuild` asks for the token; read it on hoststop with:
+
+  ```sh
+  sudo k3s kubectl -n ntfy get secret ntfy -o jsonpath='{.data.DESKTOP_TOKEN}' | base64 -d
+  ```
+
 ## Login types
 
 - **Tinyauth:** the passkey gate in front of the app (`auth = true` in `apps.nix`).
@@ -48,7 +68,7 @@ major version.
 | Forgejo           | `git`     | Own, Pocket ID              | `<username>` / `ADMIN_PASSWORD`                                                             |
 | Miniflux          | `rss`     | Own, Pocket ID              | `<username>` / `ADMIN_PASSWORD`                                                             |
 | Paperless         | `docs`    | Own, Pocket ID              | `<username>` / `ADMIN_PASSWORD`                                                             |
-| ntfy              | `ntfy`    | Own                         | `admin` / `ADMIN_PASSWORD`, subscribe to `alerts`                                           |
+| ntfy              | `ntfy`    | Own                         | `admin` / `ADMIN_PASSWORD`, subscribe to `alerts`, see [Alerts](#alerts) |
 | Linkding          | `links`   | Own, Pocket ID              | `<username>` / `ADMIN_PASSWORD`. The extension (in every browser) uses an API token                         |
 | Radicale          | `cal`     | Own                         | `<username>` / `ADMIN_PASSWORD`, for CalDAV/CardDAV                                         |
 | MeTube            | `dl`      | Tinyauth                    | Paste a link, pick Audio for Navidrome (`/music`), Video for Jellyfin (`/video`)            |

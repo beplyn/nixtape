@@ -130,6 +130,7 @@ let
     {
       host = "status";
       port = 30081;
+      secrets = [ "ALERT_TOKEN=from:ntfy" ];
       dirs = [ (app "${st.state}/gatus") ];
       auth = true;
     };
@@ -176,7 +177,7 @@ let
       };
       auth = true;
     };
-    # admin is you; hoststop publishes the host's failure alerts
+    # admin is you; hoststop publishes the host's failure alerts, desktop reads them
     ntfy =
     {
       host = "ntfy";
@@ -188,6 +189,9 @@ let
         "ALERT_PASSWORD"
         "ALERT_HASH=bcrypt:ALERT_PASSWORD"
         "ALERT_TOKEN=ntfy-token"
+        "DESKTOP_PASSWORD"
+        "DESKTOP_HASH=bcrypt:DESKTOP_PASSWORD"
+        "DESKTOP_TOKEN=ntfy-token"
       ];
       dirs = [ (app "${st.state}/ntfy") ];
     };
@@ -1049,9 +1053,14 @@ let
   manifest = name: pkgs.writeText "${name}.yaml" (subst vars (builtins.readFile ./manifests/${name}.yaml));
   manifests = lib.unique (lib.concatLists (lib.mapAttrsToList (n: a: [ n ] ++ a.extra or [ ]) enabled));
 
-  secretSpec = pkgs.writeText "k3s-app-secrets" (lib.concatStrings (lib.mapAttrsToList
-    (n: a: lib.optionalString (a ? secrets) "${n} ${n} ${lib.concatStringsSep " " a.secrets}\n")
-    enabled));
+  # apps copying another's key (from:) go last, once it exists
+  secretSpec = pkgs.writeText "k3s-app-secrets" (
+    let
+      split = lib.partition (n: lib.any (lib.hasInfix "=from:") enabled.${n}.secrets)
+        (lib.attrNames (lib.filterAttrs (_: a: a ? secrets) enabled));
+    in
+    lib.concatMapStrings (n: "${n} ${n} ${lib.concatStringsSep " " enabled.${n}.secrets}\n")
+      (split.wrong ++ split.right));
 
   # unique: apps may share a dir (jellyfin's and navidrome's music)
   dirRules = pkgs.writeText "k3s-app-dirs.conf" (lib.concatLines (lib.unique

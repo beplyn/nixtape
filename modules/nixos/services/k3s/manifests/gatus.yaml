@@ -30,27 +30,43 @@ data:
           link: https://@forgejo.host@
       custom-css: |
         @gatus.css@
+    # down for 5 checks in a row, and again once back; not for ntfy, which couldn't send it
+    alerting:
+      ntfy:
+        url: http://ntfy.ntfy.svc
+        topic: @alertTopic@
+        token: ${ALERT_TOKEN}
+        priority: 4
+        click: https://@gatus.host@
+        default-alert:
+          failure-threshold: 5
+          success-threshold: 2
+          send-on-resolved: true
     endpoints:
       - name: Vaultwarden
         group: apps
         url: http://vaultwarden.vaultwarden.svc/alive
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: Forgejo
         group: apps
         url: http://forgejo.forgejo.svc/api/healthz
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: Pocket ID
         group: apps
         url: http://pocket-id.pocket-id.svc/healthz
         interval: 1m
-        conditions: ["[STATUS] < 300"]
+        conditions: ["[CONNECTED] == true", "[STATUS] < 300"]
+        alerts: [{ type: ntfy }]
       - name: Tinyauth
         group: apps
         url: http://tinyauth.tinyauth.svc/api/healthz
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: ntfy
         group: apps
         url: http://ntfy.ntfy.svc/v1/health
@@ -61,6 +77,7 @@ data:
         url: http://miniflux.miniflux.svc/healthcheck
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       # Django 400s any Host but its own, which a < 500 check let through
       - name: Paperless
         group: apps
@@ -69,167 +86,200 @@ data:
           Host: "@paperless.host@"
           X-Forwarded-Proto: https
         interval: 1m
-        conditions: ["[STATUS] < 400"]
+        conditions: ["[CONNECTED] == true", "[STATUS] < 400"]
+        alerts: [{ type: ntfy }]
       - name: Jellyfin
         group: apps
         url: http://jellyfin.jellyfin.svc/health
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: Immich
         group: apps
         url: http://immich-server.immich.svc/api/server/ping
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: SilverBullet
         group: apps
         url: http://silverbullet.silverbullet.svc/
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: Linkding
         group: apps
         url: http://linkding.linkding.svc/health
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: Audiobookshelf
         group: apps
         url: http://audiobookshelf.audiobookshelf.svc/healthcheck
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: Stirling-PDF
         group: apps
         url: http://stirling-pdf.stirling-pdf.svc/
         interval: 1m
-        conditions: ["[STATUS] < 500"]
+        conditions: ["[CONNECTED] == true", "[STATUS] < 500"]
+        alerts: [{ type: ntfy }]
       - name: FileBrowser
         group: apps
         url: http://filebrowser.filebrowser.svc/health
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: MeTube
         group: apps
         url: http://metube.metube.svc/
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: qBittorrent
         group: apps
         url: http://qbittorrent.qbittorrent.svc/api/v2/app/version
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: Actual
         group: apps
         url: http://actual.actual.svc/health
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: wastebin
         group: apps
         url: http://wastebin.wastebin.svc/
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: SearXNG
         group: apps
         url: http://searxng.searxng.svc/healthz
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: Vikunja
         group: apps
         url: http://vikunja.vikunja.svc/api/v1/info
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: Radicale
         group: apps
         url: http://radicale.radicale.svc/
         interval: 1m
-        conditions: ["[STATUS] < 500"]
+        conditions: ["[CONNECTED] == true", "[STATUS] < 500"]
+        alerts: [{ type: ntfy }]
       - name: Navidrome
         group: apps
         url: http://navidrome.navidrome.svc/ping
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: n8n
         group: apps
         url: http://n8n.n8n.svc/healthz
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: Atuin
         group: apps
         url: http://atuin.atuin.svc/
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: changedetection.io
         group: apps
         url: http://changedetection.changedetection.svc/
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: Mealie
         group: apps
         url: http://mealie.mealie.svc/api/app/about
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: Excalidraw
         group: apps
         url: http://excalidraw.excalidraw.svc/
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: Glance
         group: apps
         url: http://glance.glance.svc/
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: Home Assistant
         group: apps
         url: http://home-assistant.home-assistant.svc/manifest.json
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: Komga
         group: apps
         url: http://komga.komga.svc/actuator/health
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: IT-Tools
         group: apps
         url: http://it-tools.it-tools.svc/
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: Dozzle
         group: apps
         url: http://dozzle.dozzle.svc/healthcheck
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: Prowlarr
         group: apps
         url: http://prowlarr.prowlarr.svc/ping
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: Sonarr
         group: apps
         url: http://sonarr.sonarr.svc/ping
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: Radarr
         group: apps
         url: http://radarr.radarr.svc/ping
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: Bazarr
         group: apps
         url: http://bazarr.bazarr.svc/
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: Seerr
         group: apps
         url: http://seerr.seerr.svc/api/v1/status
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: AdGuard
         group: network
         url: http://adguard.adguard.svc:3000/
         interval: 1m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy }]
       - name: Public
         group: network
         url: "https://@vaultwarden.host@/alive"
         interval: 5m
         conditions: ["[STATUS] == 200"]
+        alerts: [{ type: ntfy, failure-threshold: 2 }]
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -260,6 +310,12 @@ spec:
               value: /config/config.yaml
             - name: TZ
               value: "@tz@"
+            # ntfy's publish-only token, copied by secrets.sh
+            - name: ALERT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: gatus
+                  key: ALERT_TOKEN
           ports:
             - name: http
               containerPort: 8080

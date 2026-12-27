@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # secrets.sh SPEC: add missing keys per line; never rotate existing ones.
-# KEY = random hex, KEY=ntfy-token, KEY=bcrypt:OTHER (hash of another key), KEY=laravel, KEY=fernet
+# KEY = random hex, KEY=ntfy-token, KEY=bcrypt:OTHER (hash of another key), KEY=laravel, KEY=fernet,
+# KEY=from:APP (the same key of another app)
 set -euo pipefail
 
 kubectl() { k3s kubectl "$@"; }
@@ -39,6 +40,12 @@ generate() {
     fernet)
       openssl rand -base64 32 | tr '+/' '-_' | tr -d '\n'
       ;;
+    # $2: the key; empty fails here, and the next start tries again
+    from:*)
+      kubectl -n "${1#from:}" get secret "${1#from:}" -o "jsonpath={.data.$2}" | base64 -d > "$tmp/from"
+      [ -s "$tmp/from" ] || { echo "no $2 in ${1#from:}" >&2; exit 1; }
+      cat "$tmp/from"
+      ;;
     *)
       echo "unknown secret kind: $1" >&2
       exit 1
@@ -70,7 +77,7 @@ while read -r ns name specs; do
       kubectl -n "$ns" get secret "$name" -o "jsonpath={.data.$key}" | base64 -d > "$tmp/$key"
       continue
     fi
-    generate "$kind" > "$tmp/$key"
+    generate "$kind" "$key" > "$tmp/$key"
     data+="${data:+,}\"$key\":\"$(base64 -w0 < "$tmp/$key")\""
   done
   [ -n "$data" ] || continue
