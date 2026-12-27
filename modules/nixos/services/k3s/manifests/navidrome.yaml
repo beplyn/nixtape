@@ -38,6 +38,9 @@ spec:
                   key: ADMIN_PASSWORD
             - name: ND_ENABLEINSIGHTSCOLLECTOR
               value: "false"
+            # the palette wallpaper behind the login (nginx serves /_theme/)
+            - name: ND_UILOGINBACKGROUNDURL
+              value: "/_theme/wallpaper.webp?v=@theme.version@"
             # tinyauth's login arrives as Remote-User; only the cluster network may send it
             - name: ND_REVERSEPROXYUSERHEADER
               value: "Remote-User"

@@ -142,6 +142,12 @@ data:
                         name: Root
                         hide: false
   user.css: |
+    /* the palette wallpaper (nginx serves /_theme/), dimmed so the widgets stay readable */
+    body {
+      background:
+        linear-gradient(@palette.background@d9, @palette.background@d9),
+        url("/_theme/wallpaper.webp?v=@theme.version@") center / cover fixed;
+    }
     /* healthy sites: icon and title only; failing ones keep their ERROR text */
     .monitor-site:has(.monitor-site-status-icon svg[fill="var(--color-positive)"]) .list-horizontal-text {
       display: none;

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # theme-sync.sh SPEC: palette settings the apps keep in their database (apps.nix' themeSpec):
-# Pocket ID's accent colour and every Miniflux user's stylesheet. Theming is cosmetic, so an
-# app that doesn't answer is skipped with a warning, not a failed unit.
+# Pocket ID's accent colour, logo, favicon and background, and every Miniflux user's
+# stylesheet. Theming is cosmetic, so an app that doesn't answer is skipped with a warning,
+# not a failed unit.
 set -euo pipefail
 shopt -s inherit_errexit
 spec="$1"
@@ -34,8 +35,20 @@ up() {
   return 1
 }
 
+# image NAME FILE [QUERY]: uploads one of Pocket ID's application images
+pid_image() {
+  if curl -fsS -o /dev/null -X PUT -H @"$tmp/pid-hdr" -F "file=@$2" \
+    "$base/application-images/$1${3:-}"; then
+    echo "Pocket ID $1${3:-}: $(basename "$2")"
+  else
+    warn "Pocket ID didn't take the $1 image"
+  fi
+}
+
 pocket_id() {
-  local base="http://127.0.0.1:$1/api" accent="$2" key current
+  local accent="$2" logo="$3" background="$4" key current
+  # global: pid_image uses it
+  base="http://127.0.0.1:$1/api"
   up "$base/healthz" || { warn "Pocket ID didn't answer; accent colour left as is"; return 0; }
   key="$(secret pocket-id pocket-id STATIC_API_KEY)"
   [ -n "$key" ] || { warn "no STATIC_API_KEY in the pocket-id Secret yet"; return 0; }
@@ -45,6 +58,12 @@ pocket_id() {
     warn "Pocket ID refused STATIC_API_KEY"
     return 0
   fi
+  # palette logo (light and dark pages alike), favicon and wallpaper; the unit only
+  # reruns on a new spec, so on a theme switch
+  pid_image logo "$logo" '?light=true'
+  pid_image logo "$logo" '?light=false'
+  pid_image favicon "$logo"
+  pid_image background "$background"
   current="$(jq -r '.[] | select(.key == "accentColor") | .value' "$tmp/pid.json")"
   [ "$current" != "$accent" ] || return 0
   # the update takes the whole configuration: send back what's there, accent changed
@@ -82,7 +101,8 @@ miniflux() {
 }
 
 if jq -e '.pocketId' "$spec" >/dev/null; then
-  pocket_id "$(jq -r .pocketId.port "$spec")" "$(jq -r .pocketId.accent "$spec")"
+  pocket_id "$(jq -r .pocketId.port "$spec")" "$(jq -r .pocketId.accent "$spec")" \
+    "$(jq -r .pocketId.logo "$spec")" "$(jq -r .pocketId.background "$spec")"
 fi
 if jq -e '.miniflux' "$spec" >/dev/null; then
   miniflux "$(jq -r .miniflux.port "$spec")" "$(jq -r .miniflux.stylesheet "$spec")"

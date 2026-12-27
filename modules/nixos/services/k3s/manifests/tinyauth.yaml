@@ -77,7 +77,7 @@ spec:
                   optional: true
 @tinyauth.acl@            # the palette wallpaper (nginx serves /_theme/; colours: themes/tinyauth.css)
             - name: TINYAUTH_UI_BACKGROUNDIMAGE
-              value: /_theme/wallpaper.webp
+              value: "/_theme/wallpaper.webp?v=@theme.version@"
             - name: TZ
               value: "@tz@"
           ports:

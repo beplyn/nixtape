@@ -118,10 +118,13 @@ major version.
     Vaultwarden (`user.vaultwarden.scss.hbs`), Mealie (`THEME_*`), Home Assistant (a `nixtape`
     theme: pick it in your profile), Tinyauth's background: one of `wallpapers/`, picked by theme
     name and recoloured to the palette with lutgen.
+  - The same wallpaper sits behind Glance (dimmed) and Navidrome's login; pages nginx already
+    adds tags to get a palette `theme-color` (browser bars, installed web apps), and ntfy alerts
+    carry the palette logo as their icon.
   - **Injected by nginx** (`theme = true` in `apps.nix`): Jellyfin, SearXNG (pinned to its dark
     style), linkding, Paperless-ngx, Vikunja and Tinyauth's colours. nginx serves the sheets,
     logo and wallpaper at `/_theme/` on every host.
-  - **Through the API** (`k3s-theme-sync`, `theme-sync.sh`): Pocket ID's accent colour and each
-    Miniflux user's stylesheet. A refused login is a warning in its journal, not a failed unit.
+  - **Through the API** (`k3s-theme-sync`, `theme-sync.sh`): Pocket ID's accent colour, logo,
+    favicon and login background, and each Miniflux user's stylesheet. A refused login is a warning in its journal, not a failed unit.
   - Apps with a dark/light switch get the palette in dark mode; keep them on dark (or system).
     Navidrome, Audiobookshelf and the rest keep their own look.

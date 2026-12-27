@@ -109,8 +109,11 @@ let
   # the host to each path (so a "script-src 'self'" CSP still runs it)
   analyticsConfig = pkgs.writeText "goatcounter-path.js"
     "window.goatcounter = { path: function (p) { return location.host + p; } };\n";
-  # what goes before </head>: the host's palette stylesheet, then GoatCounter
-  headTags = host:
+  # what goes before </head>: the palette's theme-color, the host's stylesheet, then
+  # GoatCounter (theme-color rides along; a host with neither gets no sub_filter)
+  headTags = host: lib.optionalString (cfg.theme.color != null && tags host != "")
+    ''<meta name="theme-color" content="${cfg.theme.color}">'' + tags host;
+  tags = host:
     lib.optionalString (cfg.theme.assets != null && host.stylesheet != null)
       ''<link rel="stylesheet" href="/_theme/${host.stylesheet}?v=${cfg.theme.version}">''
     + lib.optionalString (cfg.analytics != null && host.analytics)
@@ -316,6 +319,13 @@ in
         type = lib.types.nullOr lib.types.path;
         default = null;
         description = "A directory served at /_theme/ on every host: palette stylesheets, wallpaper and logo.";
+      };
+      color = lib.mkOption
+      {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        example = "#1e1e2e";
+        description = "theme-color for browser bars and installed web apps, on hosts already getting tags in their pages; an app's own wins.";
       };
       version = lib.mkOption
       {

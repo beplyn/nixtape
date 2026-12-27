@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# ntfy-alert.sh UNIT PORT TOPIC: OnFailure= hook sending UNIT's last log lines to ntfy
+# ntfy-alert.sh UNIT PORT TOPIC [ICON]: OnFailure= hook sending UNIT's last log lines to ntfy
 set -euo pipefail
 unit="$1"
 port="$2"
 topic="$3"
+extra=()
+[ -z "${4:-}" ] || extra=(-H "Icon: $4")
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
@@ -25,5 +27,6 @@ journalctl -u "$unit" -n 200 --no-pager -o cat \
     -H "Title: $(hostname): $unit failed" \
     -H "Priority: high" \
     -H "Tags: rotating_light" \
+    "${extra[@]}" \
     --data-binary @- \
     "http://127.0.0.1:$port/$topic" >/dev/null

@@ -920,7 +920,14 @@ let
   # what theme-sync.sh sets through the apps' APIs
   themeSpec = pkgs.writeText "k3s-theme-sync.json" (builtins.toJSON
   {
-    pocketId = if enabled ? pocket-id then { inherit (apps.pocket-id) port; accent = p.primary; } else null;
+    pocketId = if enabled ? pocket-id then
+      {
+        inherit (apps.pocket-id) port;
+        accent = p.primary;
+        logo = "${appThemes.assets}/logo.svg";
+        background = "${appThemes.assets}/wallpaper.webp";
+      }
+      else null;
     miniflux = if enabled ? miniflux then
       { inherit (apps.miniflux) port; stylesheet = pkgs.writeText "miniflux.css" (appThemes.css "miniflux"); }
       else null;
@@ -1225,7 +1232,7 @@ in
       stylesheet = if a.theme or false then "${n}.css" else null;
     }) proxied;
 
-    proxy.theme = { inherit (appThemes) assets version; };
+    proxy.theme = { inherit (appThemes) assets version; color = p.background; };
 
     proxy.analytics = lib.mkIf (enabled ? goatcounter) "https://${fqdn enabled.goatcounter}";
 
@@ -1348,7 +1355,8 @@ in
       {
         Type = "oneshot";
         UMask = "0077";
-        ExecStart = "${pkgs.bash}/bin/bash ${./ntfy-alert.sh} %i ${toString apps.ntfy.port} ${alertTopic}";
+        # the palette logo as the notification icon: phones fetch it, so the public URL
+        ExecStart = "${pkgs.bash}/bin/bash ${./ntfy-alert.sh} %i ${toString apps.ntfy.port} ${alertTopic} https://${fqdn enabled.ntfy}/_theme/logo.png?v=${appThemes.version}";
       };
     };
   };
