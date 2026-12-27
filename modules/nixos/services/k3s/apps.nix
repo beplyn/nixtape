@@ -29,6 +29,41 @@ let
     cp ${config.themes.logo}/logo.png $out/logo.png
     cp ${config.themes.logo}/logo.svg $out/favicon.svg
     cp ${config.themes.logo}/logo.png $out/favicon.png
+    # :nixos: in comments and READMEs (ui.CUSTOM_EMOJIS)
+    mkdir $out/emoji
+    cp ${config.themes.logo}/logo.png $out/emoji/nixos.png
+  '';
+  # forgejo's custom templates and the "Nixtape" label preset
+  forgejoNavLinks = lib.filter (l: proxied ? ${l.app})
+  [
+    { app = "glance"; text = "Home"; }
+    { app = "gatus"; text = "Status"; }
+  ];
+  # a host/ label per flake host
+  forgejoHosts = lib.attrNames (lib.filterAttrs (_: t: t == "directory") (builtins.readDir ../../../../hosts));
+  forgejoLabels = pkgs.writeText "Nixtape.yaml" (lib.generators.toYAML { }
+  {
+    labels =
+      [
+        { name = "kind/bug"; exclusive = true; color = "f38ba8"; description = "Something is broken"; }
+        { name = "kind/feature"; exclusive = true; color = "a6e3a1"; description = "A new app, option or tool"; }
+        { name = "kind/chore"; exclusive = true; color = "6c7086"; description = "Cleanup, refactor or bump"; }
+        { name = "kind/docs"; exclusive = true; color = "89b4fa"; description = "docs/ and comments"; }
+        { name = "area/k3s"; color = "fab387"; description = "Apps on the cluster"; }
+        { name = "area/desktop"; color = "f9e2af"; description = "Hyprland, themes and dotfiles"; }
+        { name = "area/rebuild"; color = "94e2d5"; description = "Flake, auto-rebuild and deploys"; }
+        { name = "status/blocked"; exclusive = true; color = "eba0ac"; description = "Waiting on something else"; }
+        { name = "renovate"; color = "b4befe"; description = "Opened by Renovate"; }
+      ]
+      ++ map (h: { name = "host/${h}"; color = "cba6f7"; description = "Only on ${h}"; }) forgejoHosts;
+  });
+  forgejoCustom = pkgs.runCommand "forgejo-custom" { }
+  ''
+    mkdir -p $out/templates/custom $out/label
+    cat > $out/templates/custom/extra_links.tmpl <<'EOF'
+    ${lib.concatMapStrings (l: ''<a class="item" href="https://${fqdn proxied.${l.app}}">${l.text}</a>'' + "\n") forgejoNavLinks}
+    EOF
+    cp ${forgejoLabels} $out/label/Nixtape.yaml
   '';
 
   # tmpfiles entries; "v" is a btrfs subvolume (a plain dir elsewhere)
@@ -899,6 +934,8 @@ let
     # a CSS per lib/themes.nix scheme; the host's is the default
     "forgejo.themes" = forgejoThemes;
     "forgejo.logo" = forgejoLogo;
+    "forgejo.templates" = "${forgejoCustom}/templates";
+    "forgejo.labels" = "${forgejoCustom}/label";
     "forgejo.uiThemes" = lib.concatStringsSep "," (lib.attrNames themeTable);
     "forgejo.defaultTheme" = themeName;
     "renovate.repo" = renovateRepo;

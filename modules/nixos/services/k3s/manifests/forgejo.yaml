@@ -178,6 +178,19 @@ spec:
             # the host's scheme is the default
             - name: FORGEJO__ui__DEFAULT_THEME
               value: "@forgejo.defaultTheme@"
+            # the repo list, not Forgejo's marketing page
+            - name: FORGEJO__server__LANDING_PAGE
+              value: "explore"
+            # footer without version, load time and "Powered by"
+            - name: FORGEJO__other__SHOW_FOOTER_VERSION
+              value: "false"
+            - name: FORGEJO__other__SHOW_FOOTER_TEMPLATE_LOAD_TIME
+              value: "false"
+            - name: FORGEJO__other__SHOW_FOOTER_POWERED_BY
+              value: "false"
+            # the defaults plus :nixos: (img/emoji/nixos.png, apps.nix)
+            - name: FORGEJO__ui__CUSTOM_EMOJIS
+              value: "gitea, codeberg, gitlab, git, github, gogs, forgejo, nixos"
             - name: FORGEJO__actions__ENABLED
               value: "true"
             - name: TZ
@@ -234,6 +247,14 @@ spec:
             - name: logo
               mountPath: /var/lib/gitea/custom/public/assets/img
               readOnly: true
+            # navbar links (templates/custom/extra_links.tmpl)
+            - name: templates
+              mountPath: /var/lib/gitea/custom/templates
+              readOnly: true
+            # the "Nixtape" label preset, offered under Issues → Labels
+            - name: labels
+              mountPath: /var/lib/gitea/custom/options/label
+              readOnly: true
           securityContext: *security
           resources:
             requests:
@@ -255,6 +276,14 @@ spec:
         - name: logo
           hostPath:
             path: "@forgejo.logo@"
+            type: Directory
+        - name: templates
+          hostPath:
+            path: "@forgejo.templates@"
+            type: Directory
+        - name: labels
+          hostPath:
+            path: "@forgejo.labels@"
             type: Directory
 ---
 apiVersion: v1

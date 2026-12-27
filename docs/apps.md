@@ -106,3 +106,9 @@ major version.
   GitHub repo as a deploy key with write access. GitHub's host keys are pinned by the `known-hosts`
   init container in `manifests/forgejo.yaml`; to mirror elsewhere over ssh, add that host's keys
   there too.
+- Forgejo's look comes from the repo: a theme per scheme plus the palette NixOS logo
+  (`forgejo-themes.nix`), Explore as the landing page, a footer without version or "Powered by",
+  and navbar links to Glance and Gatus when they run. `:nixos:` works as an emoji. New repos can
+  pick the **Nixtape** label set (`kind/`, `area/`, `host/<each host>`, `status/blocked`,
+  `renovate`); an existing repo gets it from Issues → Labels → **Use a preset**. All of it is in
+  `apps.nix` (`forgejoCustom`) and mounted read-only under `custom/`.
