@@ -116,7 +116,8 @@ major version.
   (`k3s/themes/`, one template per app filled from `config.themes.palette`):
   - **Own setting, from the repo:** Gatus (`ui.custom-css`, palette logo), Immich (`theme.customCss`),
     Vaultwarden (`user.vaultwarden.scss.hbs`), Mealie (`THEME_*`), Home Assistant (a `nixtape`
-    theme: pick it in your profile), Tinyauth's wallpaper.
+    theme: pick it in your profile), Tinyauth's background: one of `wallpapers/`, picked by theme
+    name and recoloured to the palette with lutgen.
   - **Injected by nginx** (`theme = true` in `apps.nix`): Jellyfin, SearXNG (pinned to its dark
     style), linkding, Paperless-ngx, Vikunja and Tinyauth's colours. nginx serves the sheets,
     logo and wallpaper at `/_theme/` on every host.

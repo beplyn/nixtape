@@ -1,6 +1,6 @@
 # App stylesheets from the Stylix palette (config.themes.palette): each <app>.css here is a
 # template, its @name@ placeholders filled from `vars`. Switching theme rebuilds them all.
-{ config, lib, pkgs, subst }:
+{ config, lib, pkgs, subst, themeName }:
 
 let
   colour = import ../../../../../lib/colour.nix { inherit lib; };
@@ -74,15 +74,28 @@ let
 
   # what nginx serves at /_theme/ on every host: the stylesheets, wallpaper and logo
   sheets = lib.filter (lib.hasSuffix ".css") (lib.attrNames (builtins.readDir ./.));
-  wallpaper = import ../../../../theme/wallpaper.nix { inherit config pkgs; };
+  # one of wallpapers/, picked by the theme's name (same theme, same picture) and recoloured
+  # to the palette with lutgen, as rebuild does for the boot screen
+  wallDir = ../../../../../wallpapers;
+  walls = lib.filter (f: builtins.match ".*\\.(jpe?g|png|webp)" (lib.toLower f) != null)
+    (lib.attrNames (builtins.readDir wallDir));
+  pick = builtins.elemAt walls
+    (lib.mod (lib.fromHexString (builtins.substring 0 6 (builtins.hashString "sha256" themeName))) (builtins.length walls));
+  # the 16 base16 colours, primary override included
+  wallColours = map (n: p.${n})
+    [ "background" "mantle" "surface" "muted" "subtext" "foreground" "bright" "brightest"
+      "red" "orange" "yellow" "green" "cyan" "blue" "purple" "brown" ];
   assets = pkgs.runCommand "k3s-theme-assets"
   {
-    nativeBuildInputs = [ pkgs.imagemagick ];
+    nativeBuildInputs = [ pkgs.imagemagick pkgs.lutgen ];
   }
   (''
     mkdir $out
     cp ${config.themes.logo}/logo.svg ${config.themes.logo}/logo.png $out/
-    magick ${wallpaper} -resize 1920x1080 -quality 85 $out/wallpaper.webp
+    # scaled down first: lutgen works per pixel and some originals are 8K
+    magick ${wallDir + "/${pick}"} -resize '1920x1080^' -gravity center -extent 1920x1080 wall.png
+    lutgen apply -o recoloured.png wall.png -- ${lib.escapeShellArgs wallColours}
+    magick recoloured.png -quality 85 $out/wallpaper.webp
   ''
   + lib.concatMapStrings (f: "cp ${pkgs.writeText f (css (lib.removeSuffix ".css" f))} $out/${f}\n") sheets);
 in

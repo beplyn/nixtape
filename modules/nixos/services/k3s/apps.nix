@@ -22,7 +22,7 @@ let
   alertTopic = "alerts";
   forgejoThemes = import ./forgejo-themes.nix { inherit pkgs themeTable; };
   # palette stylesheets and settings for the other apps (themes/)
-  appThemes = import ./themes { inherit config lib pkgs subst; };
+  appThemes = import ./themes { inherit config lib pkgs subst themeName; };
   p = config.themes.palette;
   # text for a YAML block scalar n spaces deep
   indent = n: text: lib.concatStringsSep "\n${lib.fixedWidthString n " " ""}" (lib.splitString "\n" text);
