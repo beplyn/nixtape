@@ -127,7 +127,8 @@ major version.
   - **Jellyfin's `branding.xml`**, written by an init container at every start: the
     **Sign in with Pocket ID** button (`k3s/jellyfin/login-disclaimer.html`) and the palette
     fed to the Catppuccin theme's variables. Dashboard → Branding edits don't survive a restart:
-    change those files instead. A custom splash image is kept.
+    change those files instead. The splash screen, which is also the login page's backdrop, is
+    the recoloured wallpaper; an uploaded one is replaced.
   - **Injected by nginx** (`theme = true` in `apps.nix`): SearXNG (pinned to its dark
     style), linkding, Paperless-ngx, Vikunja and Tinyauth's colours. nginx serves the sheets,
     logo and wallpaper at `/_theme/` on every host.

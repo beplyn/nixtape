@@ -29,27 +29,27 @@ spec:
         # owns /dev/dri/renderD*
         supplementalGroups: [@render@]
       initContainers:
-        # branding.xml from the repo (apps.nix): login button and palette CSS; a custom
-        # splash image set in the dashboard is carried over
+        # branding.xml from the repo (apps.nix): login button, palette CSS and the palette
+        # wallpaper as splash screen and login backdrop (dashboard uploads are replaced)
         - name: branding
           image: docker.io/library/busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
           command:
             - /bin/sh
             - -ec
             - |
-              f=/config/config/branding.xml
-              mkdir -p /config/config
-              splash=""
-              if [ -f "$f" ]; then
-                splash="$(grep -o '<SplashscreenLocation>[^<]*</SplashscreenLocation>' "$f" || true)"
-              fi
-              awk -v s="$splash" '{ sub(/<!--splash-->/, s) } 1' /seed/branding.xml > "$f.new"
-              mv "$f.new" "$f"
+              mkdir -p /config/config /config/data
+              cp /theme/wallpaper.jpg /config/data/splashscreen-palette.jpg.new
+              mv /config/data/splashscreen-palette.jpg.new /config/data/splashscreen-palette.jpg
+              cp /seed/branding.xml /config/config/branding.xml.new
+              mv /config/config/branding.xml.new /config/config/branding.xml
           volumeMounts:
             - name: config
               mountPath: /config
             - name: branding
               mountPath: /seed
+              readOnly: true
+            - name: theme
+              mountPath: /theme
               readOnly: true
           securityContext:
             runAsNonRoot: true
@@ -110,6 +110,10 @@ spec:
         - name: branding
           hostPath:
             path: "@jellyfin.branding@"
+            type: Directory
+        - name: theme
+          hostPath:
+            path: "@theme.assets@"
             type: Directory
         - name: config
           hostPath:

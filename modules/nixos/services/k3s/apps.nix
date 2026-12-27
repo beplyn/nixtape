@@ -917,14 +917,15 @@ let
   '';
 
   # Jellyfin's branding.xml, written over its own at every start: the Pocket ID button as
-  # the login disclaimer and the palette CSS; <!--splash--> keeps a custom splash image
+  # the login disclaimer, the palette CSS, and the palette wallpaper as the splash screen
+  # (also the login page's backdrop), copied in by the init container
   jellyfinBranding = pkgs.writeTextDir "branding.xml" ''
     <?xml version="1.0" encoding="utf-8"?>
     <BrandingOptions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
       <LoginDisclaimer>${lib.escapeXML (builtins.readFile ./jellyfin/login-disclaimer.html)}</LoginDisclaimer>
       <CustomCss>${lib.escapeXML (appThemes.css "jellyfin")}</CustomCss>
       <SplashscreenEnabled>true</SplashscreenEnabled>
-      <!--splash-->
+      <SplashscreenLocation>/config/data/splashscreen-palette.jpg</SplashscreenLocation>
     </BrandingOptions>
   '';
 
@@ -992,6 +993,7 @@ let
     "home-assistant.theme" = indent 4 (appThemes.render "home-assistant.yaml");
     "vaultwarden.templates" = vaultwardenTemplates;
     "jellyfin.branding" = jellyfinBranding;
+    "theme.assets" = appThemes.assets;
     "theme.version" = appThemes.version;
     "renovate.repo" = renovateRepo;
     "renovate.email" = renovateEmail;

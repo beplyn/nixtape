@@ -101,6 +101,8 @@ let
     magick ${wallDir + "/${pick}"} -resize '1920x1080^' -gravity center -extent 1920x1080 wall.png
     lutgen apply -o recoloured.png wall.png -- ${lib.escapeShellArgs wallColours}
     magick recoloured.png -quality 85 $out/wallpaper.webp
+    # JPEG too, for Jellyfin's splash screen
+    magick recoloured.png -quality 88 $out/wallpaper.jpg
   ''
   + lib.concatMapStrings (f: "cp ${pkgs.writeText f (css (lib.removeSuffix ".css" f))} $out/${f}\n") sheets
   + lib.concatMapStrings (f: ''
