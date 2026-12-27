@@ -6,7 +6,7 @@
 | When                      | What loads it                                               |
 |---------------------------|-------------------------------------------------------------|
 | boot, server restart      | OpenRGB's startup switch, then `openrgb-profile` once detection is done |
-| resume                    | OpenRGB's resume switch and a restart of `openrgb-profile`  |
+| resume                    | a server restart: suspend resets the USB controllers, and only detection sets them up again |
 | the tray GUI opens        | OpenRGB's open switch                                       |
 | by hand                   | `openrgb-profile lighting`                                  |
 

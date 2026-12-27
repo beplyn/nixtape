@@ -84,7 +84,8 @@ in
       };
     };
 
-    # some controllers forget colours over suspend
-    powerManagement.resumeCommands = "${config.systemd.package}/bin/systemctl restart --no-block openrgb-profile.service";
+    # suspend resets the USB controllers and only detection sets them up again,
+    # so restart the server; openrgb-profile follows
+    powerManagement.resumeCommands = "${config.systemd.package}/bin/systemctl restart --no-block openrgb.service";
   };
 }
