@@ -1,0 +1,7 @@
+/* the cats error pages (proxy.theme.errorStyle), light and dark alike; the polaroid stays light */
+:root, :root:root {
+  --color-bg: @background@;
+  --color-text: @foreground@;
+  --color-polaroid: @bright@;
+  --color-shadow: rgba(@black.rgbc@, 0.6);
+}

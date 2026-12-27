@@ -74,6 +74,8 @@ let
 
   # what nginx serves at /_theme/ on every host: the stylesheets, wallpaper and logo
   sheets = lib.filter (lib.hasSuffix ".css") (lib.attrNames (builtins.readDir ./.));
+  # logos drawn here (pocket-id.svg), as SVG and a 512px PNG
+  icons = lib.filter (lib.hasSuffix ".svg") (lib.attrNames (builtins.readDir ./.));
   # one of wallpapers/, picked by the theme's name (same theme, same picture) and recoloured
   # to the palette with lutgen, as rebuild does for the boot screen
   wallDir = ../../../../../wallpapers;
@@ -87,7 +89,7 @@ let
       "red" "orange" "yellow" "green" "cyan" "blue" "purple" "brown" ];
   assets = pkgs.runCommand "k3s-theme-assets"
   {
-    nativeBuildInputs = [ pkgs.imagemagick pkgs.lutgen ];
+    nativeBuildInputs = [ pkgs.imagemagick pkgs.lutgen pkgs.librsvg ];
   }
   (''
     mkdir $out
@@ -97,7 +99,11 @@ let
     lutgen apply -o recoloured.png wall.png -- ${lib.escapeShellArgs wallColours}
     magick recoloured.png -quality 85 $out/wallpaper.webp
   ''
-  + lib.concatMapStrings (f: "cp ${pkgs.writeText f (css (lib.removeSuffix ".css" f))} $out/${f}\n") sheets);
+  + lib.concatMapStrings (f: "cp ${pkgs.writeText f (css (lib.removeSuffix ".css" f))} $out/${f}\n") sheets
+  + lib.concatMapStrings (f: ''
+    cp ${pkgs.writeText f (render f)} $out/${f}
+    rsvg-convert -w 512 -h 512 $out/${f} -o $out/${lib.removeSuffix ".svg" f}.png
+  '') icons);
 in
 {
   inherit vars render css assets;

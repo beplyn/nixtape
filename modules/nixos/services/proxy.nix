@@ -60,6 +60,17 @@ let
     stripRoot = false;
   };
 
+  # with proxy.theme.errorStyle, each page gets it before </head>
+  errorPages = if cfg.theme.errorStyle == null then "${catsPages}/cats" else
+    pkgs.runCommand "error-pages-themed" { style = "<style>${cfg.theme.errorStyle}</style>"; }
+    ''
+      cp -r ${catsPages}/cats $out
+      chmod -R u+w $out
+      for f in $out/*.html; do
+        substituteInPlace "$f" --replace-fail "</head>" "$style</head>"
+      done
+    '';
+
   errorCodes = [ 400 404 405 408 413 429 500 502 503 504 ];
 
   # no "=": it would send the page's 200 instead of the error
@@ -72,7 +83,7 @@ let
     {
       extraConfig = ''
         internal;
-        alias ${catsPages}/cats/;
+        alias ${errorPages}/;
       '';
     };
   };
@@ -326,6 +337,12 @@ in
         default = null;
         example = "#1e1e2e";
         description = "theme-color for browser bars and installed web apps, on hosts already getting tags in their pages; an app's own wins.";
+      };
+      errorStyle = lib.mkOption
+      {
+        type = lib.types.nullOr lib.types.lines;
+        default = null;
+        description = "CSS added to every cats error page, after its own.";
       };
       version = lib.mkOption
       {

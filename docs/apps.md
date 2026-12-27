@@ -110,7 +110,8 @@ major version.
   (`forgejo-themes.nix`), Explore as the landing page, a footer without version or "Powered by",
   and navbar links to Glance and Gatus when they run. `:nixos:` works as an emoji. New repos can
   pick the **Nixtape** label set (`kind/`, `area/`, `host/<each host>`, `status/blocked`,
-  `renovate`); an existing repo gets it from Issues → Labels → **Use a preset**. All of it is in
+  `renovate`); an existing repo gets it from Issues → Labels → **Use a preset**. nixtape's issue
+  templates (`.forgejo/ISSUE_TEMPLATE/`) add `kind/bug` or `kind/feature` once those labels exist. All of it is in
   `apps.nix` (`forgejoCustom`) and mounted read-only under `custom/`.
 - The other apps follow the Stylix palette too, so `rebuild <theme>` recolours them
   (`k3s/themes/`, one template per app filled from `config.themes.palette`):
@@ -124,7 +125,10 @@ major version.
   - **Injected by nginx** (`theme = true` in `apps.nix`): Jellyfin, SearXNG (pinned to its dark
     style), linkding, Paperless-ngx, Vikunja and Tinyauth's colours. nginx serves the sheets,
     logo and wallpaper at `/_theme/` on every host.
-  - **Through the API** (`k3s-theme-sync`, `theme-sync.sh`): Pocket ID's accent colour, logo,
-    favicon and login background, and each Miniflux user's stylesheet. A refused login is a warning in its journal, not a failed unit.
+  - **Through the API** (`k3s-theme-sync`, `theme-sync.sh`): Pocket ID's accent colour, its own
+    ID-card logo and favicon (`themes/pocket-id.svg`) and login background, and each Miniflux
+    user's stylesheet.
+  - nginx's cats error pages get the palette too (`themes/errors.css`). Anubis' challenge page
+    can't be styled: its free version has no hook for it. A refused login is a warning in its journal, not a failed unit.
   - Apps with a dark/light switch get the palette in dark mode; keep them on dark (or system).
     Navidrome, Audiobookshelf and the rest keep their own look.

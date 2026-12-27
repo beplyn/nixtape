@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Pocket ID's logo and favicon: an ID card with a key bit, palette colours (themes/) -->
+  <defs>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="@primary@"/>
+      <stop offset="1" stop-color="@accent@"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="@background@"/>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="none" stroke="url(#edge)" stroke-width="10" opacity="0.55"/>
+  <!-- the card -->
+  <rect x="84" y="128" width="344" height="232" rx="36" fill="@mantle@" stroke="url(#edge)" stroke-width="12"/>
+  <!-- photo: head and shoulders -->
+  <rect x="116" y="164" width="120" height="152" rx="24" fill="@surface@"/>
+  <circle cx="176" cy="218" r="30" fill="@primary@"/>
+  <path d="M128 304c6-34 26-50 48-50s42 16 48 50z" fill="@primary@"/>
+  <!-- name and detail lines -->
+  <rect x="264" y="182" width="128" height="20" rx="10" fill="@foreground@"/>
+  <rect x="264" y="222" width="96" height="16" rx="8" fill="@subtext@"/>
+  <rect x="264" y="254" width="112" height="16" rx="8" fill="@subtext@" opacity="0.6"/>
+  <!-- key: ring on the card's corner, bit below it -->
+  <circle cx="392" cy="368" r="46" fill="@background@" stroke="@accent@" stroke-width="14"/>
+  <circle cx="392" cy="368" r="14" fill="@accent@"/>
+  <path d="M392 414v40m0-18h22m-22 18h16" stroke="@accent@" stroke-width="14" stroke-linecap="round" fill="none"/>
+</svg>

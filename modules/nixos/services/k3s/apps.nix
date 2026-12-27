@@ -924,7 +924,8 @@ let
       {
         inherit (apps.pocket-id) port;
         accent = p.primary;
-        logo = "${appThemes.assets}/logo.svg";
+        # its own ID-card logo (themes/pocket-id.svg), not the NixOS one
+        logo = "${appThemes.assets}/pocket-id.svg";
         background = "${appThemes.assets}/wallpaper.webp";
       }
       else null;
@@ -1232,7 +1233,7 @@ in
       stylesheet = if a.theme or false then "${n}.css" else null;
     }) proxied;
 
-    proxy.theme = { inherit (appThemes) assets version; color = p.background; };
+    proxy.theme = { inherit (appThemes) assets version; color = p.background; errorStyle = appThemes.css "errors"; };
 
     proxy.analytics = lib.mkIf (enabled ? goatcounter) "https://${fqdn enabled.goatcounter}";
 
