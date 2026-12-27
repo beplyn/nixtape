@@ -64,6 +64,9 @@ spec:
                 secretKeyRef:
                   name: vaultwarden-oidc
                   key: CLIENT_SECRET
+            # the palette as user.vaultwarden.scss.hbs; other templates stay built in
+            - name: TEMPLATES_FOLDER
+              value: /templates
             - name: TZ
               value: "@tz@"
             - name: ADMIN_TOKEN
@@ -81,6 +84,9 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
+            - name: templates
+              mountPath: /templates
+              readOnly: true
           securityContext:
             runAsNonRoot: true
             runAsUser: @uid@
@@ -100,6 +106,10 @@ spec:
         - name: data
           hostPath:
             path: "@state@/vaultwarden"
+            type: Directory
+        - name: templates
+          hostPath:
+            path: "@vaultwarden.templates@"
             type: Directory
 ---
 apiVersion: v1

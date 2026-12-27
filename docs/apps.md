@@ -112,3 +112,15 @@ major version.
   pick the **Nixtape** label set (`kind/`, `area/`, `host/<each host>`, `status/blocked`,
   `renovate`); an existing repo gets it from Issues → Labels → **Use a preset**. All of it is in
   `apps.nix` (`forgejoCustom`) and mounted read-only under `custom/`.
+- The other apps follow the Stylix palette too, so `rebuild <theme>` recolours them
+  (`k3s/themes/`, one template per app filled from `config.themes.palette`):
+  - **Own setting, from the repo:** Gatus (`ui.custom-css`, palette logo), Immich (`theme.customCss`),
+    Vaultwarden (`user.vaultwarden.scss.hbs`), Mealie (`THEME_*`), Home Assistant (a `nixtape`
+    theme: pick it in your profile), Tinyauth's wallpaper.
+  - **Injected by nginx** (`theme = true` in `apps.nix`): Jellyfin, SearXNG (pinned to its dark
+    style), linkding, Paperless-ngx, Vikunja and Tinyauth's colours. nginx serves the sheets,
+    logo and wallpaper at `/_theme/` on every host.
+  - **Through the API** (`k3s-theme-sync`, `theme-sync.sh`): Pocket ID's accent colour and each
+    Miniflux user's stylesheet. A refused login is a warning in its journal, not a failed unit.
+  - Apps with a dark/light switch get the palette in dark mode; keep them on dark (or system).
+    Navidrome, Audiobookshelf and the rest keep their own look.

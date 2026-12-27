@@ -21,6 +21,11 @@ let
   uid = 3000;
   alertTopic = "alerts";
   forgejoThemes = import ./forgejo-themes.nix { inherit pkgs themeTable; };
+  # palette stylesheets and settings for the other apps (themes/)
+  appThemes = import ./themes { inherit config lib pkgs subst; };
+  p = config.themes.palette;
+  # text for a YAML block scalar n spaces deep
+  indent = n: text: lib.concatStringsSep "\n${lib.fixedWidthString n " " ""}" (lib.splitString "\n" text);
   # forgejo's img/ assets: the palette NixOS logo, also the favicon
   forgejoLogo = pkgs.runCommand "forgejo-logo" { }
   ''
@@ -41,21 +46,22 @@ let
   ];
   # a host/ label per flake host
   forgejoHosts = lib.attrNames (lib.filterAttrs (_: t: t == "directory") (builtins.readDir ../../../../hosts));
+  # colours from the palette at the time a repo takes the preset
   forgejoLabels = pkgs.writeText "Nixtape.yaml" (lib.generators.toYAML { }
   {
     labels =
       [
-        { name = "kind/bug"; exclusive = true; color = "f38ba8"; description = "Something is broken"; }
-        { name = "kind/feature"; exclusive = true; color = "a6e3a1"; description = "A new app, option or tool"; }
-        { name = "kind/chore"; exclusive = true; color = "6c7086"; description = "Cleanup, refactor or bump"; }
-        { name = "kind/docs"; exclusive = true; color = "89b4fa"; description = "docs/ and comments"; }
-        { name = "area/k3s"; color = "fab387"; description = "Apps on the cluster"; }
-        { name = "area/desktop"; color = "f9e2af"; description = "Hyprland, themes and dotfiles"; }
-        { name = "area/rebuild"; color = "94e2d5"; description = "Flake, auto-rebuild and deploys"; }
-        { name = "status/blocked"; exclusive = true; color = "eba0ac"; description = "Waiting on something else"; }
-        { name = "renovate"; color = "b4befe"; description = "Opened by Renovate"; }
+        { name = "kind/bug"; exclusive = true; color = p.red; description = "Something is broken"; }
+        { name = "kind/feature"; exclusive = true; color = p.green; description = "A new app, option or tool"; }
+        { name = "kind/chore"; exclusive = true; color = p.muted; description = "Cleanup, refactor or bump"; }
+        { name = "kind/docs"; exclusive = true; color = p.blue; description = "docs/ and comments"; }
+        { name = "area/k3s"; color = p.orange; description = "Apps on the cluster"; }
+        { name = "area/desktop"; color = p.yellow; description = "Hyprland, themes and dotfiles"; }
+        { name = "area/rebuild"; color = p.cyan; description = "Flake, auto-rebuild and deploys"; }
+        { name = "status/blocked"; exclusive = true; color = p.brown; description = "Waiting on something else"; }
+        { name = "renovate"; color = p.brightest; description = "Opened by Renovate"; }
       ]
-      ++ map (h: { name = "host/${h}"; color = "cba6f7"; description = "Only on ${h}"; }) forgejoHosts;
+      ++ map (h: { name = "host/${h}"; color = p.purple; description = "Only on ${h}"; }) forgejoHosts;
   });
   forgejoCustom = pkgs.runCommand "forgejo-custom" { }
   ''
@@ -83,6 +89,7 @@ let
   # postgres: what to pg_dumpall           oidc: Pocket ID client (oidc-sync.sh)
   # auth: tinyauth in front                authSkip(Token): paths left to the app's login
   # dnsOnly: unproxied subdomain (ddns)
+  # theme: nginx links themes/<name>.css into its pages (apps with no custom CSS setting)
   # anubis: scraper wall on "/" (default on; false for websockets or app clients)
   # errorPages: cats pages for upstream errors (default on; false when clients parse them)
   # analytics: GoatCounter's script in its HTML pages (default on, with goatcounter enabled)
@@ -145,6 +152,7 @@ let
     {
       host = "auth";
       port = 30300;
+      theme = true;
       dirs =
       [
         (app "${st.state}/tinyauth")
@@ -202,6 +210,7 @@ let
     {
       host = "docs";
       port = 30085;
+      theme = true;
       body = "100m";
       secrets = [ "SECRET_KEY" "ADMIN_PASSWORD" ];
       dirs =
@@ -219,6 +228,7 @@ let
     {
       host = "media";
       port = 30096;
+      theme = true;
       body = "20m";
       dirs =
       [
@@ -272,6 +282,7 @@ let
     {
       host = "links";
       port = 30087;
+      theme = true;
       secrets = [ "ADMIN_PASSWORD" ];
       dirs = [ (own "d" "0750" "33" "33" "${st.state}/linkding") ];
       oidc.callbacks = [ "/oidc/callback/" ];
@@ -341,6 +352,7 @@ let
     {
       host = "search";
       port = 30092;
+      theme = true;
       secrets = [ "SECRET_KEY" ];
       auth = true;
     };
@@ -349,6 +361,7 @@ let
     {
       host = "tasks";
       port = 30093;
+      theme = true;
       body = "20m";
       secrets = [ "JWT_SECRET" "ADMIN_PASSWORD" ];
       dirs =
@@ -897,6 +910,22 @@ let
     + "              value: \"wheel,${n}\"\n")
     (lib.attrNames (lib.filterAttrs (_: a: a.auth or false && a ? host) enabled));
 
+  # Vaultwarden's templates folder: the palette as its user stylesheet, the rest built in
+  vaultwardenTemplates = pkgs.runCommand "vaultwarden-templates" { }
+  ''
+    mkdir -p $out/scss
+    cp ${pkgs.writeText "user.vaultwarden.scss.hbs" (appThemes.css "vaultwarden")} $out/scss/user.vaultwarden.scss.hbs
+  '';
+
+  # what theme-sync.sh sets through the apps' APIs
+  themeSpec = pkgs.writeText "k3s-theme-sync.json" (builtins.toJSON
+  {
+    pocketId = if enabled ? pocket-id then { inherit (apps.pocket-id) port; accent = p.primary; } else null;
+    miniflux = if enabled ? miniflux then
+      { inherit (apps.miniflux) port; stylesheet = pkgs.writeText "miniflux.css" (appThemes.css "miniflux"); }
+      else null;
+  });
+
   # owner/name of the repo hosts rebuild from, on this Forgejo
   renovateRepo = lib.removeSuffix ".git" (lib.last (lib.splitString "${forgejoHost}/" repo));
   renovateEmail = "renovate@noreply.${forgejoHost}";
@@ -938,9 +967,17 @@ let
     "forgejo.labels" = "${forgejoCustom}/label";
     "forgejo.uiThemes" = lib.concatStringsSep "," (lib.attrNames themeTable);
     "forgejo.defaultTheme" = themeName;
+    # palette CSS and settings (themes/); theme.version restarts pods that read them once
+    "gatus.css" = indent 8 (appThemes.css "gatus");
+    "immich.css" = indent 8 (appThemes.css "immich");
+    "home-assistant.theme" = indent 4 (appThemes.render "home-assistant.yaml");
+    "vaultwarden.templates" = vaultwardenTemplates;
+    "theme.version" = appThemes.version;
     "renovate.repo" = renovateRepo;
     "renovate.email" = renovateEmail;
   }
+  # palette colours by name, @palette.primary@ and so on
+  // lib.mapAttrs' (n: v: lib.nameValuePair "palette.${n}" v) p
   # every app's, so gatus and glance can list the others
   // glanceVars
   // lib.concatMapAttrs (n: a: lib.optionalAttrs (a ? host)
@@ -1173,7 +1210,7 @@ in
       };
     };
 
-    proxy.hosts = lib.mapAttrs' (_: a: lib.nameValuePair a.host
+    proxy.hosts = lib.mapAttrs' (n: a: lib.nameValuePair a.host
     {
       inherit (a) port;
       maxBodySize = a.body or null;
@@ -1185,7 +1222,10 @@ in
       authSkipToken = a.authSkipToken or false;
       anubis = a.anubis or true;
       analytics = a.analytics or true;
+      stylesheet = if a.theme or false then "${n}.css" else null;
     }) proxied;
+
+    proxy.theme = { inherit (appThemes) assets version; };
 
     proxy.analytics = lib.mkIf (enabled ? goatcounter) "https://${fqdn enabled.goatcounter}";
 
@@ -1252,6 +1292,25 @@ in
         UMask = "0077";
         TimeoutStartSec = "15min";
         ExecStart = "${pkgs.bash}/bin/bash ${./oidc-sync.sh} ${oidcSpec} ${toString apps.pocket-id.port}";
+      };
+    };
+
+    # Pocket ID's accent and Miniflux's stylesheets from the palette (theme-sync.sh); reruns
+    # when the spec changes, so on a theme switch
+    systemd.services.k3s-theme-sync = lib.mkIf (enabled ? pocket-id || enabled ? miniflux)
+    {
+      wantedBy = [ "multi-user.target" ];
+      wants = [ "k3s.service" ];
+      after = [ "k3s.service" "k3s-app-secrets.service" "k3s-oidc-sync.service" ];
+      path = [ config.services.k3s.package pkgs.curl pkgs.jq pkgs.coreutils ];
+      unitConfig.OnFailure = cfg.onFailure;
+      serviceConfig =
+      {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        UMask = "0077";
+        TimeoutStartSec = "15min";
+        ExecStart = "${pkgs.bash}/bin/bash ${./theme-sync.sh} ${themeSpec}";
       };
     };
 

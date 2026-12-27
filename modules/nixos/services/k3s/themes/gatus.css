@@ -1,0 +1,24 @@
+/* Gatus' dark mode (ui.custom-css): shadcn variables take "H S% L%" */
+.dark {
+  --background: @background.hsl@;
+  --foreground: @foreground.hsl@;
+  --card: @mantle.hsl@;
+  --card-foreground: @foreground.hsl@;
+  --popover: @mantle.hsl@;
+  --popover-foreground: @foreground.hsl@;
+  --primary: @primary.hsl@;
+  --primary-foreground: @background.hsl@;
+  --secondary: @surface.hsl@;
+  --secondary-foreground: @foreground.hsl@;
+  --muted: @surface.hsl@;
+  --muted-foreground: @subtext.hsl@;
+  --accent: @surface.hsl@;
+  --accent-foreground: @foreground.hsl@;
+  --destructive: @red.hsl@;
+  --destructive-foreground: @background.hsl@;
+  --border: @surface.hsl@;
+  --input: @surface.hsl@;
+  --ring: @primary.hsl@;
+}
+/* status bars and badges are Tailwind colour classes */
+@tailwind@

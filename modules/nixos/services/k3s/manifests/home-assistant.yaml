@@ -26,6 +26,13 @@ data:
     automation: !include automations.yaml
     script: !include scripts.yaml
     scene: !include scenes.yaml
+
+    # themes/nixtape.yaml, copied in on every start
+    frontend:
+      themes: !include_dir_merge_named themes
+  # the palette (k3s/themes/home-assistant.yaml)
+  nixtape.yaml: |
+    @home-assistant.theme@
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -45,6 +52,9 @@ spec:
     metadata:
       labels:
         app: home-assistant
+      annotations:
+        # the theme is copied in at start; a new one restarts the pod
+        checksum/theme: "@theme.version@"
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
@@ -65,6 +75,12 @@ spec:
               for f in automations.yaml scripts.yaml scenes.yaml; do
                 [ -f "/config/$f" ] || echo "[]" > "/config/$f"
               done
+              # the palette theme; configs seeded before it get the frontend line once
+              mkdir -p /config/themes
+              cp /seed/nixtape.yaml /config/themes/nixtape.yaml
+              if ! grep -q '^frontend:' /config/configuration.yaml; then
+                printf '\nfrontend:\n  themes: !include_dir_merge_named themes\n' >> /config/configuration.yaml
+              fi
           volumeMounts:
             - name: seed
               mountPath: /seed

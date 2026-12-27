@@ -1,0 +1,22 @@
+/* Tinyauth's login (nginx injects it): shadcn variables, light and dark alike */
+:root, .dark {
+  --background: @background@;
+  --foreground: @foreground@;
+  --card: rgba(@mantle.rgbc@, 0.92);
+  --card-foreground: @foreground@;
+  --popover: @mantle@;
+  --popover-foreground: @foreground@;
+  --primary: @primary@;
+  --primary-foreground: @background@;
+  --secondary: @surface@;
+  --secondary-foreground: @foreground@;
+  --muted: @surface@;
+  --muted-foreground: @subtext@;
+  --accent: @surface@;
+  --accent-foreground: @foreground@;
+  --destructive: @red@;
+  --border: @surface@;
+  --input: @surface@;
+  --ring: @primary@;
+  color-scheme: dark;
+}

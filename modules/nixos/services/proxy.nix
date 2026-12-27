@@ -109,12 +109,27 @@ let
   # the host to each path (so a "script-src 'self'" CSP still runs it)
   analyticsConfig = pkgs.writeText "goatcounter-path.js"
     "window.goatcounter = { path: function (p) { return location.host + p; } };\n";
-  analytics = host: lib.optionalString (cfg.analytics != null && host.analytics) ''
+  # what goes before </head>: the host's palette stylesheet, then GoatCounter
+  headTags = host:
+    lib.optionalString (cfg.theme.assets != null && host.stylesheet != null)
+      ''<link rel="stylesheet" href="/_theme/${host.stylesheet}?v=${cfg.theme.version}">''
+    + lib.optionalString (cfg.analytics != null && host.analytics)
+      ''<script src="/_goatcounter.js"></script><script data-goatcounter="${cfg.analytics}/count" async src="${cfg.analytics}/count.js"></script>'';
+  headInject = host: lib.optionalString (headTags host != "") ''
     # uncompressed for sub_filter; nginx gzips it again
     proxy_set_header Accept-Encoding "";
     sub_filter_once on;
-    sub_filter '</head>' '<script src="/_goatcounter.js"></script><script data-goatcounter="${cfg.analytics}/count" async src="${cfg.analytics}/count.js"></script></head>';
+    sub_filter '</head>' '${headTags host}</head>';
   '';
+  # the palette's stylesheets, wallpaper and logo, on every host (no login: nothing private)
+  themeLocations = lib.optionalAttrs (cfg.theme.assets != null)
+  {
+    "^~ /_theme/" =
+    {
+      alias = "${cfg.theme.assets}/";
+      extraConfig = "expires 1h;";
+    };
+  };
   analyticsLocations = host: lib.optionalAttrs (cfg.analytics != null && host.analytics)
   {
     "= /_goatcounter.js" =
@@ -149,7 +164,7 @@ let
           error_page 401 403 =302 $auth_location;
           proxy_set_header Remote-User $auth_user;
           proxy_set_header Remote-Email $auth_email;
-        '') + analytics host + lib.optionalString (!host.forwardedFor) ''
+        '') + headInject host + lib.optionalString (!host.forwardedFor) ''
           proxy_set_header Host $host;
           proxy_set_header X-Real-IP $remote_addr;
           proxy_set_header X-Forwarded-Proto $scheme;
@@ -187,6 +202,7 @@ let
       # apps with their own clients log in themselves; no Remote-User
       // lib.genAttrs (lib.optionals host.auth host.authSkip) (_: upstream host noRemoteUser)
       // analyticsLocations host
+      // themeLocations
       // errorLocations;
       extraConfig = lib.optionalString cfg.cloudflareOnly ''
         # skipped Cloudflare and not on the LAN
@@ -293,6 +309,22 @@ in
       description = "GoatCounter's URL, whose script goes into every host's HTML pages (unless the host turns analytics off).";
     };
 
+    theme =
+    {
+      assets = lib.mkOption
+      {
+        type = lib.types.nullOr lib.types.path;
+        default = null;
+        description = "A directory served at /_theme/ on every host: palette stylesheets, wallpaper and logo.";
+      };
+      version = lib.mkOption
+      {
+        type = lib.types.str;
+        default = "";
+        description = "Appended to stylesheet links (?v=), so a new theme isn't served from browser caches.";
+      };
+    };
+
     authRequest = lib.mkOption
     {
       type = lib.types.nullOr lib.types.str;
@@ -377,6 +409,13 @@ in
             type = lib.types.bool;
             default = true;
             description = "Count page views with proxy.analytics, when it is set.";
+          };
+          stylesheet = lib.mkOption
+          {
+            type = lib.types.nullOr lib.types.str;
+            default = null;
+            example = "jellyfin.css";
+            description = "A file in proxy.theme.assets linked into the host's HTML pages, after the app's own styles.";
           };
           authSkipToken = lib.mkOption
           {

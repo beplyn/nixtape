@@ -1,0 +1,42 @@
+/* linkding (nginx injects it, after its theme): the dark theme's variables */
+:root {
+  --primary-color: @primary@;
+  --primary-color-highlight: @primary.300@;
+  --primary-color-shade: rgba(@primary.rgbc@, 0.25);
+  --alternative-color: @cyan@;
+  --alternative-color-dark: @cyan.300@;
+  --success-color: @green@;
+  --success-color-highlight: @green.300@;
+  --success-color-shade: rgba(@green.rgbc@, 0.1);
+  --warning-color: @yellow@;
+  --warning-color-highlight: @yellow.300@;
+  --warning-color-shade: rgba(@yellow.rgbc@, 0.1);
+  --error-color: @red@;
+  --error-color-highlight: @red.300@;
+  --error-color-shade: rgba(@red.rgbc@, 0.1);
+  --text-color: @foreground@;
+  --secondary-text-color: @subtext@;
+  --tertiary-text-color: @muted@;
+  --contrast-text-color: @background@;
+  --primary-text-color: @primary@;
+  --link-color: @primary@;
+  --secondary-link-color: rgba(@primary.rgbc@, 0.8);
+  --icon-color: @foreground@;
+  --body-color: @background@;
+  --body-color-contrast: @mantle@;
+  --contrast-5: rgba(@foreground.rgbc@, 0.04);
+  --contrast-10: rgba(@foreground.rgbc@, 0.08);
+  --contrast-20: rgba(@foreground.rgbc@, 0.14);
+  --contrast-30: rgba(@foreground.rgbc@, 0.2);
+  --border-color: @surface@;
+  --secondary-border-color: @mantle@;
+  --focus-outline: 2px solid @primary@;
+  --modal-overlay-bg-color: rgba(@background.rgbc@, 0.6);
+  --modal-container-bg-color: @mantle@;
+  --modal-container-border-color: @surface@;
+  --menu-bg-color: @mantle@;
+  --menu-border-color: @surface@;
+  --checkbox-icon-color: @background@;
+  --bulk-actions-bg-color: @mantle@;
+  color-scheme: dark;
+}

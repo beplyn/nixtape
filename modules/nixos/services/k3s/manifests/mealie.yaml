@@ -68,6 +68,35 @@ spec:
                   name: mealie-oidc
                   key: CLIENT_SECRET
                   optional: true
+            # palette colours; light mode takes the same ones
+            - name: THEME_DARK_PRIMARY
+              value: "@palette.primary@"
+            - name: THEME_DARK_ACCENT
+              value: "@palette.accent@"
+            - name: THEME_DARK_SECONDARY
+              value: "@palette.secondary@"
+            - name: THEME_DARK_SUCCESS
+              value: "@palette.success@"
+            - name: THEME_DARK_INFO
+              value: "@palette.blue@"
+            - name: THEME_DARK_WARNING
+              value: "@palette.warning@"
+            - name: THEME_DARK_ERROR
+              value: "@palette.error@"
+            - name: THEME_LIGHT_PRIMARY
+              value: "@palette.primary@"
+            - name: THEME_LIGHT_ACCENT
+              value: "@palette.accent@"
+            - name: THEME_LIGHT_SECONDARY
+              value: "@palette.secondary@"
+            - name: THEME_LIGHT_SUCCESS
+              value: "@palette.success@"
+            - name: THEME_LIGHT_INFO
+              value: "@palette.blue@"
+            - name: THEME_LIGHT_WARNING
+              value: "@palette.warning@"
+            - name: THEME_LIGHT_ERROR
+              value: "@palette.error@"
             - name: TZ
               value: "@tz@"
           ports:

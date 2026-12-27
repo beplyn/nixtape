@@ -17,6 +17,13 @@ data:
     ui:
       title: hoststop status
       header: hoststop
+      # the palette NixOS logo and colours (nginx serves /_theme/, themes/gatus.css)
+      logo: /_theme/logo.svg
+      favicon:
+        default: /_theme/logo.png
+      dark-mode: true
+      custom-css: |
+        @gatus.css@
     endpoints:
       - name: Vaultwarden
         group: apps

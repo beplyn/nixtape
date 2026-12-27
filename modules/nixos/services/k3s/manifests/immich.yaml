@@ -22,6 +22,10 @@ data:
       buttonText: Login with Pocket ID
       autoRegister: true
       autoLaunch: false
+    # palette colours for the dark mode (themes/immich.css)
+    theme:
+      customCss: |
+        @immich.css@
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -246,6 +250,9 @@ spec:
     metadata:
       labels:
         app: immich-server
+      annotations:
+        # the config is copied in once at start; a new theme restarts the pod
+        checksum/theme: "@theme.version@"
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false

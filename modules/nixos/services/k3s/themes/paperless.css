@@ -1,0 +1,67 @@
+/* Paperless-ngx in dark mode (nginx injects it). Its own theme colour setting still wins
+   (body.primary-light/-dark); !important beats the green navbar it forces in dark mode */
+html[data-bs-theme="dark"] body:not(.primary-light):not(.primary-dark),
+html[data-bs-theme="dark"] body:not(.primary-light):not(.primary-dark) .navbar.bg-primary {
+  --pngx-primary: @primary.h@, @primary.s@% !important;
+  --pngx-primary-lightness: @primary.l@% !important;
+  --bs-primary: @primary@ !important;
+  --pngx-primary-text-contrast: @background@ !important;
+}
+html[data-bs-theme="dark"] {
+  --pngx-body-color-accent: @subtext@;
+  --pngx-bg-alt: @mantle@;
+  --pngx-bg-alt2: @mantle@;
+  --pngx-bg-darker: @black@;
+  --pngx-toast-bg: rgba(@mantle.rgbc@, 0.96);
+  --pngx-toast-row-bg: @mantle@;
+  --pngx-toast-row-hover-bg: @surface@;
+  --bs-body-color: @foreground@;
+  --bs-body-color-rgb: @foreground.rgbc@;
+  --bs-body-bg: @background@;
+  --bs-body-bg-rgb: @background.rgbc@;
+  --bs-secondary-color: @subtext@;
+  --bs-secondary-bg: @mantle@;
+  --bs-secondary-bg-rgb: @mantle.rgbc@;
+  --bs-light: @mantle@;
+  --bs-light-rgb: @mantle.rgbc@;
+  --bs-border-color: @surface@;
+  --bs-danger: @red@;
+  --bs-danger-rgb: @red.rgbc@;
+  --bs-link-color: @primary@;
+  --bs-link-color-rgb: @primary.rgbc@;
+  --bs-link-hover-color: @primary.300@;
+  --bs-link-hover-color-rgb: @primary.300.rgbc@;
+}
+/* the sign-in pages are Django's, with full colours instead of the app's H, S% pair */
+body:has(.form-accounts) {
+  --pngx-primary: @primary@;
+  --pngx-primary-hover: @primary.300@;
+  --pngx-primary-active: @primary.600@;
+  --bs-body-bg: @background@;
+  --bs-body-color: @foreground@;
+  --bs-body-color-rgb: @foreground.rgbc@;
+  --bs-border-color: @surface@;
+  --bs-link-color-rgb: @primary.rgbc@;
+  --bs-link-hover-color-rgb: @primary.300.rgbc@;
+  color-scheme: dark;
+}
+body:has(.form-accounts) .form-control,
+body:has(.form-accounts) .form-floating {
+  --bs-body-bg: @mantle@;
+}
+body:has(.form-accounts) .btn.btn-primary {
+  --bs-btn-color: @background@;
+  --bs-btn-hover-color: @background@;
+  --bs-btn-hover-border-color: @primary.300@;
+  --bs-btn-active-border-color: @primary.600@;
+}
+body:has(.form-accounts) svg.logo .text {
+  fill: @foreground@ !important;
+}
+body:has(.form-accounts) .btn.btn-secondary {
+  --bs-btn-bg: @surface@;
+  --bs-btn-border-color: @surface@;
+  --bs-btn-color: @foreground@;
+  --bs-btn-hover-bg: @muted@;
+  --bs-btn-hover-border-color: @muted@;
+}

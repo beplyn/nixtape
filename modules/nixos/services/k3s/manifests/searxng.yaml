@@ -28,6 +28,9 @@ data:
         - html
     ui:
       query_in_title: true
+      # dark, so themes/searxng.css (on :root.theme-dark) always applies
+      theme_args:
+        simple_style: dark
 ---
 apiVersion: apps/v1
 kind: Deployment

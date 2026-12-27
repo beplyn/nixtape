@@ -1,0 +1,33 @@
+/* Jellyfin web (nginx injects it): the dark theme reads these, with its own colours as
+   fallbacks; :root:root outranks the ones the app sets */
+:root:root {
+  --jf-palette-primary-main: @primary@;
+  --jf-palette-primary-dark: @primary.600@;
+  --jf-palette-primary-mainChannel: @primary.rgb@;
+  --jf-palette-primary-contrastText: @background@;
+  --jf-palette-secondary-main: @primary@;
+  --jf-palette-secondary-contrastText: @background@;
+  --jf-palette-background-default: @background@;
+  --jf-palette-background-paper: @mantle@;
+  --jf-palette-background-paperChannel: @mantle.rgb@;
+  --jf-palette-AppBar-defaultBg: @mantle@;
+  --jf-palette-Button-inheritContainedBg: @surface@;
+  --jf-palette-Button-inheritContainedHoverBg: @muted@;
+  --jf-palette-SnackbarContent-bg: @surface@;
+  --jf-palette-SnackbarContent-color: @foreground@;
+  --jf-palette-FilledInput-bg: @surface@;
+  --jf-palette-text-primary: @foreground@;
+  --jf-palette-text-secondary: @subtext@;
+  --jf-palette-divider: rgba(@foreground.rgbc@, 0.12);
+  --jf-palette-error-main: @red@;
+  --jf-palette-error-light: @red@;
+  --jf-palette-error-contrastText: @background@;
+  --jf-palette-Alert-infoFilledBg: @blue@;
+  --jf-palette-Alert-infoFilledColor: @background@;
+}
+* {
+  scrollbar-color: @surface@ @mantle@;
+}
+.cardPadder .cardImageIcon {
+  color: @mantle@;
+}
