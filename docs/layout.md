@@ -55,6 +55,7 @@ Modules read values from options, not hardcoded names. The main ones:
 | `rebuild.secrets.<path>`  | Any module                    | A root-only file that `rebuild` asks for          |
 | `rebuild.auto.*`          | `hosts/hoststop/default.nix`    | Auto-rebuild URL, branch and interval             |
 | `wireguard.peers`         | `hosts/<host>/default.nix`    | WireGuard peers; empty keys are left out         |
+| `ntfy.enable`             | `hosts/<host>/default.nix`    | hoststop's alerts as desktop notifications       |
 | `pelican.enable`          | `hosts/hoststop/default.nix`    | Wings, mc-router and the Minecraft sync          |
 | `hosts/<name>/meta.nix`   | Per host                      | `headless` (no GUI)                               |
 

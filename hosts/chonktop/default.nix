@@ -43,6 +43,8 @@
   llm.gpu = "GPU-9fac555f6cbbbf7b";
   toolbox.enable = true;
   openrgb.enable = true;
+  # hoststop's alerts as notifications
+  ntfy.enable = true;
 
   # 13:00.0 is the iGPU
   displayGpu = "0000:03:00.0";
