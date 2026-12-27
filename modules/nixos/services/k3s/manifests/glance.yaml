@@ -16,6 +16,13 @@ data:
       assets-path: /app/assets
     # theme, generated per NixOS theme by modules/nixos/services/k3s/glance.nix
     $include: /app/state/theme.yml
+    # the palette NixOS logo in the nav, tab and installed app (nginx serves /_theme/)
+    branding:
+      logo-url: /_theme/logo.svg?v=@theme.version@
+      favicon-url: /_theme/logo.png?v=@theme.version@
+      app-icon-url: /_theme/logo-512.png?v=@theme.version@
+      app-background-color: "@palette.background@"
+      hide-footer: true
     # the app tiles come from glance-tiles.nix (@glance.*@)
     pages:
       - name: Home

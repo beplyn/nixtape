@@ -94,6 +94,9 @@ let
   (''
     mkdir $out
     cp ${config.themes.logo}/logo.svg ${config.themes.logo}/logo.png $out/
+    # square, for app icons (PWA, Glance)
+    rsvg-convert -w 448 ${config.themes.logo}/logo.svg -o big.png
+    magick big.png -background none -gravity center -extent 512x512 $out/logo-512.png
     # scaled down first: lutgen works per pixel and some originals are 8K
     magick ${wallDir + "/${pick}"} -resize '1920x1080^' -gravity center -extent 1920x1080 wall.png
     lutgen apply -o recoloured.png wall.png -- ${lib.escapeShellArgs wallColours}

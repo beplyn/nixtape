@@ -119,6 +119,8 @@ major version.
     Vaultwarden (`user.vaultwarden.scss.hbs`), Mealie (`THEME_*`), Home Assistant (a `nixtape`
     theme: pick it in your profile), Tinyauth's background: one of `wallpapers/`, picked by theme
     name and recoloured to the palette with lutgen.
+  - Glance shows the palette logo in its nav, tab and installed-app icon, without its footer;
+    Gatus has Home and Git buttons under its header.
   - The same wallpaper sits behind Glance (dimmed) and Navidrome's login; pages nginx already
     adds tags to get a palette `theme-color` (browser bars, installed web apps), and ntfy alerts
     carry the palette logo as their icon.

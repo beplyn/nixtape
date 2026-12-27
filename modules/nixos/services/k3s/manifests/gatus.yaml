@@ -22,6 +22,12 @@ data:
       favicon:
         default: /_theme/logo.png
       dark-mode: true
+      # under the header, to the other dashboards
+      buttons:
+        - name: Home
+          link: https://@glance.host@
+        - name: Git
+          link: https://@forgejo.host@
       custom-css: |
         @gatus.css@
     endpoints:
