@@ -24,6 +24,8 @@ let
   # palette stylesheets and settings for the other apps (themes/)
   appThemes = import ./themes { inherit config lib pkgs subst themeName; };
   p = config.themes.palette;
+  # what the services call themselves (tab titles, headers, sign-in pages)
+  siteName = "tapedeck";
   # text for a YAML block scalar n spaces deep
   indent = n: text: lib.concatStringsSep "\n${lib.fixedWidthString n " " ""}" (lib.splitString "\n" text);
   # forgejo's img/ assets: the palette NixOS logo, also the favicon
@@ -936,6 +938,7 @@ let
       {
         inherit (apps.pocket-id) port;
         accent = p.primary;
+        name = siteName;
         # its own ID-card logo (themes/pocket-id.svg), not the NixOS one
         logo = "${appThemes.assets}/pocket-id.svg";
         background = "${appThemes.assets}/wallpaper.webp";
@@ -995,6 +998,7 @@ let
     "jellyfin.branding" = jellyfinBranding;
     "theme.assets" = appThemes.assets;
     "theme.version" = appThemes.version;
+    "site.name" = siteName;
     "renovate.repo" = renovateRepo;
     "renovate.email" = renovateEmail;
   }

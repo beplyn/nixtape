@@ -106,6 +106,9 @@ major version.
   GitHub repo as a deploy key with write access. GitHub's host keys are pinned by the `known-hosts`
   init container in `manifests/forgejo.yaml`; to mirror elsewhere over ssh, add that host's keys
   there too.
+- The services call themselves **tapedeck** (`siteName` in `apps.nix`): Forgejo's name, Gatus's
+  title and header, SearXNG's instance name, Tinyauth's and Pocket ID's sign-in pages (Pocket ID's
+  through `k3s-theme-sync`), and Immich's login message.
 - Forgejo's look comes from the repo: a theme per scheme plus the palette NixOS logo
   (`forgejo-themes.nix`), Explore as the landing page, a footer without version or "Powered by",
   and navbar links to Glance and Gatus when they run. `:nixos:` works as an emoji. New repos can

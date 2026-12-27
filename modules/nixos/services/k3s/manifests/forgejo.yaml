@@ -178,6 +178,9 @@ spec:
             # the host's scheme is the default
             - name: FORGEJO__ui__DEFAULT_THEME
               value: "@forgejo.defaultTheme@"
+            # tab title, header and emails (the default name carries the "Beyond coding" slogan)
+            - name: FORGEJO__DEFAULT__APP_NAME
+              value: "@site.name@"
             # the repo list, not Forgejo's marketing page
             - name: FORGEJO__server__LANDING_PAGE
               value: "explore"

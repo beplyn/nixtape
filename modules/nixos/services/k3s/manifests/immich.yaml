@@ -22,6 +22,8 @@ data:
       buttonText: Login with Pocket ID
       autoRegister: true
       autoLaunch: false
+    server:
+      loginPageMessage: "Welcome back to @site.name@"
     # palette colours for the dark mode (themes/immich.css)
     theme:
       customCss: |

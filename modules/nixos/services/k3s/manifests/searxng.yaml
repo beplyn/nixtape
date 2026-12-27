@@ -14,7 +14,7 @@ data:
   settings.yml: |
     use_default_settings: true
     general:
-      instance_name: search
+      instance_name: "@site.name@ search"
     server:
       base_url: "https://@searxng.host@/"
       limiter: false

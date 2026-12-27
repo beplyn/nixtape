@@ -75,7 +75,9 @@ spec:
                   name: tinyauth-oidc
                   key: CLIENT_SECRET
                   optional: true
-@tinyauth.acl@            # the palette wallpaper (nginx serves /_theme/; colours: themes/tinyauth.css)
+@tinyauth.acl@            - name: TINYAUTH_UI_TITLE
+              value: "@site.name@"
+            # the palette wallpaper (nginx serves /_theme/; colours: themes/tinyauth.css)
             - name: TINYAUTH_UI_BACKGROUNDIMAGE
               value: "/_theme/wallpaper.webp?v=@theme.version@"
             - name: TZ

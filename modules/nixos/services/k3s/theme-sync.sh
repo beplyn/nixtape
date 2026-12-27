@@ -46,7 +46,7 @@ pid_image() {
 }
 
 pocket_id() {
-  local accent="$2" logo="$3" background="$4" key current
+  local accent="$2" logo="$3" background="$4" name="$5" key current
   # global: pid_image uses it
   base="http://127.0.0.1:$1/api"
   up "$base/healthz" || { warn "Pocket ID didn't answer; accent colour left as is"; return 0; }
@@ -64,15 +64,15 @@ pocket_id() {
   pid_image logo "$logo" '?light=false'
   pid_image favicon "$logo"
   pid_image background "$background"
-  current="$(jq -r '.[] | select(.key == "accentColor") | .value' "$tmp/pid.json")"
-  [ "$current" != "$accent" ] || return 0
-  # the update takes the whole configuration: send back what's there, accent changed
-  if jq --arg c "$accent" 'map({(.key): .value}) | add | .accentColor = $c' "$tmp/pid.json" \
+  current="$(jq -r 'map({(.key): .value}) | add | "\(.accentColor) \(.appName)"' "$tmp/pid.json")"
+  [ "$current" != "$accent $name" ] || return 0
+  # the update takes the whole configuration: send back what's there, accent and name changed
+  if jq --arg c "$accent" --arg n "$name" 'map({(.key): .value}) | add | .accentColor = $c | .appName = $n' "$tmp/pid.json" \
     | curl -fsS -o /dev/null -X PUT -H @"$tmp/pid-hdr" -H 'Content-Type: application/json' \
       --data-binary @- "$base/application-configuration"; then
-    echo "Pocket ID accent colour: $accent"
+    echo "Pocket ID accent colour and name: $accent, $name"
   else
-    warn "Pocket ID didn't take the accent colour"
+    warn "Pocket ID didn't take the accent colour and name"
   fi
 }
 
@@ -102,7 +102,8 @@ miniflux() {
 
 if jq -e '.pocketId' "$spec" >/dev/null; then
   pocket_id "$(jq -r .pocketId.port "$spec")" "$(jq -r .pocketId.accent "$spec")" \
-    "$(jq -r .pocketId.logo "$spec")" "$(jq -r .pocketId.background "$spec")"
+    "$(jq -r .pocketId.logo "$spec")" "$(jq -r .pocketId.background "$spec")" \
+    "$(jq -r .pocketId.name "$spec")"
 fi
 if jq -e '.miniflux' "$spec" >/dev/null; then
   miniflux "$(jq -r .miniflux.port "$spec")" "$(jq -r .miniflux.stylesheet "$spec")"
