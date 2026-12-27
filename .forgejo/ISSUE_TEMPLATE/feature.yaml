@@ -1,0 +1,27 @@
+name: Feature
+about: A new app, option, tool or tweak
+labels: ["kind/feature"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Add the matching area/ label too
+      options:
+        - k3s (an app on hoststop)
+        - desktop (Hyprland, haku, dotfiles)
+        - rebuild (flake, deploys)
+        - other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What and why
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      description: The project's page, if it's a new app
