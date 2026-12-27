@@ -228,7 +228,6 @@ let
     {
       host = "media";
       port = 30096;
-      theme = true;
       body = "20m";
       dirs =
       [
@@ -917,6 +916,18 @@ let
     cp ${pkgs.writeText "user.vaultwarden.scss.hbs" (appThemes.css "vaultwarden")} $out/scss/user.vaultwarden.scss.hbs
   '';
 
+  # Jellyfin's branding.xml, written over its own at every start: the Pocket ID button as
+  # the login disclaimer and the palette CSS; <!--splash--> keeps a custom splash image
+  jellyfinBranding = pkgs.writeTextDir "branding.xml" ''
+    <?xml version="1.0" encoding="utf-8"?>
+    <BrandingOptions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+      <LoginDisclaimer>${lib.escapeXML (builtins.readFile ./jellyfin/login-disclaimer.html)}</LoginDisclaimer>
+      <CustomCss>${lib.escapeXML (appThemes.css "jellyfin")}</CustomCss>
+      <SplashscreenEnabled>true</SplashscreenEnabled>
+      <!--splash-->
+    </BrandingOptions>
+  '';
+
   # what theme-sync.sh sets through the apps' APIs
   themeSpec = pkgs.writeText "k3s-theme-sync.json" (builtins.toJSON
   {
@@ -980,6 +991,7 @@ let
     "immich.css" = indent 8 (appThemes.css "immich");
     "home-assistant.theme" = indent 4 (appThemes.render "home-assistant.yaml");
     "vaultwarden.templates" = vaultwardenTemplates;
+    "jellyfin.branding" = jellyfinBranding;
     "theme.version" = appThemes.version;
     "renovate.repo" = renovateRepo;
     "renovate.email" = renovateEmail;

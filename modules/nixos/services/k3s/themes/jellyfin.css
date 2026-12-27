@@ -1,5 +1,23 @@
-/* Jellyfin web (nginx injects it): the dark theme reads these, with its own colours as
-   fallbacks; :root:root outranks the ones the app sets */
+/* Jellyfin's custom CSS (branding.xml, written at start): Catppuccin's layout, fed the
+   palette instead of a fixed flavour, plus the web client's own palette variables */
+@import url('https://jellyfin.catppuccin.com/theme.css');
+:root {
+  --main-color: @primary@;
+  --main-background: @background@;
+  --main-background-transparent: @background@cc;
+  --hover-background: @surface@;
+  --hover-background-transparent: @surface@b3;
+  --second-background: @mantle@;
+  --main-text: @foreground@;
+  --white-text: @foreground@;
+  --dimmer-text: @subtext@;
+  --red-color: @red@;
+  --green-color: @green@;
+  --blue-color: @blue@;
+  --cyan-color: @cyan@;
+  --yellow-color: @yellow@;
+}
+/* the dark theme's own variables; :root:root outranks the ones the app sets */
 :root:root {
   --jf-palette-primary-main: @primary@;
   --jf-palette-primary-dark: @primary.600@;

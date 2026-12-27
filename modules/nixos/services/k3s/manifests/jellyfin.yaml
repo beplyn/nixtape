@@ -28,6 +28,38 @@ spec:
       securityContext:
         # owns /dev/dri/renderD*
         supplementalGroups: [@render@]
+      initContainers:
+        # branding.xml from the repo (apps.nix): login button and palette CSS; a custom
+        # splash image set in the dashboard is carried over
+        - name: branding
+          image: docker.io/library/busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              f=/config/config/branding.xml
+              mkdir -p /config/config
+              splash=""
+              if [ -f "$f" ]; then
+                splash="$(grep -o '<SplashscreenLocation>[^<]*</SplashscreenLocation>' "$f" || true)"
+              fi
+              awk -v s="$splash" '{ sub(/<!--splash-->/, s) } 1' /seed/branding.xml > "$f.new"
+              mv "$f.new" "$f"
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: branding
+              mountPath: /seed
+              readOnly: true
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: @uid@
+            runAsGroup: @uid@
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
       containers:
         - name: jellyfin
           image: jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771
@@ -75,6 +107,10 @@ spec:
               memory: 4Gi
               @gpu@: 1
       volumes:
+        - name: branding
+          hostPath:
+            path: "@jellyfin.branding@"
+            type: Directory
         - name: config
           hostPath:
             path: "@state@/jellyfin"

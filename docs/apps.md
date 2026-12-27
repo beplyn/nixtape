@@ -124,7 +124,11 @@ major version.
   - The same wallpaper sits behind Glance (dimmed) and Navidrome's login; pages nginx already
     adds tags to get a palette `theme-color` (browser bars, installed web apps), and ntfy alerts
     carry the palette logo as their icon.
-  - **Injected by nginx** (`theme = true` in `apps.nix`): Jellyfin, SearXNG (pinned to its dark
+  - **Jellyfin's `branding.xml`**, written by an init container at every start: the
+    **Sign in with Pocket ID** button (`k3s/jellyfin/login-disclaimer.html`) and the palette
+    fed to the Catppuccin theme's variables. Dashboard → Branding edits don't survive a restart:
+    change those files instead. A custom splash image is kept.
+  - **Injected by nginx** (`theme = true` in `apps.nix`): SearXNG (pinned to its dark
     style), linkding, Paperless-ngx, Vikunja and Tinyauth's colours. nginx serves the sheets,
     logo and wallpaper at `/_theme/` on every host.
   - **Through the API** (`k3s-theme-sync`, `theme-sync.sh`): Pocket ID's accent colour, its own
