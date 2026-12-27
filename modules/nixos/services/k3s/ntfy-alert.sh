@@ -12,7 +12,14 @@ trap 'rm -rf "$tmp"' EXIT
 token="$(k3s kubectl -n ntfy get secret ntfy -o 'jsonpath={.data.ALERT_TOKEN}' | base64 -d)"
 printf 'Authorization: Bearer %s\n' "$token" > "$tmp/headers"
 
-journalctl -u "$unit" -n 20 --no-pager -o cat \
+# progress meters (git's \r-joined "Receiving objects" lines) out, lines and the whole
+# message capped: ntfy refuses a body over 4096 bytes when attachments are off
+journalctl -u "$unit" -n 200 --no-pager -o cat \
+  | tr '\r' '\n' \
+  | { grep -Ev '^(remote: )?(Enumerating|Counting|Compressing|Receiving|Resolving) objects' || true; } \
+  | tail -n 20 \
+  | cut -c1-300 \
+  | tail -c 3800 \
   | curl -fsS --retry 3 \
     -H @"$tmp/headers" \
     -H "Title: $(hostname): $unit failed" \
