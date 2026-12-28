@@ -34,9 +34,23 @@ this=false
 themes="$(nix eval --json --file "$flake/lib/themes.nix")"
 is_theme() { jq -e --arg t "$1" 'has($t)' <<< "$themes" >/dev/null; }
 
+# remote_git ARGS: git on the checkout, waiting up to a minute while Forgejo restarts: a new
+# theme on hoststop restarts it. Other errors (offline, no such tag) return at once
+remote_git() {
+  local out try
+  for try in {1..13}; do
+    if out="$(LC_ALL=C git -C "$flake" "$@" 2>&1)"; then return 0; fi
+    [[ "$out" =~ Connection\ (refused|reset|closed) ]] && [ "$try" -lt 13 ] || break
+    [ "$try" -gt 1 ] || info "the git remote is restarting, waiting for it"
+    sleep 5
+  done
+  printf '%s\n' "$out" >&2
+  return 1
+}
+
 # no THEME: the shared one, if it exists here
 if ! $chosen && ! $local_only; then
-  if git -C "$flake" fetch -q origin "+refs/tags/theme:refs/tags/theme" 2>/dev/null; then
+  if remote_git fetch -q origin "+refs/tags/theme:refs/tags/theme"; then
     shared="$(git -C "$flake" tag -l --format='%(contents:subject)' theme)"
     if is_theme "$shared"; then
       [ "$shared" = "$theme" ] || info "shared theme: $shared"
@@ -241,7 +255,7 @@ if $update; then commit_updates; fi
 # a THEME becomes everyone's: the signed tag
 if $chosen && ! $local_only; then
   if git -C "$flake" tag -f -s -m "$theme" theme >/dev/null \
-    && git -C "$flake" push -qf origin refs/tags/theme; then
+    && remote_git push -qf origin refs/tags/theme; then
     info "shared $theme with the other machines"
   else
     warn "couldn't share $theme; the other machines keep theirs"

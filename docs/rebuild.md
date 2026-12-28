@@ -24,7 +24,8 @@ shortcuts and `theme` follow.
 The theme lives in the signed `theme` tag on the remote, not in a commit. `rebuild <theme>`
 moves the tag after a good switch, signed with this machine's GPG key. A plain `rebuild` fetches it
 and builds that theme, or keeps the current one when the remote is unreachable or the tag names
-no theme here. `--local` neither reads nor moves the tag, and `--host` builds never move it.
+no theme here. A new theme on hoststop restarts Forgejo, so both wait up to a minute for it.
+`--local` neither reads nor moves the tag, and `--host` builds never move it.
 Hoststop follows the tag on its own (see below). A `--local` theme there lasts until its next run.
 
 Run as your user. It:
