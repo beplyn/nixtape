@@ -107,11 +107,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798223567,
-        "narHash": "sha256-RtH3TMiTqPnUg1XxAdNNC0Q4jXb/xyuHOEIN7DP+oc8=",
+        "lastModified": 1798497231,
+        "narHash": "sha256-QlFhxw2iEwzKQHF5dnRTQGaESb/ixic53RCah3s8o0A=",
         "owner": "bjarneo",
         "repo": "cliamp",
-        "rev": "cc2d1a24d77666ab89902b437237ebf6139eafd7",
+        "rev": "161ed200bc90e211315e4e50a40667223503cfd1",
         "type": "github"
       },
       "original": {
@@ -250,17 +250,17 @@
       "flake": false,
       "locked": {
         "host": "gitlab.gnome.org",
-        "lastModified": 1776175984,
-        "narHash": "sha256-RJFlFW8GiMei6oqUGrMkGEvVqOH8U7Q8abc1yK4VKD8=",
+        "lastModified": 1795786243,
+        "narHash": "sha256-N95ScjHYz60XAAkr8qxzXmcevf+PbIB8AJoFBgM14rE=",
         "owner": "GNOME",
         "repo": "gnome-shell",
-        "rev": "e0fdc4c13250e9a9b8ea9594c83925274f4a5dca",
+        "rev": "c3d48039cc35374cd00f05bdb3b36a17809d59a8",
         "type": "gitlab"
       },
       "original": {
         "host": "gitlab.gnome.org",
         "owner": "GNOME",
-        "ref": "50.1",
+        "ref": "51.2",
         "repo": "gnome-shell",
         "type": "gitlab"
       }
@@ -361,11 +361,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798416191,
-        "narHash": "sha256-N7JkKNJlKwTlybOhTx9e3dOOtxVv16LHRhj3UziNWPA=",
+        "lastModified": 1798499002,
+        "narHash": "sha256-/fPGfYM2grWtyBKRwZC1HaK/5wOSZuaKi1aNyv2eu44=",
         "owner": "nix-community",
         "repo": "NUR",
-        "rev": "280d634feb2d1bb68c3786c8b20130fdcf63830a",
+        "rev": "c87d308841e1d39990f2cb538892f988edea324a",
         "type": "github"
       },
       "original": {
@@ -449,11 +449,11 @@
         "tinted-zed": "tinted-zed"
       },
       "locked": {
-        "lastModified": 1798307603,
-        "narHash": "sha256-j/0VCMiaN/01tORrX7CgsgxLvVM01P1Xoo53jpFWpKg=",
+        "lastModified": 1798492694,
+        "narHash": "sha256-+D0I1g+VGB+kHhfW0Koe6z+LbgDRxLvIOaH/B6U2KPg=",
         "owner": "danth",
         "repo": "stylix",
-        "rev": "f65f62832a895a0c7afa81181a163d285aaf3e0f",
+        "rev": "2d4f87f98b0718cd801389d3f8ec07d6be43fa4a",
         "type": "github"
       },
       "original": {
@@ -564,11 +564,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798261095,
-        "narHash": "sha256-ODE9PQIaE2KmUnwSHdSBvgU0Ow+b4/1gejTG3JyFlqM=",
+        "lastModified": 1798444664,
+        "narHash": "sha256-6A6taTouYtyB6iraxAhXvph37ZFPb1MfM7+GJzTbKDo=",
         "owner": "0xc000022070",
         "repo": "zen-browser-flake",
-        "rev": "72a8b125a9551521244c01efec3221317a69d547",
+        "rev": "9239ea01dc0f5a652df6a1e3119df34112a11c63",
         "type": "github"
       },
       "original": {
