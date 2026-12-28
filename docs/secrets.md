@@ -21,6 +21,8 @@ rebuild.secrets."/var/secrets/foo.token".description = "Foo API token";
 ```
 
 - Delete the file to be asked again.
+- A newly declared secret is asked for on the second `rebuild`: the first still runs the old script, and
+  installs the one that knows about it.
 - `prefix` writes a value in front (for env files), `file = true` copies a local file (for a PEM).
 - `restart` lists units to restart once the secret is written.
 - Missing secrets don't stop the rebuild. Their services fail until you add them.
