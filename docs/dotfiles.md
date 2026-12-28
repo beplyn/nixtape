@@ -160,5 +160,6 @@ bookmarks still call `ya.mgr_emit`, gone since yazi 26; these copies call `ya.em
 | Equibop GUI settings don't stick | `~/.config/equibop/settings.json` and `settings/settings.json` are copies from `theme/copies/*.tmpl`, rewritten by every `theme` run. Change the `.tmpl`. |
 | Websites keep the old theme's colours | The browser holds Stylus's storage in memory while it runs, and it writes the old copy back over the new one. Close the browser and run `theme` again. Edits made in Stylus's own editor are lost the same way on the next `theme`; change the `.tmpl` instead. |
 | bat keeps an old theme's colours | bat reads themes from its cache, not `~/.config/bat/themes`. `theme` runs `bat cache --build`. |
+| `rebuild --update` doesn't update Equicord | Nix only installs Equibop, which downloads Equicord once to `~/.config/equibop/sessionData/equicord.asar`. `autoUpdate` in `equibop-settings.json.tmpl` keeps it current; to fetch it again, quit Equibop and run `equibop --repair`. |
 | Equibop plays a video's audio over a frozen thumbnail | HEVC needs VA-API, and Electron finds no `libva.so.2` on NixOS. The user module wraps Equibop with libva on `LD_LIBRARY_PATH`. |
 | The language bar shows Go Template | GitHub and Forgejo count `*.tmpl` as Go Template. `.gitattributes` maps each to what it renders to; add a line for a new kind of code template. |
