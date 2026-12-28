@@ -27,7 +27,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: jellyfin-vue
-          image: ghcr.io/jellyfin/jellyfin-vue:unstable@sha256:1155d7045027b39e91a39d0c13d4f25ed5750e4bd5c4c88b850e76acd830e49a
+          image: ghcr.io/jellyfin/jellyfin-vue:unstable@sha256:9dbb2886a0662b7d003413c325579fc5f59b0b0d954bb652496705f7eb8e0fe2
           ports:
             - name: http
               containerPort: 80
