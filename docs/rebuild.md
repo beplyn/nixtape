@@ -86,7 +86,10 @@ Every 5 minutes hoststop:
    that some account there has added. An unsigned or unverified commit counts as failed.
 5. Otherwise builds that exact commit, as `<host>-<theme>`, with `nixos-rebuild switch`. It never builds `/etc/nixos`, so
    local edits and untracked files on the host have no effect.
-6. Records the commit in `/var/lib/auto-rebuild/rev` on success, or the commit and theme in `failed`.
+6. On a new theme, `dotfiles-theme` renders the dotfiles in it, from the checkout's templates (it doesn't
+   pull them). Open shells keep the old prompt colours until `exec fish`. If it fails, the deploy still counts:
+   `journalctl -u dotfiles-theme`.
+7. Records the commit in `/var/lib/auto-rebuild/rev` on success, or the commit and theme in `failed`.
 
 A failed build leaves the running system as it was. The unit fails once, which sends an ntfy
 alert; later runs skip that commit in that theme and wait for the next push or theme. If the remote can't be reached

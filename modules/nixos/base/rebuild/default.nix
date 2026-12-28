@@ -19,6 +19,7 @@ let
   hostNames = lib.attrNames (lib.filterAttrs (_: t: t == "directory") (builtins.readDir ../../../../hosts));
   auto = config.rebuild.auto;
   hostName = config.networking.hostName;
+  home = config.users.users.${username}.home;
 
   autoRebuild = pkgs.writeShellApplication
   {
@@ -185,6 +186,24 @@ in
           hostName
           themeName
         ];
+      };
+    };
+
+    # the prompt, btop and so on in the system's theme: a switch restarts this when the theme
+    # changes. "-": a failure here must not fail the deploy
+    systemd.services.dotfiles-theme = lib.mkIf auto.enable
+    {
+      description = "Render the dotfiles in ${themeName}";
+      wantedBy = [ "multi-user.target" ];
+      unitConfig.RequiresMountsFor = [ home ];
+      environment.PATH = lib.mkForce "/etc/profiles/per-user/${username}/bin:/run/current-system/sw/bin";
+      serviceConfig =
+      {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        User = username;
+        TimeoutStartSec = "2min";
+        ExecStart = "-${home}/.local/bin/theme ${themeName}";
       };
     };
 
