@@ -87,11 +87,11 @@
     "catppuccin-userstyles": {
       "flake": false,
       "locked": {
-        "lastModified": 1797537959,
-        "narHash": "sha256-3FhCJxEhr54lxtXDyuUrroWrOVl0aHGypta1vmxIHxs=",
+        "lastModified": 1798414904,
+        "narHash": "sha256-cFInmOye7Rw9be6KDV++ABkiUZzd95JBbYU8o6o7eBA=",
         "owner": "catppuccin",
         "repo": "userstyles",
-        "rev": "e60d1fc2afd0f8e28598f06f6df9c8458fbbfbe5",
+        "rev": "c16feb86b2ffffac880df66dda901e8b74d668f8",
         "type": "github"
       },
       "original": {
@@ -361,11 +361,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798409936,
-        "narHash": "sha256-7vi8U5ua290+blO/FET2ah+jEN8N3USX84NuKZPUWTY=",
+        "lastModified": 1798416191,
+        "narHash": "sha256-N7JkKNJlKwTlybOhTx9e3dOOtxVv16LHRhj3UziNWPA=",
         "owner": "nix-community",
         "repo": "NUR",
-        "rev": "d17cc47391965ce483b3ffada261ee22b241d559",
+        "rev": "280d634feb2d1bb68c3786c8b20130fdcf63830a",
         "type": "github"
       },
       "original": {
