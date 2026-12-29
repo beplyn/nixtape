@@ -110,7 +110,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: wakapi
-          image: ghcr.io/muety/wakapi:2.20.1@sha256:2a49cf97538aa9b3ad1046e85eb98155f9c067addf91d8690622d2516b8f22be
+          image: ghcr.io/muety/wakapi:2.20.2@sha256:7da3fc20b49d87fb1c56e1f71651f3d5c735204e43585e69476ac01b08e72869
           env:
             - name: ENVIRONMENT
               value: prod
