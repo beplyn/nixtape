@@ -28,7 +28,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: silverbullet
-          image: ghcr.io/silverbulletmd/silverbullet:v2@sha256:c44f2bee84c82099f26cdaff3778efdd57cb073001865e33cfb4871bedda1ad7
+          image: ghcr.io/silverbulletmd/silverbullet:v2@sha256:a658dd7a50cf7b8288d475af64de5d4e257fe75eb2700e2d4880661d2655d1a7
           env:
             - name: TZ
               value: "@tz@"
