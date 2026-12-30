@@ -21,6 +21,21 @@ let
   hostName = config.networking.hostName;
   home = config.users.users.${username}.home;
 
+  # root has no key of its own: private flake inputs are fetched with auto.sshKey,
+  # from the pinned host only
+  knownHosts = pkgs.writeText "forgejo-known-hosts" "${forgejoHost} ${auto.hostKey}\n";
+  sshCommand = lib.concatStringsSep " "
+  [
+    (lib.getExe pkgs.openssh)
+    "-F /dev/null"
+    "-i ${auto.sshKey}"
+    "-o IdentitiesOnly=yes"
+    "-o BatchMode=yes"
+    "-o ConnectTimeout=30"
+    "-o StrictHostKeyChecking=yes"
+    "-o UserKnownHostsFile=${knownHosts}"
+  ];
+
   autoRebuild = pkgs.writeShellApplication
   {
     name = "auto-rebuild";
@@ -155,6 +170,20 @@ in
       default = "5min";
       description = "How long after one check ends the next one starts.";
     };
+
+    sshKey = lib.mkOption
+    {
+      type = lib.types.str;
+      default = "${home}/.ssh/id_ed25519";
+      description = "Private key, without a passphrase, that fetches private flake inputs from Forgejo.";
+    };
+
+    hostKey = lib.mkOption
+    {
+      type = lib.types.str;
+      default = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQC3rqv/2+ypaXR/DYdsMyomS7LL5eKU/1NiWDFWwgooOFuzZUmgzleWBK3uG4+aSIhgwb7OCnofclPTWJ36GDnjrkfBi/xyjWyCoSX9HF+J2r9S2H8N7yeCHsAkG60uJUQ6y26A27JbIGqK9K8/yVR0p3CtSYQnv8pm289yMH4PO5w1r97/2V+cORfi8dp+yVtx5lG7gksHqAU73K+dUvzu2tMzV1th9XAcC9ca3/rSa3PrCU0ihHXYAFxg03xFmKXxsJkTwBRrFIGd/22X3gu7hLkmAVVv21pbaV0ZCyN7ie7o62XAf/k5bq7gCGUvKfTmpdyrgGDrbHSd7ksZ28ZWHXuptVkr+Vx5Z5qkrjroQ4cuO3XmkimvO94z9IQYJ879e3T7XAAm+iiw74U5KEG+SDR6eMVpBmvewFWJvXua5J/tyAGLtaTrbk9v9CPuPp0dBIAo46A8IXU+PZWXFJCnaPBr6pQtckAXKBqXGt4mK3vcArnepb8gN7mkIj3Ilo+rKofMvaDz4n6CaIfdxKtsE0bZ4J/byzykmPj9Tcs2UBrL79UVMTcbp65x+3uIkhHRCLkXlpGjSzROXJA4GnM7TRKAcCrfABZRyBPqJACro1i3QDzgSElxMdGzFQWEp06nLMWmoNNQtQzZRX4P98CJm66eY2j5p3waoCLnXGxHAQ==";
+      description = "Forgejo's ssh host key, the only one accepted for private flake inputs.";
+    };
   };
 
   config =
@@ -174,6 +203,7 @@ in
       # failure alerts, where there are any (ntfy on k3s)
       unitConfig.OnFailure = config.k3s.onFailure or [ ];
       environment.HOME = "/root";
+      environment.GIT_SSH_COMMAND = sshCommand;
       serviceConfig =
       {
         Type = "oneshot";

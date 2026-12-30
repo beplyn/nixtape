@@ -61,12 +61,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Local git repo (never path:, so .env/.data/target are never copied into /nix/store).
+    # Private Forgejo repo over ssh: your key for rebuild, rebuild.auto.sshKey for auto-rebuild.
     # Keep its own nixpkgs lock so k3s reuses Glyph's tested Rust build without recompiling.
-    # Commit changes in Glyph before locking/building; push to Forgejo later for portability.
+    # Push Glyph, then `nix flake update glyph` here.
     glyph =
     {
-      url = "git+file:///home/beplyn/Projects/Glyph?ref=auto/phase2-plus";
+      url = "git+ssh://git@git.beplyn.dev/beplyn/glyph.git?ref=auto/phase2-plus";
     };
   };
 

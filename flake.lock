@@ -278,12 +278,12 @@
         "rev": "71eab922b6781f909969dde8e6f0c4dd8873f51d",
         "revCount": 59,
         "type": "git",
-        "url": "file:///home/beplyn/Projects/Glyph"
+        "url": "ssh://git@git.beplyn.dev/beplyn/glyph.git"
       },
       "original": {
         "ref": "auto/phase2-plus",
         "type": "git",
-        "url": "file:///home/beplyn/Projects/Glyph"
+        "url": "ssh://git@git.beplyn.dev/beplyn/glyph.git"
       }
     },
     "gnome-shell": {
