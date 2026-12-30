@@ -9,6 +9,7 @@ around. The [front page](../README.md) has the overview and the colour schemes.
 | [install.md](install.md)                     | Fresh install with `install.sh`, from the NixOS installer or an installed NixOS |
 | [dotfiles.md](dotfiles.md)                   | The stowed config, `theme`, and moving to another OS     |
 | [neovim.md](neovim.md)                       | The Lua config, rocks.nvim plugins, what Nix provides    |
+| [tmux.md](tmux.md)                           | tmux key cheat sheet                                     |
 | [cpp.md](cpp.md)                             | C++: what the editor and shell provide, a tooling cheat sheet |
 | [haku.md](haku.md)                           | Quickshell desktop shell, keybinds, gaming and replays   |
 | [rgb.md](rgb.md)                             | OpenRGB and the lighting profile the LEDs always keep    |
