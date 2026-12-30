@@ -66,7 +66,7 @@
     # Push Glyph, then `nix flake update glyph` here.
     glyph =
     {
-      url = "git+ssh://git@git.beplyn.dev/beplyn/glyph.git?ref=auto/phase2-plus";
+      url = "git+ssh://git@git.beplyn.dev/beplyn/glyph.git?ref=main";
     };
   };
 
