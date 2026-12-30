@@ -93,6 +93,7 @@
     "netalertx"
     "upsnap"
     "renovate"
+    "glyph"
   ];
   k3s.lanAddress = lan.address;
   # Wings, mc-router, Minecraft sync; the Panel is the minecraft app

@@ -1,0 +1,236 @@
+# Glyph: multi-guild Discord analytics bot and web dashboard (local image via services.k3s.images).
+# secrets.sh generates POSTGRES_PASSWORD and GLYPH_SECRET_KEY in Secret `glyph`.
+# External Discord credentials must be created manually outside git/Nix store:
+#   sudo k3s kubectl -n glyph create secret generic glyph-discord \
+#     --from-literal=BOT_TOKEN='<replace_me>' \
+#     --from-literal=DISCORD_CLIENT_ID='<replace_me>' \
+#     --from-literal=DISCORD_CLIENT_SECRET='<replace_me>'
+# Pocket ID OIDC (`glyph-oidc`) is managed by k3s-oidc-sync and marked optional here.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: glyph
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: glyph-db
+  namespace: glyph
+  labels:
+    app: glyph-db
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: glyph-db
+  template:
+    metadata:
+      labels:
+        app: glyph-db
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: postgres
+          image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+          env:
+            - name: POSTGRES_USER
+              value: glyph
+            - name: POSTGRES_DB
+              value: glyph
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: glyph
+                  key: POSTGRES_PASSWORD
+            - name: POSTGRES_INITDB_ARGS
+              value: "--data-checksums"
+          ports:
+            - name: postgres
+              containerPort: 5432
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "glyph"]
+          volumeMounts:
+            # 18+ keeps its data in a versioned dir under here
+            - name: data
+              mountPath: /var/lib/postgresql
+            - name: run
+              mountPath: /var/run/postgresql
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: @uid@
+            runAsGroup: @uid@
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 512Mi
+      volumes:
+        - name: data
+          hostPath:
+            path: "@state@/glyph/postgres"
+            type: Directory
+        - name: run
+          emptyDir: { }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: glyph-db
+  namespace: glyph
+spec:
+  selector:
+    app: glyph-db
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: glyph
+  namespace: glyph
+  labels:
+    app: glyph
+spec:
+  replicas: 1
+  # Exactly one Discord gateway shard may run at a time.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: glyph
+  template:
+    metadata:
+      labels:
+        app: glyph
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      # Matches WEB_GRACE (10s) + BOT_GRACE (20s) + margin for draining open voice sessions.
+      terminationGracePeriodSeconds: 35
+      containers:
+        - name: glyph
+          image: "@glyph.image@"
+          imagePullPolicy: Never
+          env:
+            - name: BIND_ADDR
+              value: "0.0.0.0:8091"
+            - name: PUBLIC_BASE_URL
+              value: "https://@glyph.host@"
+            - name: OAUTH_REDIRECT_URI
+              value: "https://@glyph.host@/auth/callback"
+            - name: COOKIE_SECURE
+              value: "true"
+            - name: TZ
+              value: "@tz@"
+            - name: RUST_LOG
+              value: "info,glyph=info"
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: glyph
+                  key: POSTGRES_PASSWORD
+            # hex, so it needs no escaping in the URL
+            - name: DATABASE_URL
+              value: "postgres://glyph:$(POSTGRES_PASSWORD)@glyph-db:5432/glyph?sslmode=disable"
+            - name: GLYPH_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: glyph
+                  key: GLYPH_SECRET_KEY
+            - name: BOT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: glyph-discord
+                  key: BOT_TOKEN
+            - name: DISCORD_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: glyph-discord
+                  key: DISCORD_CLIENT_ID
+            - name: DISCORD_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: glyph-discord
+                  key: DISCORD_CLIENT_SECRET
+            # Optional Pocket ID passkey OIDC (all three required by glyph-web to enable it)
+            - name: POCKET_ID_ISSUER_URL
+              value: "https://@pocket-id.host@"
+            - name: POCKET_ID_REDIRECT_URI
+              value: "https://@glyph.host@/auth/pocket/callback"
+            - name: POCKET_ID_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: glyph-oidc
+                  key: CLIENT_ID
+                  optional: true
+            - name: POCKET_ID_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: glyph-oidc
+                  key: CLIENT_SECRET
+                  optional: true
+          ports:
+            - name: http
+              containerPort: 8091
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: @uid@
+            runAsGroup: @uid@
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: glyph
+  namespace: glyph
+spec:
+  type: NodePort
+  selector:
+    app: glyph
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: @glyph.port@

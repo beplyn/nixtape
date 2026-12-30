@@ -60,6 +60,14 @@
       url = "github:nix-community/NUR";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Local git repo (never path:, so .env/.data/target are never copied into /nix/store).
+    # Keep its own nixpkgs lock so k3s reuses Glyph's tested Rust build without recompiling.
+    # Commit changes in Glyph before locking/building; push to Forgejo later for portability.
+    glyph =
+    {
+      url = "git+file:///home/beplyn/Projects/Glyph?ref=auto/phase2-plus";
+    };
   };
 
   outputs =

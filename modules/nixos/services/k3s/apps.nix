@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   subst,
@@ -869,7 +870,34 @@ let
       body = "100m";
       auth = true;
     };
+    # Discord analytics bot and web dashboard (inputs.glyph).
+    # Generated keys live in Secret glyph; Discord credentials go in Secret glyph-discord
+    # (created manually outside git/Nix store).
+    glyph =
+    {
+      host = "glyph";
+      port = 30168;
+      secrets = [ "POSTGRES_PASSWORD" "GLYPH_SECRET_KEY" ];
+      dirs =
+      [
+        (app "${st.state}/glyph")
+        (app "${st.state}/glyph/postgres")
+      ];
+      postgres =
+      {
+        deployment = "glyph-db";
+        user = "glyph";
+      };
+      oidc.callbacks = [ "/auth/pocket/callback" ];
+      # Anubis stalls OAuth callbacks; Glyph's CSP (default-src 'self') blocks GoatCounter
+      anubis = false;
+      analytics = false;
+      # its 400s carry the form's validation message
+      errorPages = false;
+    };
   };
+
+  glyphImage = inputs.glyph.packages.${pkgs.stdenv.hostPlatform.system}.containerImage;
 
   enabled = lib.filterAttrs (n: _: lib.elem n cfg.apps) apps;
   proxied = lib.filterAttrs (_: a: a ? host) enabled;
@@ -1005,6 +1033,10 @@ let
     "site.name" = siteName;
     "renovate.repo" = renovateRepo;
     "renovate.email" = renovateEmail;
+  }
+  // lib.optionalAttrs (enabled ? glyph)
+  {
+    "glyph.image" = "${glyphImage.imageName}:${glyphImage.imageTag}";
   }
   # palette colours by name, @palette.primary@ and so on
   // lib.mapAttrs' (n: v: lib.nameValuePair "palette.${n}" v) p
@@ -1213,6 +1245,7 @@ in
     {
       # nginx proxies to them; nothing on the LAN gets around it
       extraFlags = [ "--kube-proxy-arg=nodeport-addresses=127.0.0.0/8" ];
+      images = lib.optional (enabled ? glyph) glyphImage;
       manifests = lib.listToAttrs (map (name:
       {
         name = "app-${name}";
