@@ -85,7 +85,7 @@
         inherit (vars) username email domain repo;
         lan = vars.lan or { address = ""; gateway = ""; subnet = ""; };
         wgKeys = vars.wireguard or { };
-        accounts = vars.accounts or { leetcode = ""; typemonkey = ""; };
+        accounts = vars.accounts or { leetcode = ""; typemonkey = ""; discord = ""; };
       };
       nixosConfigurations = lib.listToAttrs (
         map

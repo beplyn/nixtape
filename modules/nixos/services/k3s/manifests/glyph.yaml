@@ -136,6 +136,8 @@ spec:
               value: "@tz@"
             - name: RUST_LOG
               value: "info,glyph=info"
+            - name: GLYPH_OWNER_ID
+              value: "@glyph.owner@"
             - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef:

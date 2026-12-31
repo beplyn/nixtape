@@ -9,6 +9,7 @@
   themeName,
   themeTable,
   lan,
+  accounts,
   repo,
   forgejoHost,
   ...
@@ -1037,6 +1038,7 @@ let
   // lib.optionalAttrs (enabled ? glyph)
   {
     "glyph.image" = "${glyphImage.imageName}:${glyphImage.imageTag}";
+    "glyph.owner" = accounts.discord;
   }
   # palette colours by name, @palette.primary@ and so on
   // lib.mapAttrs' (n: v: lib.nameValuePair "palette.${n}" v) p
