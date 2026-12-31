@@ -17,6 +17,7 @@ data:
   ASF.json: |
     {
       "AutoUpdates": false,
+      "Headless": true,
       "IPC": true
     }
 ---
@@ -50,6 +51,12 @@ spec:
             - -ec
             - |
               [ -f /app/config/ASF.json ] || cp /seed/ASF.json /app/config/ASF.json
+              # Steam Guard codes go in the web UI; also for configs seeded without it
+              if grep -q '"Headless"' /app/config/ASF.json; then
+                sed -i 's/"Headless": *false/"Headless": true/' /app/config/ASF.json
+              else
+                sed -i '0,/{/s//{"Headless": true,/' /app/config/ASF.json
+              fi
               # the secret is the source of truth for the bot login
               if [ -f /bot/farm.json ]; then cp /bot/farm.json /app/config/farm.json; fi
               # no IPCPassword: ASF's API trusts only loopback and the node (nginx via the NodePort),

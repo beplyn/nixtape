@@ -120,8 +120,8 @@ ntfy denies anonymous access. Its users, tokens and rights are set in `manifests
   ```
 
   `farm.json` has `SteamLogin`, `SteamPassword` and `GamesPlayedWhileIdle`. Only `wheel` and the
-  `asf` group in Pocket ID get into the web UI; whoever does controls the Steam account. For Steam Guard, run
-  `bash modules/nixos/services/k3s/asf-login.sh` from the checkout, then type the code or `Y`.
+  `asf` group in Pocket ID get into the web UI; whoever does controls the Steam account. When Steam
+  Guard wants a code, the bot stops: type it in the web UI, which starts the bot again.
 - Forgejo push mirrors to GitHub over ssh: use `ssh://git@github.com/<user>/<repo>.git` (without
   `git@`, ssh logs in as `forgejo` and GitHub refuses it). Add the mirror's **Copy public key** to the
   GitHub repo as a deploy key with write access. GitHub's host keys are pinned by the `known-hosts`
