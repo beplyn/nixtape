@@ -517,10 +517,14 @@ let
       lan.tcp = [ 25565 ];
       dnsOnly = [ "mc" "*.mc" ];
     };
-    # idles games for card drops; asf-bot holds the login
+    # idles games for card drops; asf-bot holds the login. No anubis (websocket log)
     asf =
     {
+      host = "farm";
+      port = 30169;
       dirs = [ (app "${st.state}/asf") ];
+      auth = true;
+      anubis = false;
     };
     # hostNetwork for discovery; the companion app logs in itself
     # HA 400s on X-Forwarded-For from its own host; no anubis (websockets)

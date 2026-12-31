@@ -107,19 +107,20 @@ ntfy denies anonymous access. Its users, tokens and rights are set in `manifests
 | Koito             | `fm`        | Own                        | `<username>` / `ADMIN_PASSWORD`. Paste its API key into Navidrome (Personal → ListenBrainz). Last.fm, ListenBrainz and Spotify exports go in `/srv/apps/koito/import/` |
 | GoatCounter       | `stats`     | Own                        | Make the site and account once: `kubectl -n goatcounter exec -it deploy/goatcounter -- goatcounter db create site -vhost=stats.<domain> -user.email=<you>`. nginx puts its script in every host's HTML pages, paths prefixed with the host; `analytics = false` in `apps.nix` leaves a host out. Apps whose CSP only allows their own scripts don't count. A site outside the repo needs `<script data-goatcounter="https://stats.<domain>/count" async src="//stats.<domain>/count.js"></script>` |
 | Recolor           | `recolor`   | Tinyauth                   | Paste hex colors, one per line. `blend` mixes the palette like lutgen, `nearest` snaps to it. Photos, GIFs and SVGs |
+| ArchiSteamFarm    | `farm`      | Tinyauth                   | Steam idling and card drops. Needs a bot login first, see Notes |
 
 ## Notes
 
 - Immich and Audiobookshelf can add Pocket ID in their own admin settings.
 - SilverBullet and FileBrowser run as you (uid 1000), so their files on tank are yours.
-- ArchiSteamFarm (`asf`) has no URL. Give it a bot login once:
+- ArchiSteamFarm needs a bot login once:
 
   ```sh
   k3s kubectl -n asf create secret generic asf-bot --from-file=farm.json=<file>
   ```
 
-  `farm.json` has `SteamLogin`, `SteamPassword` and `GamesPlayedWhileIdle`. Control it with
-  `k3s kubectl -n asf port-forward deploy/asf 1242:1242`. For Steam Guard, run
+  `farm.json` has `SteamLogin`, `SteamPassword` and `GamesPlayedWhileIdle`. Only `wheel` and the
+  `asf` group in Pocket ID get into the web UI; whoever does controls the Steam account. For Steam Guard, run
   `bash modules/nixos/services/k3s/asf-login.sh` from the checkout, then type the code or `Y`.
 - Forgejo push mirrors to GitHub over ssh: use `ssh://git@github.com/<user>/<repo>.git` (without
   `git@`, ssh logs in as `forgejo` and GitHub refuses it). Add the mirror's **Copy public key** to the

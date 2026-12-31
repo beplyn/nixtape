@@ -17,7 +17,7 @@
     { page = "Files"; title = "Files & Documents"; tiles = [ "immich" "ocis" "paperless" "filebrowser" ]; }
     { page = "Files"; title = "Reading & Web"; tiles = [ "miniflux" "linkding" "searxng" "changedetection" ]; }
     { page = "Files"; title = "Tools"; tiles = [ "it-tools" "stirling-pdf" "convertx" "recolor" "excalidraw" "wastebin" "chhoto" ]; }
-    { page = "Files"; title = "Games"; tiles = [ "minecraft" ]; }
+    { page = "Files"; title = "Games"; tiles = [ "minecraft" "asf" ]; }
     { page = "System"; title = "Identity & Network"; tiles = [ "pocket-id" "tinyauth" "vaultwarden" "adguard" "netalertx" "upsnap" ]; }
     { page = "System"; title = "Dev"; tiles = [ "forgejo" "n8n" "atuin" "headlamp" ]; }
     { page = "System"; title = "Monitoring"; tiles = [ "gatus" "beszel" "scrutiny" "dozzle" "ntfy" "speedtest-tracker" "umami" "goatcounter" "glyph" ]; }
@@ -75,6 +75,7 @@
     wastebin = { title = "wastebin"; icon = "mdi:trash-can-outline"; };
     chhoto = { title = "Chhoto URL"; icon = "mdi:link-variant"; };
     minecraft = { title = "Pelican Panel"; svc = "pelican"; icon = "mdi:minecraft"; };
+    asf = { title = "ArchiSteamFarm"; icon = "mdi:steam"; };
 
     # System
     # healthz returns 204, which glance flags otherwise

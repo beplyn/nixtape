@@ -1,7 +1,7 @@
-# ArchiSteamFarm idles the games in farm.json for playtime and card drops. No web UI outside the cluster.
+# ArchiSteamFarm idles the games in farm.json for playtime and card drops. Web UI behind tinyauth;
+# whoever gets in controls the Steam account.
 # Login: farm.json in the asf-bot secret, so the pod runs idle until it's there:
 #   k3s kubectl -n asf create secret generic asf-bot --from-file=farm.json=<file>
-# Control: k3s kubectl -n asf port-forward deploy/asf 1242:1242, then IPC at http://127.0.0.1:1242
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -52,6 +52,13 @@ spec:
               [ -f /app/config/ASF.json ] || cp /seed/ASF.json /app/config/ASF.json
               # the secret is the source of truth for the bot login
               if [ -f /bot/farm.json ]; then cp /bot/farm.json /app/config/farm.json; fi
+              # no IPCPassword: ASF's API trusts only loopback and the node (nginx via the NodePort),
+              # which is the pod's gateway; other pods get a 403
+              gw=$(awk '$2 == "00000000" { print $3; exit }' /proc/net/route)
+              [ -n "$gw" ]
+              gw=$(printf '%d.%d.%d.%d' $(echo "$gw" | sed 's/\(..\)\(..\)\(..\)\(..\)/0x\4 0x\3 0x\2 0x\1/'))
+              printf '{"Kestrel":{"Endpoints":{"HTTP":{"Url":"http://*:1242"}},"KnownNetworks":["%s/32"]}}\n' "$gw" \
+                > /app/config/IPC.config
           volumeMounts: &mounts
             - name: config
               mountPath: /app/config
@@ -81,6 +88,13 @@ spec:
           env:
             - name: TZ
               value: "@tz@"
+          ports:
+            - name: http
+              containerPort: 1242
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
           volumeMounts: *mounts
           securityContext: *security
           resources:
@@ -105,3 +119,18 @@ spec:
           emptyDir: { }
         - name: tmp
           emptyDir: { }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: asf
+  namespace: asf
+spec:
+  type: NodePort
+  selector:
+    app: asf
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: @asf.port@
