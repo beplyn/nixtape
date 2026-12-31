@@ -272,11 +272,11 @@
         "services-flake": "services-flake"
       },
       "locked": {
-        "lastModified": 1798720124,
-        "narHash": "sha256-NMF4nkLPyDumfiI+YiTqlqgAjqA3ZS9UmJFKjwhgKCI=",
+        "lastModified": 1798728545,
+        "narHash": "sha256-FzZmy3EE/waQ4ZSg2wQc4XNXSCbr81zI3nJlWXPrXkY=",
         "ref": "main",
-        "rev": "6c78d2bc7487753d6ef4adb8bf107927581e68af",
-        "revCount": 101,
+        "rev": "7af19470949793a3273d409ccd30dec1e9df79df",
+        "revCount": 102,
         "type": "git",
         "url": "ssh://git@git.beplyn.dev/beplyn/glyph.git"
       },
