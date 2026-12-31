@@ -10,10 +10,11 @@ address = "192.168.2.200"
 gateway = "192.168.2.1"
 subnet = "192.168.2.0/24"
 
-# public profile names for the dashboard streaks
+# public profile names for the dashboard streaks, and the Discord user ID that owns glyph
 [accounts]
 leetcode = "beplyn"
 typemonkey = "beplyn"
+discord = "482134204042313748"
 
 # wg0 public keys (scripts/wireguard keeps them up to date)
 [wireguard]

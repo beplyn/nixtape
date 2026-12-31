@@ -272,16 +272,16 @@
         "services-flake": "services-flake"
       },
       "locked": {
-        "lastModified": 1798666072,
-        "narHash": "sha256-3jY1x9hOMM5tql3cg4x/re4p3pUfZuRnGFy/U+KrroI=",
-        "ref": "auto/phase2-plus",
-        "rev": "170fbdcef260056e8ad1265bb9d8893409b18d2b",
-        "revCount": 66,
+        "lastModified": 1798720124,
+        "narHash": "sha256-NMF4nkLPyDumfiI+YiTqlqgAjqA3ZS9UmJFKjwhgKCI=",
+        "ref": "main",
+        "rev": "6c78d2bc7487753d6ef4adb8bf107927581e68af",
+        "revCount": 101,
         "type": "git",
         "url": "ssh://git@git.beplyn.dev/beplyn/glyph.git"
       },
       "original": {
-        "ref": "auto/phase2-plus",
+        "ref": "main",
         "type": "git",
         "url": "ssh://git@git.beplyn.dev/beplyn/glyph.git"
       }

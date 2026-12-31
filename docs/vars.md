@@ -14,6 +14,7 @@ directly; change a value, commit it, and the next `rebuild` (or auto-rebuild) us
 | `lan.subnet`          | the LAN, let straight in past Cloudflare                           |
 | `accounts.leetcode`   | your LeetCode username, for the dashboard streak tile              |
 | `accounts.typemonkey` | your Monkeytype username, for the dashboard streak tile            |
+| `accounts.discord`    | your Discord user ID (numeric), glyph's owner                      |
 | `wireguard.<host>`    | each host's wg0 public key; `scripts/wireguard/peer.sh` sets it    |
 
 None of these are secrets. Real secrets (tokens, keys, passwords) go through `rebuild.secrets`

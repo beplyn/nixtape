@@ -66,7 +66,7 @@
     # Push Glyph, then `nix flake update glyph` here.
     glyph =
     {
-      url = "git+ssh://git@git.beplyn.dev/beplyn/glyph.git?ref=auto/phase2-plus";
+      url = "git+ssh://git@git.beplyn.dev/beplyn/glyph.git?ref=main";
     };
   };
 
@@ -85,7 +85,7 @@
         inherit (vars) username email domain repo;
         lan = vars.lan or { address = ""; gateway = ""; subnet = ""; };
         wgKeys = vars.wireguard or { };
-        accounts = vars.accounts or { leetcode = ""; typemonkey = ""; };
+        accounts = vars.accounts or { leetcode = ""; typemonkey = ""; discord = ""; };
       };
       nixosConfigurations = lib.listToAttrs (
         map
