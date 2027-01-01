@@ -67,17 +67,28 @@ jafter=$(sudo du -sb /var/log/journal 2>/dev/null | cut -f1) || true
 row journal $(( ${jbefore:-0} - ${jafter:-0} ))
 
 step temp
-# all of /tmp and /var/tmp except what's in use: open by a process (fd or cwd), a
-# socket (tmux, X11, kdeconnect) or a service's PrivateTmp
+# all of /tmp and /var/tmp except what's in use: changed in the last 24 hours (programs
+# don't keep every file open), open by a process (fd or cwd), a running process's TMPDIR,
+# a socket (tmux, X11, kdeconnect) or a service's PrivateTmp
 declare -A busy=()
 while IFS= read -r p; do
   if [[ -n $p ]]; then busy[$p]=1; fi
-done < <(sudo find /proc/[0-9]*/fd /proc/[0-9]*/cwd -maxdepth 1 \( -lname '/tmp/*' -o -lname '/var/tmp/*' \) \
-  -printf '%l\n' 2>/dev/null | awk -F/ '$2 == "tmp" { print "/tmp/" $3 } $2 == "var" { print "/var/tmp/" $4 }')
+done < <(
+  {
+    # || true: processes end meanwhile, and an error here would skip the rest
+    sudo find /proc/[0-9]*/fd /proc/[0-9]*/cwd -maxdepth 1 \( -lname '/tmp/*' -o -lname '/var/tmp/*' \) \
+      -printf '%l\n' 2>/dev/null || true
+    sudo sh -c 'cat /proc/[0-9]*/environ 2>/dev/null' | tr '\0' '\n' | sed -n 's/^TMPDIR=//p' || true
+  } | awk -F/ '$2 == "tmp" { print "/tmp/" $3 } $2 == "var" { print "/var/tmp/" $4 }'
+)
+# Claude Code opens its files only briefly: keep its folders while any session runs
+claude=false
+if pgrep -f '(^|/)claude( |$)' > /dev/null; then claude=true; fi
 tmp=()
 while IFS= read -r -d '' e; do
   [[ -n ${busy[$e]:-} ]] && continue
-  [[ -n $(sudo find "$e" -type s -print -quit 2>/dev/null) ]] && continue
+  if $claude && [[ ${e##*/} == claude-* ]]; then continue; fi
+  [[ -n $(sudo find "$e" \( -type s -o -cmin -1440 \) -print -quit 2>/dev/null) ]] && continue
   tmp+=("$e")
 done < <(sudo find /tmp /var/tmp -mindepth 1 -maxdepth 1 ! -name 'systemd-private-*' \
   ! -name '.X*' ! -name '.*-unix' -print0 2>/dev/null)

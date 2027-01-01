@@ -129,7 +129,7 @@ The fish abbr `gc` runs `garbage-collect`. It also makes the current system the 
 | nix        | Every profile's generations older than 7 days, then the store (`nh clean all`); dev-shell and `result` roots stay |
 | boot       | Nothing: `switch-to-configuration boot`                             |
 | journal    | Journal entries older than 7 days                                   |
-| temp       | All of `/tmp` and `/var/tmp`, any owner or age                      |
+| temp       | `/tmp` and `/var/tmp` entries with nothing changed in 24 hours, any owner |
 | coredumps  | `/var/lib/systemd/coredump`                                         |
 | thumbnails | `~/.cache/thumbnails`                                               |
 | cache      | `~/.cache` entries with nothing changed in 7 days, except wallpapers |
@@ -142,5 +142,5 @@ The fish abbr `gc` runs `garbage-collect`. It also makes the current system the 
 The nix step takes longest: it lists the old generations, counts store paths as they go, then checks
 deduplicated files, which is silent and can take minutes on hoststop.
 
-The temp step keeps whatever is in use: entries a process has open or runs in (read from
-`/proc`), anything holding a socket (tmux, kdeconnect, X11), and services' `systemd-private-*`.
+The temp step also keeps whatever is in use: entries a process has open, runs in or has as its
+`TMPDIR` (read from `/proc`), Claude Code's `claude-*` folders while a session runs, anything holding a socket (tmux, kdeconnect, X11), and services' `systemd-private-*`.
