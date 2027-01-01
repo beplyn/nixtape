@@ -139,5 +139,8 @@ The fish abbr `gc` runs `garbage-collect`. It also makes the current system the 
 | npm        | npm's download cache, `~/.npm/_cacache`                             |
 | docker     | Untagged images; tagged ones, containers and volumes stay           |
 
+The nix step takes longest: it lists the old generations, counts store paths as they go, then checks
+deduplicated files, which is silent and can take minutes on hoststop.
+
 The temp step keeps whatever is in use: entries a process has open or runs in (read from
 `/proc`), anything holding a socket (tmux, kdeconnect, X11), and services' `systemd-private-*`.

@@ -6,11 +6,12 @@ summary=()
 # bytes used on / (holds the store)
 used() { df --output=used -B1 / | tail -n 1; }
 
-# add a step's freed bytes to the total
+# print a step's freed bytes and add them to the total
 row() {
   local n=$2
   if (( n < 0 )); then n=0; fi
   total=$((total + n))
+  printf '   freed %s\n' "$(numfmt --to=iec-i --suffix=B "$n")"
   summary+=("$(printf '%-11s %12s' "$1" "$(numfmt --to=iec-i --suffix=B "$n")")")
 }
 
@@ -26,12 +27,32 @@ drop() {
   echo "${bytes:-0}"
 }
 
+# nix-store --gc's output as one live line (a counter and the newest path), then its summary
+gc_progress() {
+  local tty=0
+  if [[ -t 1 ]]; then tty=1; fi
+  awk -v tty="$tty" '
+    function clear() { if (tty) printf "\r\033[K" }
+    /^deleting .\/nix\/store\// {
+      n++
+      if (tty) { sub(/^.*\/[a-z0-9]+-/, ""); sub(/.$/, ""); printf "\r\033[K   %d deleted: %.50s", n, $0; fflush() }
+      next
+    }
+    /^finding garbage/ { print "   finding what is still used"; fflush(); next }
+    /^deleting unused links/ { clear(); print "   " n + 0 " paths deleted, now checking deduplicated files (minutes on a big store)"; fflush(); next }
+    /^deleting garbage/ || /hard linking is/ || /store paths deleted/ { next }
+    { clear(); print "   " $0; fflush() }
+  '
+}
+
 free_before=$(df --output=avail -B1 / | tail -n 1)
 
 step nix
 before=$(used)
 # generations older than 7 days, then the store; gcroots (dev shells, results) stay
-nh clean all --keep-since 7d --no-gcroots > /dev/null
+nh clean all --keep-since 7d --no-gcroots --no-gc | sed -u 's/\x1b\[[0-9;]*m//g' \
+  | awk '/^- DEL/ { print "   old generation " $3; n++ } END { if (!n) print "   no old generations" }'
+nix-store --gc 2>&1 | gc_progress
 row nix $((before - $(used)))
 
 # drop deleted generations from the boot menu
