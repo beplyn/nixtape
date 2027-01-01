@@ -31,7 +31,7 @@ the same program list NixOS installs. Then it:
 
 1. renders the templates (`theme`),
 2. moves anything in the way to `~/.dotfiles-backup/<time>/`; old Home Manager links into the
-   store are just removed,
+   store are just removed (`gc` deletes backups after 7 days, see [rebuild.md](rebuild.md)),
 3. runs `stow --no-folding` for this machine's packages,
 4. links the third-party assets (Sine, Millennium's theme and plugins) from `dotfiles-assets`
    in the profile, copies SpaceTheme, which `theme` writes into, and installs yazi's plugins

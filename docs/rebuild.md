@@ -126,13 +126,18 @@ The fish abbr `gc` runs `garbage-collect`. It also makes the current system the 
 
 | Step       | Deletes                                                             |
 |------------|---------------------------------------------------------------------|
-| nix        | Every profile's generations older than 14 days, then the store (`nh clean all`); dev-shell and `result` roots stay |
+| nix        | Every profile's generations older than 7 days, then the store (`nh clean all`); dev-shell and `result` roots stay |
 | boot       | Nothing: `switch-to-configuration boot`                             |
-| journal    | Journal entries older than 14 days                                  |
+| journal    | Journal entries older than 7 days                                   |
 | temp       | All of `/tmp` and `/var/tmp`, any owner or age                      |
 | coredumps  | `/var/lib/systemd/coredump`                                         |
 | thumbnails | `~/.cache/thumbnails`                                               |
-| cache      | `~/.cache` entries untouched for 30 days                            |
+| cache      | `~/.cache` entries with nothing changed in 7 days, except wallpapers |
+| dotfiles   | `~/.dotfiles-backup` entries older than 7 days                      |
+| trash      | Files trashed more than 7 days ago                                  |
+| logs       | `*.log` in `~/.local/state` not written to for 7 days               |
+| npm        | npm's download cache, `~/.npm/_cacache`                             |
+| docker     | Untagged images; tagged ones, containers and volumes stay           |
 
 The temp step keeps whatever is in use: entries a process has open or runs in (read from
 `/proc`), anything holding a socket (tmux, kdeconnect, X11), and services' `systemd-private-*`.
