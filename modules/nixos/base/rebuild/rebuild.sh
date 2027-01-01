@@ -226,20 +226,19 @@ sudo install -Dm644 /dev/null /var/lib/rebuild/manual
 
 # sync Neovim's plugins (rocks.toml), bumped with --update
 if @desktop@ && command -v nvim >/dev/null; then
-  if $update; then
-    rocks="require('rocks.operations').update(done, { skip_prompts = true })"
-  else
-    rocks="require('rocks.operations').sync(nil, done)"
-  fi
-  # g:rocks_no_auto_sync: init.lua's sync would race this one
-  if timeout 900 nvim --headless --cmd 'let g:rocks_no_auto_sync = 1' \
-    -c "lua local function done() vim.schedule(function() vim.cmd('qa!') end) end; $rocks" >/dev/null 2>&1; then
+  operation=sync
+  if $update; then operation=update; fi
+  info "syncing neovim plugins"
+  # g:rocks_no_auto_sync: init.lua's sync would race this one; --foreground: Ctrl-C reaches it
+  if nvim_errors=$(timeout --foreground -k 5 900 nvim --headless --cmd 'let g:rocks_no_auto_sync = 1' \
+    -c "lua require('sync')('$operation')" 2>&1 >/dev/null); then
     info "neovim plugins match rocks.toml"
   else
     warn "neovim plugins: the sync failed or timed out; run :Rocks sync in nvim"
+    tail -n 15 <<< "$nvim_errors" >&2
   fi
   # start with all plugins loaded (lua/check.lua) so config errors show here
-  if nvim_errors=$(timeout 120 nvim --headless --cmd 'let g:rocks_no_auto_sync = 1' \
+  if nvim_errors=$(timeout --foreground -k 5 120 nvim --headless --cmd 'let g:rocks_no_auto_sync = 1' \
     -c "lua require('check')" 2>&1 >/dev/null); then
     info "neovim starts without errors"
   else

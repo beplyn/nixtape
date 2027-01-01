@@ -114,6 +114,10 @@ The wrapper puts the tools after your PATH, so a dev shell's own toolchain wins,
 - **The luarocks loader is off** (`enable_luarocks_loader` in `init.lua`). With Nix's luarocks
   it runs `luarocks which` at every start (65ms of ~200). It's only needed for two versions of one
   rock side by side; `init.lua` puts the rocks tree on `package.path` itself.
+- **luarocks is Nix's, by full path** (`init.lua`). rocks.nvim puts its tree's `bin` first on PATH, and
+  the `luarocks` there points at the store it was installed with, which `gc` deletes.
+- **`lua/sync.lua`** is the sync `rebuild` runs. rocks.nvim never calls back when a sync crashes, which
+  left `rebuild` waiting out its 15 minutes; this prints the error and quits.
 - **rocks.nvim's own install** uses the rocks-binaries server: its `toml-edit` dependency builds
   with Rust through a luarocks backend that Nix's luarocks can't load.
 - **cord.nvim** stays at nixpkgs' version (`vimPlugins.cord-nvim`) in `rocks.toml`, because

@@ -11,11 +11,20 @@ require("config.terminal")
 require("config.highlights")
 
 local rocks_path = vim.fs.joinpath(vim.fn.stdpath("data"), "rocks")
+-- Nix's luarocks by full path. rocks.nvim puts its tree's bin first on PATH, and the luarocks
+-- there stops working once gc deletes the Lua it was installed with
+local luarocks = "luarocks"
+for dir in vim.gsplit(vim.env.PATH or "", ":", { trimempty = true }) do
+  local bin = vim.fs.joinpath(dir, "luarocks")
+  if not vim.startswith(bin, rocks_path .. "/") and vim.fn.executable(bin) == 1 then
+    luarocks = bin
+    break
+  end
+end
 vim.g.rocks_nvim =
 {
   rocks_path = rocks_path,
-  -- Nix's, not one rocks.nvim builds
-  luarocks_binary = "luarocks",
+  luarocks_binary = luarocks,
   -- the loader would ask Nix's luarocks where it lives (65ms each start); one version per
   -- rock plus package.path below avoid that
   enable_luarocks_loader = false,
@@ -39,7 +48,7 @@ vim.opt.runtimepath:append(vim.fs.joinpath(rocks_path, "lib", "luarocks", "rocks
 if not pcall(require, "rocks") then
   vim.notify("Installing rocks.nvim…")
   local result = vim.system({
-    "luarocks", "--lua-version=5.1", "--tree=" .. rocks_path,
+    luarocks, "--lua-version=5.1", "--tree=" .. rocks_path,
     "--server=https://lumen-oss.github.io/rocks-binaries/",
     "install", "rocks.nvim",
   }):wait()
