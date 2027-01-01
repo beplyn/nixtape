@@ -122,7 +122,5 @@ nixpkgs.lib.nixosSystem
   ++
   [
     inputs.stylix.nixosModules.stylix
-    # pkgs.nur.repos.<owner>.<package>; lazy, fetched on use
-    { nixpkgs.overlays = [ inputs.nur.overlays.default ]; }
   ];
 }

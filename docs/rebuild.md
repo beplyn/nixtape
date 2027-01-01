@@ -47,9 +47,9 @@ Run as your user. It:
 8. Restarts units that were waiting on a new secret.
 9. With a new theme, a new desktop wallpaper in its colours (`wallpaper random`).
 
-After a good switch, `--update` commits what it changed as `updated: flake (nixpkgs, nur), nvim rocks`,
+After a good switch, `--update` commits what it changed as `updated: flake (nixpkgs, stylix), nvim rocks`,
 naming the inputs that moved, with each one's old and new date in the body
-(`nur: 2026.12.22 -> 2026.12.23`). The commit takes only `flake.lock` and `rocks.toml`; anything else you have
+(`stylix: 2026.12.22 -> 2026.12.23`). The commit takes only `flake.lock` and `rocks.toml`; anything else you have
 staged stays staged. It doesn't push, so `git show` and `git reset HEAD~` still work first. A
 failed build or switch stops before the commit.
 

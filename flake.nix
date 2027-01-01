@@ -54,13 +54,6 @@
       url = "github:xddxdd/nix-cachyos-kernel";
     };
 
-    # pkgs.nur.repos.<owner>.<package> (docs/layout.md)
-    nur =
-    {
-      url = "github:nix-community/NUR";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     # Private Forgejo repo over ssh: your key for rebuild, rebuild.auto.sshKey for auto-rebuild.
     # Keep its own nixpkgs lock so k3s reuses Glyph's tested Rust build without recompiling.
     # Push Glyph, then `nix flake update glyph` here.

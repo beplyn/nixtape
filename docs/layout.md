@@ -27,20 +27,6 @@ docs/                these guides
 
 The checkout lives in `~/Projects/.config/nixtape` and `/etc/nixos` links to it.
 
-## NUR
-
-The [Nix User Repository](https://github.com/nix-community/NUR) is an input on every host, through
-its overlay in `lib/mkHost.nix`. Its packages are `pkgs.nur.repos.<owner>.<package>`; find them at
-[nur.nix-community.org](https://nur.nix-community.org/). Nothing is fetched until a host uses one.
-
-| Want                | Do                                                                 |
-|---------------------|--------------------------------------------------------------------|
-| Install a package   | `pkgs.nur.repos.<owner>.<package>` in a package list               |
-| A newer NUR index   | `nix flake update nur` (`flake update` takes it along with the rest) |
-
-NUR packages are built by their owners, not reviewed by nixpkgs, and most aren't in the binary
-cache, so they may build locally.
-
 ## Adaptive options
 
 Modules read values from options, not hardcoded names. The main ones:
