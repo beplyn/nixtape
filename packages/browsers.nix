@@ -34,6 +34,18 @@ let
   };
   # on the toolbar; the rest in the extensions menu
   pinned = [ "bitwarden-password-manager" "styl-us" "duckduckgo-for-firefox" ];
+  # also in private windows. Not wakatimes and linkding, which record what you visit
+  private =
+  [
+    "ublock-origin"
+    "bitwarden-password-manager"
+    "duckduckgo-for-firefox"
+    "duckduckgo-maps"
+    "libredirect"
+    "cookie-auto-decline"
+    "vimium-ff"
+    "styl-us"
+  ];
 
   policies =
   {
@@ -42,6 +54,8 @@ let
       installation_mode = "force_installed";
       install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
       default_area = if lib.elem slug pinned then "navbar" else "menupanel";
+      # left out elsewhere: false would lock the add-on's own switch
+      ${if lib.elem slug private then "private_browsing" else null} = true;
     }) addons;
     # Bitwarden instead
     PasswordManagerEnabled = false;
