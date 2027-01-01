@@ -103,6 +103,9 @@ let
   anubisName = name: if name == "@" then "apex" else name;
   anubisSocket = name: "/run/anubis/anubis-${anubisName name}/anubis.sock";
 
+  limitedHosts = lib.filterAttrs (_: h: h.rateLimit != null) cfg.hosts;
+  limitZone = name: "limit_${anubisName name}";
+
   anubisHosts = lib.filterAttrs (_: h: h.anubis) cfg.hosts;
   anubisKey = pkgs.writeShellApplication
   {
@@ -227,6 +230,11 @@ let
       ''
       + lib.optionalString (host.readTimeout != null) ''
         proxy_read_timeout ${host.readTimeout};
+      ''
+      # nodelay: a page's assets come at once, past the burst it's a 429
+      + lib.optionalString (host.rateLimit != null) ''
+        limit_req zone=${limitZone name} burst=${toString host.rateLimit.burst} nodelay;
+        limit_req_status 429;
       ''
       + lib.optionalString cfg.originPulls ''
         ssl_client_certificate ${creds}/origin-pull-ca.pem;
@@ -396,6 +404,29 @@ in
             default = null;
             example = "100m";
             description = "Largest request body (uploads); null keeps nginx's 1m.";
+          };
+          rateLimit = lib.mkOption
+          {
+            type = lib.types.nullOr (lib.types.submodule
+            {
+              options =
+              {
+                rate = lib.mkOption
+                {
+                  type = lib.types.str;
+                  example = "10r/s";
+                  description = "Sustained requests per client address, as nginx's limit_req_zone takes it.";
+                };
+                burst = lib.mkOption
+                {
+                  type = lib.types.ints.unsigned;
+                  description = "Requests let through at once above the rate, enough for a page with its assets.";
+                };
+              };
+            });
+            default = null;
+            example = { rate = "10r/s"; burst = 100; };
+            description = "Answer 429 to a client address asking faster than this; null for no limit.";
           };
           forwardedFor = lib.mkOption
           {
@@ -602,6 +633,10 @@ in
         ${lib.concatMapStrings (ip: "set_real_ip_from ${ip};\n") cloudflareIPs}
         real_ip_header CF-Connecting-IP;
       ''
+      # by the real client IP from above; 10m holds about 80k addresses
+      + lib.concatMapStrings (name: ''
+        limit_req_zone $binary_remote_addr zone=${limitZone name}:10m rate=${cfg.hosts.${name}.rateLimit.rate};
+      '') (lib.attrNames limitedHosts)
       + lib.optionalString cfg.cloudflareOnly ''
 
         geo $realip_remote_addr $allowed_peer

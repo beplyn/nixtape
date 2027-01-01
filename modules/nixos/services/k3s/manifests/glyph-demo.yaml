@@ -1,0 +1,193 @@
+# Glyph's public demo (GLYPH_DEMO=1): made-up data, no Discord and no login, same image as glyph.
+# secrets.sh generates POSTGRES_PASSWORD in Secret `glyph-demo`. Give it nothing of glyph's: it
+# refuses to start with a Discord, Pocket ID or GLYPH_SECRET_KEY variable set.
+# It fills an empty database only at its own start, so after glyph-demo-db's pod was replaced:
+#   sudo k3s kubectl -n glyph-demo rollout restart deployment/glyph-demo
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: glyph-demo
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: glyph-demo-db
+  namespace: glyph-demo
+  labels:
+    app: glyph-demo-db
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: glyph-demo-db
+  template:
+    metadata:
+      labels:
+        app: glyph-demo-db
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: postgres
+          image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+          env:
+            - name: POSTGRES_USER
+              value: glyph
+            # Glyph only empties a database with "demo" in its name
+            - name: POSTGRES_DB
+              value: glyph_demo
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: glyph-demo
+                  key: POSTGRES_PASSWORD
+          ports:
+            - name: postgres
+              containerPort: 5432
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "glyph", "-d", "glyph_demo"]
+          volumeMounts:
+            # 18+ keeps its data in a versioned dir under here
+            - name: data
+              mountPath: /var/lib/postgresql
+            - name: run
+              mountPath: /var/run/postgresql
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: @uid@
+            runAsGroup: @uid@
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 512Mi
+      volumes:
+        # lost with the pod, and made up again. World-writable, so no fsGroup
+        - name: data
+          emptyDir: { }
+        - name: run
+          emptyDir: { }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: glyph-demo-db
+  namespace: glyph-demo
+spec:
+  selector:
+    app: glyph-demo-db
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: glyph-demo
+  namespace: glyph-demo
+  labels:
+    app: glyph-demo
+spec:
+  # A reset closes the site within its own process, so only ever one.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: glyph-demo
+  template:
+    metadata:
+      labels:
+        app: glyph-demo
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: glyph
+          image: "@glyph.image@"
+          imagePullPolicy: Never
+          env:
+            - name: GLYPH_DEMO
+              value: "1"
+            - name: BIND_ADDR
+              value: "0.0.0.0:8091"
+            - name: PUBLIC_BASE_URL
+              value: "https://@glyph-demo.host@"
+            - name: COOKIE_SECURE
+              value: "true"
+            - name: TZ
+              value: "@tz@"
+            - name: RUST_LOG
+              value: "info,glyph=info"
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: glyph-demo
+                  key: POSTGRES_PASSWORD
+            # hex, so it needs no escaping in the URL
+            - name: DATABASE_URL
+              value: "postgres://glyph:$(POSTGRES_PASSWORD)@glyph-demo-db:5432/glyph_demo?sslmode=disable"
+          ports:
+            - name: http
+              containerPort: 8091
+          # /healthz doesn't answer until the data is made up
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 2
+            failureThreshold: 90
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: @uid@
+            runAsGroup: @uid@
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: glyph-demo
+  namespace: glyph-demo
+spec:
+  type: NodePort
+  selector:
+    app: glyph-demo
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: @glyph-demo.port@

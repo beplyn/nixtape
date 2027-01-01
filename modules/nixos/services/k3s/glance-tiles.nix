@@ -20,7 +20,7 @@
     { page = "Files"; title = "Games"; tiles = [ "minecraft" "asf" ]; }
     { page = "System"; title = "Identity & Network"; tiles = [ "pocket-id" "tinyauth" "vaultwarden" "adguard" "netalertx" "upsnap" ]; }
     { page = "System"; title = "Dev"; tiles = [ "forgejo" "n8n" "atuin" "headlamp" ]; }
-    { page = "System"; title = "Monitoring"; tiles = [ "gatus" "beszel" "scrutiny" "dozzle" "ntfy" "speedtest-tracker" "umami" "goatcounter" "glyph" ]; }
+    { page = "System"; title = "Monitoring"; tiles = [ "gatus" "beszel" "scrutiny" "dozzle" "ntfy" "speedtest-tracker" "umami" "goatcounter" "glyph" "glyph-demo" ]; }
   ];
 
   tiles =
@@ -101,5 +101,6 @@
     umami = { title = "Umami"; check = "/api/heartbeat"; icon = "mdi:chart-line"; };
     goatcounter = { title = "GoatCounter"; check = "/status"; public = true; icon = "mdi:chart-line"; };
     glyph = { title = "Glyph"; check = "/healthz"; icon = "di:discord"; };
+    glyph-demo = { title = "Glyph demo"; check = "/healthz"; icon = "di:discord"; };
   };
 }

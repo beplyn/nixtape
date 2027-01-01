@@ -108,6 +108,7 @@ ntfy denies anonymous access. Its users, tokens and rights are set in `manifests
 | GoatCounter       | `stats`     | Own                        | Make the site and account once: `kubectl -n goatcounter exec -it deploy/goatcounter -- goatcounter db create site -vhost=stats.<domain> -user.email=<you>`. nginx puts its script in every host's HTML pages, paths prefixed with the host; `analytics = false` in `apps.nix` leaves a host out. Apps whose CSP only allows their own scripts don't count. A site outside the repo needs `<script data-goatcounter="https://stats.<domain>/count" async src="//stats.<domain>/count.js"></script>` |
 | Recolor           | `recolor`   | Tinyauth                   | Paste hex colors, one per line. `blend` mixes the palette like lutgen, `nearest` snaps to it. Photos, GIFs and SVGs |
 | ArchiSteamFarm    | `farm`      | Tinyauth                   | Steam idling and card drops. Needs a bot login first, see Notes |
+| Glyph demo        | `glyph-demo` | None                      | Public, made-up data, see Notes                                                             |
 
 ## Notes
 
@@ -122,6 +123,16 @@ ntfy denies anonymous access. Its users, tokens and rights are set in `manifests
   `farm.json` has `SteamLogin`, `SteamPassword` and `GamesPlayedWhileIdle`. Only `wheel` and the
   `asf` group in Pocket ID get into the web UI; whoever does controls the Steam account. When Steam
   Guard wants a code, the bot stops: type it in the web UI, which starts the bot again.
+- The Glyph demo runs glyph's image with its own namespace, password and database, and no backup.
+  The database goes with its pod, and Glyph only fills an empty one at its own start. So after
+  `glyph-demo-db` was replaced (a Postgres bump, an eviction), the demo is broken, though
+  `/healthz` still says ok, until:
+
+  ```sh
+  sudo k3s kubectl -n glyph-demo rollout restart deployment/glyph-demo
+  ```
+- `rateLimit = { rate; burst; }` in `apps.nix` has nginx answer 429 to a client address asking
+  faster than that (`proxy.hosts.<name>.rateLimit`). Only the Glyph demo sets it.
 - Forgejo push mirrors to GitHub over ssh: use `ssh://git@github.com/<user>/<repo>.git` (without
   `git@`, ssh logs in as `forgejo` and GitHub refuses it). Add the mirror's **Copy public key** to the
   GitHub repo as a deploy key with write access. GitHub's host keys are pinned by the `known-hosts`

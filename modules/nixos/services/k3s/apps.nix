@@ -94,6 +94,7 @@ let
   # auth: tinyauth in front                authSkip(Token): paths left to the app's login
   # dnsOnly: unproxied subdomain (ddns)
   # theme: nginx links themes/<name>.css into its pages (apps with no custom CSS setting)
+  # rateLimit: { rate; burst; } per client address, 429 past it (default off)
   # anubis: scraper wall on "/" (default on; false for websockets or app clients)
   # errorPages: cats pages for upstream errors (default on; false when clients parse them)
   # analytics: GoatCounter's script in its HTML pages (default on, with goatcounter enabled)
@@ -900,6 +901,21 @@ let
       # its 400s carry the form's validation message
       errorPages = false;
     };
+    # Glyph's public demo (GLYPH_DEMO=1): made-up data, no login, nothing of glyph's but the image.
+    # Its database is an emptyDir, so no dirs or postgres backup
+    glyph-demo =
+    {
+      # one label deep, as the wildcard cert only covers those
+      host = "glyph-demo";
+      port = 30170;
+      secrets = [ "POSTGRES_PASSWORD" ];
+      # as for glyph
+      anubis = false;
+      analytics = false;
+      errorPages = false;
+      # Glyph doesn't count requests per visitor itself
+      rateLimit = { rate = "10r/s"; burst = 100; };
+    };
   };
 
   glyphImage = inputs.glyph.packages.${pkgs.stdenv.hostPlatform.system}.containerImage;
@@ -1039,11 +1055,11 @@ let
     "renovate.repo" = renovateRepo;
     "renovate.email" = renovateEmail;
   }
-  // lib.optionalAttrs (enabled ? glyph)
+  // lib.optionalAttrs (enabled ? glyph || enabled ? glyph-demo)
   {
     "glyph.image" = "${glyphImage.imageName}:${glyphImage.imageTag}";
-    "glyph.owner" = accounts.discord;
   }
+  // lib.optionalAttrs (enabled ? glyph) { "glyph.owner" = accounts.discord; }
   # palette colours by name, @palette.primary@ and so on
   // lib.mapAttrs' (n: v: lib.nameValuePair "palette.${n}" v) p
   # every app's, so gatus and glance can list the others
@@ -1251,7 +1267,7 @@ in
     {
       # nginx proxies to them; nothing on the LAN gets around it
       extraFlags = [ "--kube-proxy-arg=nodeport-addresses=127.0.0.0/8" ];
-      images = lib.optional (enabled ? glyph) glyphImage;
+      images = lib.optional (enabled ? glyph || enabled ? glyph-demo) glyphImage;
       manifests = lib.listToAttrs (map (name:
       {
         name = "app-${name}";
@@ -1289,6 +1305,7 @@ in
       inherit (a) port;
       maxBodySize = a.body or null;
       readTimeout = a.timeout or null;
+      rateLimit = a.rateLimit or null;
       forwardedFor = a.forwardedFor or true;
       errorPages = a.errorPages or true;
       auth = a.auth or false;

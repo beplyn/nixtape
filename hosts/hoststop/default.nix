@@ -94,6 +94,7 @@
     "upsnap"
     "renovate"
     "glyph"
+    "glyph-demo"
   ];
   k3s.lanAddress = lan.address;
   # Wings, mc-router, Minecraft sync; the Panel is the minecraft app
