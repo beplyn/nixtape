@@ -53,7 +53,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: searxng
-          image: searxng/searxng:latest@sha256:867d7e0ac0f13890c4f2f6ed1b1b511ee385ec8906404132e9867013562287c0
+          image: searxng/searxng:latest@sha256:2ed53e31db80ec5bcf0de2147a52bd82b7415aa497a882e71ef04e8703394e52
           env:
             - name: SEARXNG_SECRET
               valueFrom:
